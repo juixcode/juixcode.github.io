@@ -1,5 +1,5 @@
 // Service Worker for Co-op Calendar PWA
-const APP_VERSION = 'v6.9';
+const APP_VERSION = 'v7.0';
 const CACHE_NAME = `co-op-cal-${APP_VERSION}`;
 
 const PRECACHE_ASSETS = [

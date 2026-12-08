@@ -7,7 +7,7 @@
   'use strict';
 
   // --- Configuration & Constants ---
-  const APP_VERSION = 'v6.9';
+  const APP_VERSION = 'v7.0';
 
   // Dedicated Production CORS Proxy hosted on Vercel
   const DRIVE_PROXY_URL = 'https://juix.vercel.app/api/google-drive-calendars-grabber';
@@ -124,6 +124,22 @@
   const FREE_TIME_STORAGE_KEY = 'synccal_show_free_time';
   const TYPE_FILTER_STORAGE_KEY = 'synccal_type_filter';
   const SHOW_SUNDAYS_STORAGE_KEY = 'synccal_show_sundays';
+  const AUTO_REFRESH_ENABLED_STORAGE_KEY = 'synccal_auto_refresh_enabled';
+  const AUTO_REFRESH_INTERVAL_STORAGE_KEY = 'synccal_auto_refresh_interval';
+
+  const AUTO_REFRESH_INTERVALS = {
+    '1d': 24 * 60 * 60 * 1000,
+    '3d': 3 * 24 * 60 * 60 * 1000,
+    '7d': 7 * 24 * 60 * 60 * 1000,
+    '30d': 30 * 24 * 60 * 60 * 1000
+  };
+  const AUTO_REFRESH_INTERVAL_LABELS = {
+    '1d': '1 jour',
+    '3d': '3 jours',
+    '7d': '1 semaine',
+    '30d': '1 mois'
+  };
+  const AUTO_REFRESH_RETRY_COOLDOWN_MS = 5 * 60 * 1000;
 
   // --- Comparison Instances Storage & Constants ---
   const INSTANCES_STORAGE_KEY = 'synccal_comparison_instances_v1';
@@ -191,9 +207,17 @@
     typeFilter: localStorage.getItem(TYPE_FILTER_STORAGE_KEY) || 'ALL',
     showFreeTime: localStorage.getItem(FREE_TIME_STORAGE_KEY) !== 'false', // Default: true (display free time slots)
     showSundays: localStorage.getItem(SHOW_SUNDAYS_STORAGE_KEY) === 'true', // Default: false (ghost Sundays)
+    autoRefreshEnabled: localStorage.getItem(AUTO_REFRESH_ENABLED_STORAGE_KEY) === 'true',
+    autoRefreshInterval: AUTO_REFRESH_INTERVALS[localStorage.getItem(AUTO_REFRESH_INTERVAL_STORAGE_KEY)]
+      ? localStorage.getItem(AUTO_REFRESH_INTERVAL_STORAGE_KEY)
+      : '1d',
     theme: localStorage.getItem(THEME_STORAGE_KEY) || 'dark',
     selectedEvent: null
   };
+
+  let idbInitPromise = null;
+  let isUrlUpdateInProgress = false;
+  const autoRefreshFailedAtByInstance = new Map();
 
   function isCMoEvent(event) {
     if (!event) return false;
@@ -836,7 +860,7 @@
     state.activeInstance = active;
 
     // Asynchronously initialize IndexedDB store to rehydrate cache
-    initIndexedDBStore();
+    idbInitPromise = initIndexedDBStore();
   }
 
   // --- Multi-Tier Persistence: In-Memory Cache + IndexedDB + LocalStorage (Safari iOS Quota Proof) ---
@@ -985,47 +1009,51 @@
       await Promise.all(migrationPromises);
 
       // --- Load all IndexedDB entries into in-memory cache ---
-      const tx = db.transaction(IDB_STORE, 'readonly');
-      const store = tx.objectStore(IDB_STORE);
-      const req = store.getAll();
-      req.onsuccess = () => {
-        if (Array.isArray(req.result)) {
-          req.result.forEach(item => {
-            if (item.instanceId && Array.isArray(item.calendars) && item.calendars.length > 0) {
-              // Only populate cache if not already in it (localStorage took priority synchronously)
-              if (!instancesCache.has(item.instanceId)) {
-                const parsed = item.calendars.map((cal, idx) => ({
-                  id: cal.id || `cal_${idx}`,
-                  name: cal.name || `Calendrier ${idx + 1}`,
-                  classLetter: cal.classLetter || null,
-                  colorIndex: typeof cal.colorIndex === 'number' ? cal.colorIndex : (idx * 3) % CALENDAR_PALETTES_DARK.length,
-                  enabled: cal.enabled !== false,
-                  events: (cal.events || []).map(e => ({
-                    ...e,
-                    startDate: new Date(e.startDate),
-                    endDate: new Date(e.endDate),
-                    isAllDay: Boolean(e.isAllDay),
-                    isRecurring: Boolean(e.isRecurring),
-                    rruleSummary: e.rruleSummary || ''
-                  }))
-                }));
-                instancesCache.set(item.instanceId, parsed);
+      await new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          if (Array.isArray(req.result)) {
+            req.result.forEach(item => {
+              if (item.instanceId && Array.isArray(item.calendars) && item.calendars.length > 0) {
+                // Only populate cache if not already in it (localStorage took priority synchronously)
+                if (!instancesCache.has(item.instanceId)) {
+                  const parsed = item.calendars.map((cal, idx) => ({
+                    id: cal.id || `cal_${idx}`,
+                    name: cal.name || `Calendrier ${idx + 1}`,
+                    classLetter: cal.classLetter || null,
+                    colorIndex: typeof cal.colorIndex === 'number' ? cal.colorIndex : (idx * 3) % CALENDAR_PALETTES_DARK.length,
+                    enabled: cal.enabled !== false,
+                    events: (cal.events || []).map(e => ({
+                      ...e,
+                      startDate: new Date(e.startDate),
+                      endDate: new Date(e.endDate),
+                      isAllDay: Boolean(e.isAllDay),
+                      isRecurring: Boolean(e.isRecurring),
+                      rruleSummary: e.rruleSummary || ''
+                    }))
+                  }));
+                  instancesCache.set(item.instanceId, parsed);
+                }
+              }
+            });
+            if (state.currentView === 'home') {
+              renderHomeInstances();
+            } else if (state.activeInstance && (!state.calendars || state.calendars.length === 0)) {
+              const idbCals = instancesCache.get(state.activeInstance.id);
+              if (idbCals && idbCals.length > 0) {
+                state.calendars = idbCals;
+                ensureValidStartingDate();
+                render();
+                if (typeof renderSettingsCalendarsList === 'function') renderSettingsCalendarsList();
               }
             }
-          });
-          if (state.currentView === 'home') {
-            renderHomeInstances();
-          } else if (state.activeInstance && (!state.calendars || state.calendars.length === 0)) {
-            const idbCals = instancesCache.get(state.activeInstance.id);
-            if (idbCals && idbCals.length > 0) {
-              state.calendars = idbCals;
-              ensureValidStartingDate();
-              render();
-              if (typeof renderSettingsCalendarsList === 'function') renderSettingsCalendarsList();
-            }
           }
-        }
-      };
+          resolve();
+        };
+        req.onerror = () => resolve();
+      });
     } catch (e) {
       console.warn('Erreur IndexedDB init:', e);
     }
@@ -1381,6 +1409,7 @@
     ensureValidStartingDate();
     render();
     showToast(`Comparaison "${target.name}" chargée.`);
+    checkAndTriggerAutoRefresh();
   }
 
   function promoteInstanceToFirst(instId) {
@@ -1641,13 +1670,16 @@
     return -1;
   }
 
-  function addCalendarFromICS(icsContent, filename) {
+  function addCalendarFromICS(icsContent, filename, options = {}) {
+    const { silent = false, customName = null } = options || {};
     const tempId = `cal_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
-    const fallbackName = filename ? filename.replace(/\.ics$/i, '') : `Calendrier ${state.calendars.length + 1}`;
+    const fallbackName = customName || (filename ? filename.replace(/\.ics$/i, '') : `Calendrier ${state.calendars.length + 1}`);
     const parsed = parseICS(icsContent, tempId, fallbackName);
 
     if (parsed.events.length === 0) {
-      showToast(`⚠️ Aucun événement valide trouvé dans "${filename}". Vérifiez que le fichier contient des données au format .ics.`);
+      if (!silent) {
+        showToast(`⚠️ Aucun événement valide trouvé dans "${filename}". Vérifiez que le fichier contient des données au format .ics.`);
+      }
       return false;
     }
 
@@ -1664,13 +1696,17 @@
       ensureValidStartingDate();
       render();
       if (typeof renderSettingsCalendarsList === 'function') renderSettingsCalendarsList();
-      const classMsg = existing.classLetter ? ` (Classe ${existing.classLetter})` : '';
-      showToast(`✅ Calendrier "${existing.name}"${classMsg} mis à jour avec succès (${existing.events.length} cours) !`);
+      if (!silent) {
+        const classMsg = existing.classLetter ? ` (Classe ${existing.classLetter})` : '';
+        showToast(`✅ Calendrier "${existing.name}"${classMsg} mis à jour avec succès (${existing.events.length} cours) !`);
+      }
       return true;
     }
 
     if (state.calendars.length >= MAX_CALENDARS) {
-      showToast(`Limite atteinte : Vous comparez déjà le maximum de ${MAX_CALENDARS} calendriers.`);
+      if (!silent) {
+        showToast(`Limite atteinte : Vous comparez déjà le maximum de ${MAX_CALENDARS} calendriers.`);
+      }
       return false;
     }
 
@@ -1690,8 +1726,10 @@
     render();
     if (typeof renderSettingsCalendarsList === 'function') renderSettingsCalendarsList();
 
-    const classMsg = newCal.classLetter ? ` (Classe ${newCal.classLetter})` : '';
-    showToast(`✅ "${newCal.name}"${classMsg} ajouté avec succès (${newCal.events.length} cours / événement(s)) !`);
+    if (!silent) {
+      const classMsg = newCal.classLetter ? ` (Classe ${newCal.classLetter})` : '';
+      showToast(`✅ "${newCal.name}"${classMsg} ajouté avec succès (${newCal.events.length} cours / événement(s)) !`);
+    }
     return true;
   }
 
@@ -3182,7 +3220,44 @@
     });
 
     // Option 6: Trigger URL Update
-    document.getElementById('btnTriggerUrlUpdate')?.addEventListener('click', updateCalendarsFromUrls);
+    document.getElementById('btnTriggerUrlUpdate')?.addEventListener('click', () => updateCalendarsFromUrls({ isAuto: false }));
+
+    // Option 6: Copy all URLs of active space
+    document.getElementById('btnCopyInstanceUrls')?.addEventListener('click', copyActiveInstanceUrls);
+
+    // Option 6 bis: Auto-refresh settings & visibility listener
+    document.getElementById('switchSettingsAutoRefresh')?.addEventListener('change', function () {
+      state.autoRefreshEnabled = this.checked;
+      localStorage.setItem(AUTO_REFRESH_ENABLED_STORAGE_KEY, String(state.autoRefreshEnabled));
+      renderAutoRefreshSettingsUI();
+      const label = AUTO_REFRESH_INTERVAL_LABELS[state.autoRefreshInterval] || '1 jour';
+      showToast(state.autoRefreshEnabled
+        ? `🔄 Mise à jour automatique activée (tous les ${label})`
+        : 'Mise à jour automatique désactivée');
+      if (state.autoRefreshEnabled) {
+        checkAndTriggerAutoRefresh();
+      }
+    });
+
+    document.querySelectorAll('input[name="autoRefreshInterval"]').forEach(radio => {
+      radio.addEventListener('change', function () {
+        if (!this.checked || !AUTO_REFRESH_INTERVALS[this.value]) return;
+        state.autoRefreshInterval = this.value;
+        localStorage.setItem(AUTO_REFRESH_INTERVAL_STORAGE_KEY, this.value);
+        renderAutoRefreshSettingsUI();
+        const label = AUTO_REFRESH_INTERVAL_LABELS[this.value] || this.value;
+        showToast(`⏱️ Fréquence de mise à jour : ${label}`);
+        if (state.autoRefreshEnabled) {
+          checkAndTriggerAutoRefresh();
+        }
+      });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkAndTriggerAutoRefresh();
+      }
+    });
 
     // Option 7: Close Color Picker Modal
     document.getElementById('btnCloseColorPickerModal')?.addEventListener('click', closeColorPickerModal);
@@ -3828,7 +3903,163 @@
     tabDrive?.addEventListener('click', () => switchTab('drive'));
   }
 
+  // --- Multi-Link Parser & Direct ICS Fetcher ---
+  function cleanExtractedUrl(rawUrl) {
+    if (!rawUrl) return '';
+    let url = rawUrl.trim();
+    while (url.length > 0 && /[.,;:!?)]$/.test(url)) {
+      if (url.endsWith(')')) {
+        const opens = (url.match(/\(/g) || []).length;
+        const closes = (url.match(/\)/g) || []).length;
+        if (closes <= opens) break;
+      }
+      url = url.slice(0, -1);
+    }
+    return url;
+  }
+
+  function cleanExtractedLabel(rawLabel) {
+    if (!rawLabel) return null;
+    const label = rawLabel
+      .replace(/^[-*•\u2022>\d.)\s]+/, '')
+      .replace(/[\s:\-|–—=>]+$/, '')
+      .trim();
+    if (!label || label.length < 2 || label.length > 40) return null;
+    if (/(?:https?|webcal):\/\/|www\./i.test(label)) return null;
+    if (label.split(/\s+/).length > 4) return null;
+    return label;
+  }
+
+  function parseMultiLinksText(rawText) {
+    if (!rawText || typeof rawText !== 'string') return [];
+
+    const urlPattern = /(?:https?|webcal):\/\/[^\s<>"{}|\\^`\[\]]+/gi;
+    const lines = rawText.split(/\r?\n/);
+    const seen = new Set();
+    const results = [];
+    let pendingPrevLabel = null;
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        pendingPrevLabel = null;
+        continue;
+      }
+
+      const matches = Array.from(line.matchAll(urlPattern));
+      if (matches.length === 0) {
+        // Potential label on its own line right before a bare URL line
+        if (!/[.?!]$/.test(line) && line.split(/\s+/).length <= 3) {
+          const candidate = cleanExtractedLabel(line);
+          pendingPrevLabel = (candidate && candidate.length <= 35) ? candidate : null;
+        } else {
+          pendingPrevLabel = null;
+        }
+        continue;
+      }
+
+      const singleMatch = matches.length === 1;
+      for (let i = 0; i < matches.length; i++) {
+        const m = matches[i];
+        const cleanedUrl = cleanExtractedUrl(m[0]);
+        if (!cleanedUrl || seen.has(cleanedUrl)) continue;
+        seen.add(cleanedUrl);
+
+        let label = null;
+        if (singleMatch) {
+          const prefix = line.slice(0, m.index).trim();
+          if (prefix) {
+            label = cleanExtractedLabel(prefix);
+          } else if (pendingPrevLabel) {
+            label = pendingPrevLabel;
+          }
+        }
+        results.push({ url: cleanedUrl, label });
+      }
+      pendingPrevLabel = null;
+    }
+
+    return results;
+  }
+
+  function extractUniqueUrlsFromText(rawText) {
+    return parseMultiLinksText(rawText).map(item => item.url);
+  }
+
+  async function fetchDirectIcsText(url) {
+    let directUrl = url;
+    if (directUrl.startsWith('webcal://')) {
+      directUrl = 'https://' + directUrl.slice(9);
+    }
+
+    let text = null;
+    try {
+      const res = await fetch(directUrl);
+      if (res.ok) {
+        text = await res.text();
+      }
+    } catch (e) {
+      console.warn('Direct fetch failed, trying proxy...', e);
+    }
+
+    if (text && text.includes('BEGIN:VCALENDAR')) {
+      return text;
+    }
+
+    const isLocal = ['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname) || !!window.location.port;
+    const proxyUrls = [
+      `${DRIVE_PROXY_URL}?url=${encodeURIComponent(directUrl)}`
+    ];
+    if (isLocal) {
+      proxyUrls.push(`/api/proxy?url=${encodeURIComponent(directUrl)}`);
+    }
+    proxyUrls.push(
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`,
+      `https://corsproxy.io/?url=${encodeURIComponent(directUrl)}`
+    );
+
+    for (const pUrl of proxyUrls) {
+      try {
+        const res = await fetch(pUrl);
+        if (res.ok) {
+          const pText = await res.text();
+          if (pText && pText.includes('BEGIN:VCALENDAR')) {
+            return pText;
+          }
+        }
+      } catch (err) {}
+    }
+
+    return null;
+  }
+
   // --- Google Drive & URL Input Handlers ---
+  function updateDriveMultiUrlPreview(rawText) {
+    const previewEl = document.getElementById('driveMultiUrlPreview');
+    if (!previewEl) return;
+
+    const items = parseMultiLinksText(rawText);
+    if (items.length >= 2 || (items.length === 1 && items[0].label)) {
+      const labels = items.map(it => it.label).filter(Boolean);
+      const previewNames = labels.slice(0, 3).map(l => escapeHTML(l));
+      const remaining = items.length - previewNames.length;
+      const suffix = previewNames.length > 0
+        ? ` (${previewNames.join(', ')}${remaining > 0 ? `, +${remaining}` : ''})`
+        : '';
+      previewEl.innerHTML = `<i class="ph-bold ph-link-simple"></i><span><strong>${items.length} lien${items.length > 1 ? 's' : ''} détecté${items.length > 1 ? 's' : ''}</strong>${suffix}</span>`;
+      previewEl.style.display = 'flex';
+    } else {
+      previewEl.style.display = 'none';
+      previewEl.innerHTML = '';
+    }
+  }
+
+  function resizeDriveUrlTextarea(textarea) {
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 150)}px`;
+  }
+
   function setupDriveUrlHandlers() {
     const input = document.getElementById('driveUrlInput');
     const btnClear = document.getElementById('btnClearDriveUrl');
@@ -3840,16 +4071,26 @@
       if (btnClear) {
         btnClear.style.display = input.value.trim().length > 0 ? 'flex' : 'none';
       }
+      resizeDriveUrlTextarea(input);
+      updateDriveMultiUrlPreview(input.value);
     });
 
     btnClear?.addEventListener('click', () => {
       input.value = '';
-      btnClear.style.display = 'none';
+      input.style.height = 'auto';
+      if (btnClear) btnClear.style.display = 'none';
+      updateDriveMultiUrlPreview('');
       input.focus();
     });
 
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      if (e.isComposing) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleDriveUrlImport();
+        return;
+      }
+      if (e.key === 'Enter' && !e.shiftKey && !input.value.includes('\n')) {
         e.preventDefault();
         handleDriveUrlImport();
       }
@@ -3867,22 +4108,33 @@
     const statusText = document.getElementById('driveUrlStatusText');
     const btnLoad = document.getElementById('btnLoadDriveUrl');
 
-    const rawUrl = (input?.value || '').trim();
-    if (!rawUrl) {
-      showToast('⚠️ Veuillez coller un lien Google Drive ou une URL de calendrier.');
+    const rawText = (input?.value || '').trim();
+    if (!rawText) {
+      showToast('⚠️ Veuillez coller un ou plusieurs liens Google Drive ou URLs de calendrier.');
       input?.focus();
       return;
     }
 
-    // Persist imported URL in active comparison instance for Option 6 pre-filling
+    const items = parseMultiLinksText(rawText);
+    if (items.length === 0) {
+      showToast('⚠️ Aucun lien valide détecté. Collez des URLs commençant par https://, http:// ou webcal://.');
+      input?.focus();
+      return;
+    }
+
+    // Persist extracted URLs in active comparison instance for Option 6 pre-filling
     if (state.activeInstance) {
       if (!Array.isArray(state.activeInstance.updateUrls)) {
         state.activeInstance.updateUrls = [];
       }
-      if (!state.activeInstance.updateUrls.includes(rawUrl)) {
-        state.activeInstance.updateUrls.push(rawUrl);
-        saveInstancesToStorage();
-      }
+      state.activeInstance.updateUrls = state.activeInstance.updateUrls.filter(u => u && u.trim());
+      items.forEach(item => {
+        if (!state.activeInstance.updateUrls.includes(item.url)) {
+          state.activeInstance.updateUrls.push(item.url);
+        }
+      });
+      saveInstancesToStorage();
+      renderSettingsUrlFields();
     }
 
     if (state.calendars.length >= MAX_CALENDARS) {
@@ -3896,91 +4148,164 @@
       if (btnLoad) btnLoad.disabled = isVisible;
     };
 
-    try {
-      setStatus('Analyse du lien...');
-
-      // 1. Google Drive Folder Detection (/folders/ID)
-      const folderMatch = rawUrl.match(/\/folders\/([a-zA-Z0-9_-]+)/i);
-      if (folderMatch) {
-        const folderId = folderMatch[1];
-        await handleDriveFolderImport(folderId, setStatus);
+    const resetDriveInputUI = () => {
+      if (input) {
         input.value = '';
-        document.getElementById('btnClearDriveUrl')?.style.setProperty('display', 'none');
-        return;
+        input.style.height = 'auto';
+      }
+      document.getElementById('btnClearDriveUrl')?.style.setProperty('display', 'none');
+      updateDriveMultiUrlPreview('');
+    };
+
+    const importSingleItem = async (item, options) => {
+      const targetUrl = item.url;
+      // 1. Google Drive Folder Detection (/folders/ID)
+      const folderMatch = targetUrl.match(/\/folders\/([a-zA-Z0-9_-]+)/i);
+      if (folderMatch) {
+        return handleDriveFolderImport(folderMatch[1], setStatus, options);
       }
 
       // 2. Google Drive Single File Detection (/file/d/ID or ?id=ID)
-      const fileMatch = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/i) || 
-                        rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/i);
-      if (fileMatch && (rawUrl.includes('drive.google.com') || rawUrl.includes('docs.google.com') || rawUrl.includes('drive.usercontent.google.com'))) {
-        const fileId = fileMatch[1];
-        await handleDriveSingleFileImport(fileId, setStatus);
-        input.value = '';
-        document.getElementById('btnClearDriveUrl')?.style.setProperty('display', 'none');
-        return;
+      const fileMatch = targetUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+                        targetUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/i);
+      if (fileMatch && (targetUrl.includes('drive.google.com') || targetUrl.includes('docs.google.com') || targetUrl.includes('drive.usercontent.google.com'))) {
+        return handleDriveSingleFileImport(fileMatch[1], setStatus, options);
       }
 
       // 3. Webcal or generic HTTP URL
-      let directUrl = rawUrl;
-      if (directUrl.startsWith('webcal://')) {
-        directUrl = 'https://' + directUrl.slice(9);
+      return handleDirectUrlImport(targetUrl, setStatus, options);
+    };
+
+    if (items.length === 1) {
+      try {
+        setStatus('Analyse du lien...');
+        const count = await importSingleItem(items[0], {
+          autoClose: true,
+          customLabel: items[0].label,
+          silent: false
+        });
+        resetDriveInputUI();
+        if (count > 0 && state.activeInstance) {
+          state.activeInstance.lastUrlRefreshAt = Date.now();
+          saveInstancesToStorage();
+          renderAutoRefreshSettingsUI();
+        }
+      } catch (err) {
+        console.error('Erreur importation URL:', err);
+        setStatus('', false);
+        showToast(`❌ Erreur lors de l'importation : ${err.message || 'Impossible de charger le calendrier'}`);
       }
-      if (/^https?:\/\//i.test(directUrl)) {
-        await handleDirectUrlImport(directUrl, setStatus);
-        input.value = '';
-        document.getElementById('btnClearDriveUrl')?.style.setProperty('display', 'none');
-        return;
+      return;
+    }
+
+    // Multi-link batch import
+    let successCount = 0;
+    let errorCount = 0;
+    let skippedLimitCount = 0;
+
+    try {
+      for (let i = 0; i < items.length; i++) {
+        if (state.calendars.length >= MAX_CALENDARS) {
+          skippedLimitCount = items.length - i;
+          break;
+        }
+        const item = items[i];
+        const labelSuffix = item.label ? ` (${item.label})` : '';
+        setStatus(`Import ${i + 1}/${items.length}${labelSuffix}...`, true);
+
+        try {
+          const imported = await importSingleItem(item, {
+            autoClose: false,
+            customLabel: item.label,
+            silent: true
+          });
+          if (imported > 0) {
+            successCount += imported;
+          } else {
+            errorCount++;
+          }
+        } catch (itemErr) {
+          console.warn(`Erreur importation lien ${item.url}:`, itemErr);
+          errorCount++;
+        }
       }
 
       setStatus('', false);
-      showToast('⚠️ Lien non reconnu. Collez un lien de partage Google Drive valide (fichier ou dossier) ou une URL .ics.');
+
+      if (successCount > 0) {
+        resetDriveInputUI();
+        closeAllModals();
+        if (state.activeInstance && errorCount === 0) {
+          state.activeInstance.lastUrlRefreshAt = Date.now();
+          saveInstancesToStorage();
+        }
+        renderAutoRefreshSettingsUI();
+
+        if (errorCount > 0) {
+          showToast(`⚠️ ${successCount} calendrier(s) importé(s), ${errorCount} lien(s) en erreur.`);
+        } else if (skippedLimitCount > 0) {
+          showToast(`✅ ${successCount} calendrier(s) importé(s) (${skippedLimitCount} ignoré(s), limite de ${MAX_CALENDARS} atteinte).`);
+        } else {
+          showToast(`✅ ${successCount} calendrier(s) importé(s) avec succès !`);
+        }
+      } else {
+        showToast('❌ Aucun calendrier valide n\'a pu être importé depuis ces liens.');
+      }
     } catch (err) {
-      console.error('Erreur importation URL:', err);
+      console.error('Erreur globale importation multi-liens:', err);
       setStatus('', false);
-      showToast(`❌ Erreur lors de l'importation : ${err.message || 'Impossible de charger le calendrier'}`);
+      showToast(`❌ Erreur lors de l'importation : ${err.message || 'Impossible de charger les calendriers'}`);
     }
   }
 
   // --- Google Drive Single File Importer ---
-  async function handleDriveSingleFileImport(fileId, setStatus) {
-    setStatus('Téléchargement du calendrier Google Drive...');
+  async function handleDriveSingleFileImport(fileId, setStatus, options = {}) {
+    const { autoClose = true, customLabel = null, silent = false } = options || {};
+    if (!silent) setStatus('Téléchargement du calendrier Google Drive...');
     const icsContent = await downloadDriveFile(fileId);
 
-    const fallbackName = `Google_Drive_${fileId.slice(0, 6)}.ics`;
-    const success = addCalendarFromICS(icsContent, fallbackName);
-    setStatus('', false);
+    const fallbackName = customLabel || `Google_Drive_${fileId.slice(0, 6)}.ics`;
+    const success = addCalendarFromICS(icsContent, fallbackName, { silent, customName: customLabel });
+    if (autoClose) setStatus('', false);
 
-    if (success) {
+    if (success && autoClose) {
       closeAllModals();
     }
+    return success ? 1 : 0;
   }
 
   // --- Google Drive Folder Importer (Loads all contained .ics files individually) ---
-  // --- Google Drive Folder Importer (Loads all contained .ics files individually) ---
-  async function handleDriveFolderImport(folderId, setStatus) {
-    setStatus('Exploration du dossier Google Drive...');
+  async function handleDriveFolderImport(folderId, setStatus, options = {}) {
+    const { autoClose = true, silent = false } = options || {};
+    if (!silent) setStatus('Exploration du dossier Google Drive...');
 
     const html = await fetchDriveFolderHtml(folderId);
     if (!html) {
-      setStatus('', false);
-      showToast('⚠️ Google bloque la lecture automatique de dossiers complets sur ce site statique. Solution immédiate : ouvrez votre dossier Drive, faites un clic droit sur votre fichier .ics > "Partager" > "Copier le lien", puis collez ce lien de fichier direct ici !', 10000);
-      return;
+      if (autoClose) setStatus('', false);
+      if (!silent) {
+        showToast('⚠️ Google bloque la lecture automatique de dossiers complets sur ce site statique. Solution immédiate : ouvrez votre dossier Drive, faites un clic droit sur votre fichier .ics > "Partager" > "Copier le lien", puis collez ce lien de fichier direct ici !', 10000);
+      }
+      return 0;
     }
 
-    setStatus('Détection des fichiers calendriers .ics...');
+    if (!silent) setStatus('Détection des fichiers calendriers .ics...');
     const files = extractFilesFromDriveHtml(html);
 
     if (files.length === 0) {
-      setStatus('', false);
-      showToast('⚠️ Aucun fichier .ics détecté dans ce dossier. Astuce : copiez et collez directement le lien de partage du fichier .ics spécifique.');
-      return;
+      if (autoClose) setStatus('', false);
+      if (!silent) {
+        showToast('⚠️ Aucun fichier .ics détecté dans ce dossier. Astuce : copiez et collez directement le lien de partage du fichier .ics spécifique.');
+      }
+      return 0;
     }
 
     const availableSlots = MAX_CALENDARS - state.calendars.length;
     if (availableSlots <= 0) {
-      setStatus('', false);
-      showToast(`Limite atteinte : Vous comparez déjà le maximum de ${MAX_CALENDARS} calendriers.`);
-      return;
+      if (autoClose) setStatus('', false);
+      if (!silent) {
+        showToast(`Limite atteinte : Vous comparez déjà le maximum de ${MAX_CALENDARS} calendriers.`);
+      }
+      return 0;
     }
 
     const filesToImport = files.slice(0, availableSlots);
@@ -3988,10 +4313,10 @@
 
     for (let i = 0; i < filesToImport.length; i++) {
       const file = filesToImport[i];
-      setStatus(`Téléchargement de "${file.name}" (${i + 1}/${filesToImport.length})...`);
+      if (!silent) setStatus(`Téléchargement de "${file.name}" (${i + 1}/${filesToImport.length})...`);
       try {
         const icsText = await downloadDriveFile(file.id);
-        const success = addCalendarFromICS(icsText, file.name);
+        const success = addCalendarFromICS(icsText, file.name, { silent });
         if (success) {
           importedCount++;
         }
@@ -4000,57 +4325,31 @@
       }
     }
 
-    setStatus('', false);
+    if (autoClose) setStatus('', false);
 
-    if (importedCount > 0) {
-      closeAllModals();
-      const namesList = state.calendars.slice(-importedCount).map(c => getFirstName(c.name)).join(', ');
-      showToast(`📁 Google Drive : ${importedCount} calendrier(s) importé(s) (${namesList}) !`);
-      if (files.length > filesToImport.length) {
-        showToast(`ℹ️ ${files.length - filesToImport.length} calendrier(s) ignoré(s) (limite de ${MAX_CALENDARS} calendriers atteinte).`);
+    if (!silent) {
+      if (importedCount > 0) {
+        if (autoClose) closeAllModals();
+        const namesList = state.calendars.slice(-importedCount).map(c => getFirstName(c.name)).join(', ');
+        showToast(`📁 Google Drive : ${importedCount} calendrier(s) importé(s) (${namesList}) !`);
+        if (files.length > filesToImport.length) {
+          showToast(`ℹ️ ${files.length - filesToImport.length} calendrier(s) ignoré(s) (limite de ${MAX_CALENDARS} calendriers atteinte).`);
+        }
+      } else {
+        showToast('❌ Aucun calendrier valide n\'a pu être importé depuis ce dossier. Essayez de coller directement le lien de partage de votre fichier .ics.');
       }
-    } else {
-      showToast('❌ Aucun calendrier valide n\'a pu être importé depuis ce dossier. Essayez de coller directement le lien de partage de votre fichier .ics.');
     }
+    return importedCount;
   }
 
   // --- Direct Web / Webcal URL Importer ---
-  async function handleDirectUrlImport(url, setStatus) {
-    setStatus('Téléchargement du fichier distant...');
-    let text = null;
+  async function handleDirectUrlImport(url, setStatus, options = {}) {
+    const { autoClose = true, customLabel = null, silent = false } = options || {};
+    if (!silent) setStatus('Téléchargement du fichier distant...');
 
-    try {
-      const res = await fetch(url);
-      if (res.ok) {
-        text = await res.text();
-      }
-    } catch (e) {
-      console.warn('Direct fetch failed, trying proxy...', e);
-    }
-
-    if (!text || !text.includes('BEGIN:VCALENDAR')) {
-      const proxyUrls = [
-        `${DRIVE_PROXY_URL}?url=${encodeURIComponent(url)}`,
-        `/api/proxy?url=${encodeURIComponent(url)}`,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
-      ];
-
-      for (const pUrl of proxyUrls) {
-        try {
-          const res = await fetch(pUrl);
-          if (res.ok) {
-            const pText = await res.text();
-            if (pText && pText.includes('BEGIN:VCALENDAR')) {
-              text = pText;
-              break;
-            }
-          }
-        } catch (err) {}
-      }
-    }
-
-    if (!text || !text.includes('BEGIN:VCALENDAR')) {
-      setStatus('', false);
+    const text = await fetchDirectIcsText(url);
+    if (!text) {
+      if (autoClose) setStatus('', false);
       throw new Error('Impossible de télécharger un calendrier .ics valide depuis cette URL.');
     }
 
@@ -4064,12 +4363,13 @@
       }
     } catch (e) {}
 
-    const success = addCalendarFromICS(text, filename);
-    setStatus('', false);
+    const success = addCalendarFromICS(text, filename, { silent, customName: customLabel });
+    if (autoClose) setStatus('', false);
 
-    if (success) {
+    if (success && autoClose) {
       closeAllModals();
     }
+    return success ? 1 : 0;
   }
 
   // --- Helper: Download Google Drive file content ---
@@ -4364,6 +4664,9 @@
     // Render Option 6 (URLs list)
     renderSettingsUrlFields();
 
+    // Render Option 6 bis (Auto-refresh controls & status)
+    renderAutoRefreshSettingsUI();
+
     // Render Option 7 (Calendars reorder & colors)
     renderSettingsCalendarsList();
 
@@ -4433,6 +4736,7 @@
     if (!container) return;
 
     const btnTrigger = document.getElementById('btnTriggerUrlUpdate');
+    const btnCopy = document.getElementById('btnCopyInstanceUrls');
 
     // On Home Page: no active instance loaded → show disabled informative state
     if (state.currentView === 'home' || !state.activeInstance) {
@@ -4443,12 +4747,16 @@
         </div>
       `;
       if (btnTrigger) btnTrigger.disabled = true;
+      if (btnCopy) btnCopy.disabled = true;
       return;
     }
 
     if (btnTrigger) btnTrigger.disabled = false;
 
     const urls = getActiveInstanceUrls();
+    const nonEmptyCount = (state.activeInstance.updateUrls || []).map(u => u.trim()).filter(Boolean).length;
+    if (btnCopy) btnCopy.disabled = nonEmptyCount === 0;
+
     container.innerHTML = '';
 
     // Instance context badge
@@ -4465,10 +4773,12 @@
       input.type = 'url';
       input.className = 'settings-url-input';
       input.placeholder = idx === 0
-        ? 'https://drive.google.com/drive/folders/... ou fichier .ics'
+        ? 'Collez un ou plusieurs liens (.ics, Webcal ou Google Drive)...'
         : 'Autre URL Google Drive ou lien .ics...';
       input.value = url;
       input.autocomplete = 'off';
+      input.autocorrect = 'off';
+      input.autocapitalize = 'none';
       input.spellcheck = false;
       input.setAttribute('aria-label', `URL de synchronisation ${idx + 1}`);
 
@@ -4479,6 +4789,66 @@
         }
         state.activeInstance.updateUrls[idx] = e.target.value.trim();
         saveInstancesToStorage();
+        const hasAnyUrl = state.activeInstance.updateUrls.some(u => u && u.trim());
+        if (btnCopy) btnCopy.disabled = !hasAnyUrl;
+        renderAutoRefreshSettingsUI();
+      });
+
+      input.addEventListener('paste', (e) => {
+        if (!state.activeInstance) return;
+        const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        if (!pasted) return;
+
+        const items = parseMultiLinksText(pasted);
+        if (items.length > 1) {
+          e.preventDefault();
+          if (!Array.isArray(state.activeInstance.updateUrls)) {
+            state.activeInstance.updateUrls = [];
+          }
+          const existingList = state.activeInstance.updateUrls;
+          const existingSet = new Set(existingList.map(u => u.trim()).filter(Boolean));
+          let addedUrlsCount = 0;
+
+          const newUrls = items.map(it => it.url).filter(u => !existingSet.has(u));
+          if (newUrls.length === 0) {
+            showToast('ℹ️ Ces liens sont déjà présents dans la liste.');
+            return;
+          }
+
+          const currentEmpty = !existingList[idx] || !existingList[idx].trim();
+          if (currentEmpty) {
+            existingList[idx] = newUrls[0];
+            existingSet.add(newUrls[0]);
+            addedUrlsCount++;
+            for (let k = 1; k < newUrls.length; k++) {
+              existingList.push(newUrls[k]);
+              existingSet.add(newUrls[k]);
+              addedUrlsCount++;
+            }
+          } else {
+            for (const u of newUrls) {
+              existingList.push(u);
+              existingSet.add(u);
+              addedUrlsCount++;
+            }
+          }
+
+          state.activeInstance.updateUrls = existingList.map(u => u.trim()).filter(Boolean);
+          saveInstancesToStorage();
+          renderSettingsUrlFields();
+          renderAutoRefreshSettingsUI();
+          showToast(`📋 ${addedUrlsCount} lien(s) détecté(s) et ajouté(s). Cliquez sur « Charger » pour importer.`);
+        } else if (items.length === 1 && pasted.trim() !== items[0].url) {
+          e.preventDefault();
+          if (!Array.isArray(state.activeInstance.updateUrls)) {
+            state.activeInstance.updateUrls = [];
+          }
+          input.value = items[0].url;
+          state.activeInstance.updateUrls[idx] = items[0].url;
+          saveInstancesToStorage();
+          if (btnCopy) btnCopy.disabled = false;
+          renderAutoRefreshSettingsUI();
+        }
       });
 
       row.appendChild(input);
@@ -4518,6 +4888,7 @@
           state.activeInstance.updateUrls.splice(idx, 1);
           saveInstancesToStorage();
           renderSettingsUrlFields();
+          renderAutoRefreshSettingsUI();
         });
         row.appendChild(btnDelete);
       }
@@ -4526,34 +4897,88 @@
     });
   }
 
-  // --- Option 6: Execute URL Update for Active Comparison Space ---
-  async function updateCalendarsFromUrls() {
-    if (!state.activeInstance) {
-      showToast('⚠️ Ouvrez une comparaison depuis l\'accueil pour charger des calendriers.');
+  async function copyActiveInstanceUrls() {
+    if (!state.activeInstance) return;
+    const urls = (state.activeInstance.updateUrls || []).map(u => u.trim()).filter(Boolean);
+    if (urls.length === 0) {
+      showToast('⚠️ Aucun lien à copier pour cet espace.');
       return;
     }
+
+    const payload = urls.join('\n');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(payload);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = payload;
+        temp.setAttribute('readonly', '');
+        temp.style.cssText = 'position:fixed;opacity:0;left:-9999px;';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      showToast(`📋 ${urls.length} lien(s) copié(s) dans le presse-papiers.`);
+    } catch (err) {
+      console.warn('Copie impossible:', err);
+      showToast('❌ Impossible de copier les liens automatiquement.');
+    }
+  }
+
+  // --- Option 6: Execute URL Update for Active Comparison Space ---
+  async function updateCalendarsFromUrls(options = {}) {
+    const isAuto = Boolean(options && options.isAuto);
+
+    if (isUrlUpdateInProgress) {
+      return false;
+    }
+
+    if (!state.activeInstance) {
+      if (!isAuto) {
+        showToast('⚠️ Ouvrez une comparaison depuis l\'accueil pour charger des calendriers.');
+      }
+      return false;
+    }
+
+    const targetInstance = state.activeInstance;
+    const targetInstanceId = targetInstance.id;
 
     const container = document.getElementById('settingsUrlFieldsList');
     const btnTrigger = document.getElementById('btnTriggerUrlUpdate');
     const icon = document.getElementById('iconLoadUrls');
     const text = document.getElementById('textLoadUrls');
 
-    const inputEls = container ? container.querySelectorAll('.settings-url-input') : [];
-    const enteredUrls = Array.from(inputEls).map(inp => inp.value.trim()).filter(Boolean);
+    let enteredUrls = [];
+    if (!isAuto && container) {
+      const inputEls = container.querySelectorAll('.settings-url-input');
+      if (inputEls.length > 0) {
+        enteredUrls = Array.from(inputEls).map(inp => inp.value.trim()).filter(Boolean);
+        targetInstance.updateUrls = enteredUrls;
+        saveInstancesToStorage();
+      } else {
+        enteredUrls = (targetInstance.updateUrls || []).map(u => u.trim()).filter(Boolean);
+      }
+    } else {
+      enteredUrls = (targetInstance.updateUrls || []).map(u => u.trim()).filter(Boolean);
+    }
 
     if (enteredUrls.length === 0) {
-      showToast('⚠️ Veuillez renseigner au moins une URL Google Drive ou .ics valide.');
-      return;
+      if (!isAuto) {
+        showToast('⚠️ Veuillez renseigner au moins une URL Google Drive ou .ics valide.');
+      }
+      return false;
     }
 
-    if (state.activeInstance) {
-      state.activeInstance.updateUrls = enteredUrls;
-      saveInstancesToStorage();
-    }
+    isUrlUpdateInProgress = true;
 
     if (btnTrigger) btnTrigger.disabled = true;
     if (icon) icon.className = 'ph-bold ph-arrows-clockwise icon-spin';
-    if (text) text.textContent = 'Chargement...';
+    if (text) text.textContent = isAuto ? 'Synchro...' : 'Chargement...';
+
+    if (isAuto) {
+      showToast('🔄 Actualisation automatique des emplois du temps...', 2600);
+    }
 
     let updatedCount = 0;
     let addedCount = 0;
@@ -4600,6 +5025,8 @@
     };
 
     try {
+      const collectedResults = [];
+
       for (const url of enteredUrls) {
         // 1. Google Drive Folder (/folders/ID)
         const folderMatch = url.match(/\/folders\/([a-zA-Z0-9_-]+)/i);
@@ -4612,7 +5039,7 @@
             for (const f of files) {
               try {
                 const icsText = await downloadDriveFile(f.id);
-                processIcsText(icsText, f.name);
+                collectedResults.push({ icsText, filename: f.name });
               } catch (err) {
                 console.warn(`Erreur téléchargement fichier Drive ${f.name}:`, err);
                 errorsCount++;
@@ -4630,7 +5057,7 @@
           const fileId = fileMatch[1];
           try {
             const icsText = await downloadDriveFile(fileId);
-            processIcsText(icsText, `Google_Drive_${fileId.slice(0, 6)}.ics`);
+            collectedResults.push({ icsText, filename: `Google_Drive_${fileId.slice(0, 6)}.ics` });
           } catch (err) {
             console.warn(`Erreur téléchargement fichier Drive ${fileId}:`, err);
             errorsCount++;
@@ -4639,36 +5066,7 @@
         }
 
         // 3. Webcal or direct URL
-        let directUrl = url;
-        if (directUrl.startsWith('webcal://')) directUrl = 'https://' + directUrl.slice(9);
-
-        let icsText = null;
-        try {
-          const res = await fetch(directUrl);
-          if (res.ok) icsText = await res.text();
-        } catch (e) {}
-
-        if (!icsText || !icsText.includes('BEGIN:VCALENDAR')) {
-          const isLocal = ['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname) || !!window.location.port;
-          const proxyUrls = [];
-          if (isLocal) proxyUrls.push(`/api/proxy?url=${encodeURIComponent(directUrl)}`);
-          proxyUrls.push(`https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`);
-          proxyUrls.push(`https://corsproxy.io/?url=${encodeURIComponent(directUrl)}`);
-
-          for (const pUrl of proxyUrls) {
-            try {
-              const res = await fetch(pUrl);
-              if (res.ok) {
-                const pText = await res.text();
-                if (pText && pText.includes('BEGIN:VCALENDAR')) {
-                  icsText = pText;
-                  break;
-                }
-              }
-            } catch (err) {}
-          }
-        }
-
+        const icsText = await fetchDirectIcsText(url);
         if (icsText && icsText.includes('BEGIN:VCALENDAR')) {
           let filename = 'calendrier_web.ics';
           try {
@@ -4676,10 +5074,19 @@
             const lastSegment = parsed.pathname.split('/').filter(Boolean).pop();
             if (lastSegment) filename = decodeURIComponent(lastSegment);
           } catch (e) {}
-          processIcsText(icsText, filename);
+          collectedResults.push({ icsText, filename });
         } else {
           errorsCount++;
         }
+      }
+
+      // Abort applying if the user switched instance or returned home while fetching
+      if (!state.activeInstance || state.activeInstance.id !== targetInstanceId) {
+        return false;
+      }
+
+      for (const item of collectedResults) {
+        processIcsText(item.icsText, item.filename);
       }
 
       saveToLocalStorage();
@@ -4687,20 +5094,137 @@
       render();
       renderSettingsCalendarsList();
 
-      if (updatedCount > 0 || addedCount > 0) {
-        showToast(`✅ Mise à jour : ${updatedCount} calendrier(s) actualisé(s), ${addedCount} nouveau(x) ajouté(s).`);
+      const hasChanges = updatedCount > 0 || addedCount > 0;
+      if (errorsCount === 0 || hasChanges) {
+        targetInstance.lastUrlRefreshAt = Date.now();
+        autoRefreshFailedAtByInstance.delete(targetInstanceId);
+        saveInstancesToStorage();
+        renderAutoRefreshSettingsUI();
+      } else if (isAuto) {
+        autoRefreshFailedAtByInstance.set(targetInstanceId, Date.now());
+      }
+
+      if (hasChanges) {
+        if (isAuto) {
+          const parts = [];
+          if (updatedCount > 0) parts.push(`${updatedCount} calendrier(s) actualisé(s)`);
+          if (addedCount > 0) parts.push(`${addedCount} ajouté(s)`);
+          showToast(`✅ Synchro auto : ${parts.join(', ')}.`);
+        } else {
+          showToast(`✅ Mise à jour : ${updatedCount} calendrier(s) actualisé(s), ${addedCount} nouveau(x) ajouté(s).`);
+        }
+        return true;
       } else if (errorsCount > 0) {
-        showToast('⚠️ Impossible de mettre à jour les calendriers. Vérifiez les URLs saisies.');
+        if (!isAuto) {
+          showToast('⚠️ Impossible de mettre à jour les calendriers. Vérifiez les URLs saisies.');
+        }
+        return false;
       } else {
-        showToast('ℹ️ Aucun changement détecté dans les calendriers distants.');
+        if (!isAuto) {
+          showToast('ℹ️ Aucun changement détecté dans les calendriers distants.');
+        }
+        return true;
       }
     } catch (err) {
       console.error('Erreur globale mise à jour URL:', err);
-      showToast(`❌ Erreur lors de la mise à jour : ${err.message || 'Échec de la connexion'}`);
+      if (isAuto) {
+        autoRefreshFailedAtByInstance.set(targetInstanceId, Date.now());
+      } else {
+        showToast(`❌ Erreur lors de la mise à jour : ${err.message || 'Échec de la connexion'}`);
+      }
+      return false;
     } finally {
-      if (btnTrigger) btnTrigger.disabled = false;
+      isUrlUpdateInProgress = false;
+      if (btnTrigger) btnTrigger.disabled = state.currentView === 'home' || !state.activeInstance;
       if (icon) icon.className = 'ph-bold ph-arrows-clockwise';
       if (text) text.textContent = 'Charger';
+    }
+  }
+
+  // --- Option 6 bis: Periodic Auto-Refresh Settings & Execution ---
+  function formatRelativeTimeFR(timestamp) {
+    if (!timestamp || typeof timestamp !== 'number') return 'jamais';
+    const diffMs = Math.max(0, Date.now() - timestamp);
+    const diffMin = Math.floor(diffMs / 60000);
+    if (diffMin < 1) return "à l'instant";
+    if (diffMin < 60) return `il y a ${diffMin} min`;
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return `il y a ${diffHours} h`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays === 1) return 'il y a 1 jour';
+    if (diffDays < 30) return `il y a ${diffDays} jours`;
+    const diffMonths = Math.floor(diffDays / 30);
+    return diffMonths <= 1 ? 'il y a 1 mois' : `il y a ${diffMonths} mois`;
+  }
+
+  function renderAutoRefreshSettingsUI() {
+    const sw = document.getElementById('switchSettingsAutoRefresh');
+    const controls = document.getElementById('settingsAutoRefreshControls');
+    const statusEl = document.getElementById('settingsAutoRefreshStatus');
+    const radios = document.querySelectorAll('input[name="autoRefreshInterval"]');
+
+    if (sw) sw.checked = !!state.autoRefreshEnabled;
+    if (controls) controls.classList.toggle('is-disabled', !state.autoRefreshEnabled);
+
+    radios.forEach(radio => {
+      radio.checked = radio.value === state.autoRefreshInterval;
+      radio.disabled = !state.autoRefreshEnabled;
+    });
+
+    if (!statusEl) return;
+
+    if (state.currentView === 'home' || !state.activeInstance) {
+      statusEl.innerHTML = `<i class="ph-bold ph-clock"></i><span>Ouvrez une comparaison pour voir sa dernière synchronisation.</span>`;
+      return;
+    }
+
+    const instName = escapeHTML(state.activeInstance.name || 'Cet espace');
+    const urls = (state.activeInstance.updateUrls || []).map(u => u.trim()).filter(Boolean);
+
+    if (urls.length === 0) {
+      statusEl.innerHTML = `<i class="ph-bold ph-link-break"></i><span>Aucune URL configurée pour « ${instName} ».</span>`;
+      return;
+    }
+
+    if (state.activeInstance.lastUrlRefreshAt) {
+      const rel = formatRelativeTimeFR(state.activeInstance.lastUrlRefreshAt);
+      const intervalLabel = AUTO_REFRESH_INTERVAL_LABELS[state.autoRefreshInterval] || '1 jour';
+      const suffix = state.autoRefreshEnabled ? ` · fréquence : ${intervalLabel}` : '';
+      statusEl.innerHTML = `<i class="ph-bold ph-check-circle"></i><span>Dernière synchro de « ${instName} » : <strong>${rel}</strong>${suffix}</span>`;
+    } else {
+      statusEl.innerHTML = `<i class="ph-bold ph-clock-countdown"></i><span>« ${instName} » n'a pas encore été synchronisé depuis ses URLs.</span>`;
+    }
+  }
+
+  function isInstanceDueForAutoRefresh(inst) {
+    if (!state.autoRefreshEnabled || !inst) return false;
+    const urls = (inst.updateUrls || []).map(u => u.trim()).filter(Boolean);
+    if (urls.length === 0) return false;
+    const intervalMs = AUTO_REFRESH_INTERVALS[state.autoRefreshInterval] || AUTO_REFRESH_INTERVALS['1d'];
+    if (!inst.lastUrlRefreshAt) return true;
+    return (Date.now() - inst.lastUrlRefreshAt) >= intervalMs;
+  }
+
+  async function checkAndTriggerAutoRefresh() {
+    if (!state.autoRefreshEnabled) return;
+
+    if (idbInitPromise) {
+      try {
+        await idbInitPromise;
+      } catch (e) {}
+    }
+
+    if (state.currentView !== 'main' || !state.activeInstance) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    if (isUrlUpdateInProgress) return;
+
+    const failedAt = autoRefreshFailedAtByInstance.get(state.activeInstance.id);
+    if (failedAt && (Date.now() - failedAt) < AUTO_REFRESH_RETRY_COOLDOWN_MS) {
+      return;
+    }
+
+    if (isInstanceDueForAutoRefresh(state.activeInstance)) {
+      await updateCalendarsFromUrls({ isAuto: true });
     }
   }
 
@@ -5170,6 +5694,9 @@
 
     // Start live current-time indicator update loop (30s)
     setInterval(updateLiveCurrentTimeIndicator, 30000);
+
+    // Check periodic auto-refresh from saved URLs (non-blocking)
+    checkAndTriggerAutoRefresh();
   }
 
   // Live update for current time indicator (progression bar)

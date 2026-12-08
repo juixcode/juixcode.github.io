@@ -2959,6 +2959,134 @@ a:focus-visible {
   flex-shrink: 0;
 }
 
+.settings-url-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-secondary-urls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn-secondary-urls:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.btn-secondary-urls:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.btn-secondary-urls:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Auto-refresh settings card */
+.settings-auto-refresh-body {
+  transition: opacity var(--transition-fast);
+}
+
+.settings-auto-refresh-body.is-disabled {
+  opacity: 0.48;
+}
+
+.settings-interval-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 12px 0 0;
+  min-width: 0;
+}
+
+.settings-interval-segmented {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 3px;
+}
+
+.settings-interval-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 9px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 8px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  min-height: 38px;
+  transition: var(--transition-fast);
+}
+
+.settings-interval-btn:hover {
+  color: var(--text-secondary);
+}
+
+.settings-interval-segmented input:checked + .settings-interval-btn {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--border-color), var(--shadow-sm);
+}
+
+.settings-interval-segmented input:focus-visible + .settings-interval-btn {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.settings-interval-segmented input:disabled + .settings-interval-btn {
+  cursor: not-allowed;
+}
+
+.settings-auto-refresh-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.settings-auto-refresh-status i {
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  color: var(--accent-blue);
+}
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
 /* Segmented controls (view / theme) */
 .settings-view-switcher,
 .settings-theme-segmented {
@@ -3721,6 +3849,7 @@ a:focus-visible {
 
 .drive-input-form {
   display: flex;
+  align-items: flex-start;
   gap: 8px;
 }
 
@@ -3728,13 +3857,14 @@ a:focus-visible {
   position: relative;
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   min-width: 0;
 }
 
 .drive-input-icon {
   position: absolute;
   left: 11px;
+  top: 12px;
   color: var(--text-muted);
   font-size: 15px;
   pointer-events: none;
@@ -3752,6 +3882,17 @@ a:focus-visible {
   min-width: 0;
 }
 
+.drive-url-textarea {
+  min-height: 44px;
+  max-height: 150px;
+  resize: vertical;
+  line-height: 1.45;
+  font-family: inherit;
+  font-size: max(0.85rem, 14px);
+  padding: 10px 34px 10px 34px;
+  overflow-y: auto;
+}
+
 .drive-url-input:focus {
   outline: none;
   border-color: var(--accent-blue);
@@ -3761,6 +3902,7 @@ a:focus-visible {
 .btn-clear-drive-url {
   position: absolute;
   right: 6px;
+  top: 8px;
   width: 22px;
   height: 22px;
   border-radius: var(--radius-sm);
@@ -3771,6 +3913,31 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.drive-multi-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.drive-multi-preview i {
+  color: var(--accent-blue);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.light-theme .drive-multi-preview {
+  background: rgba(77, 107, 254, 0.08);
+  border-color: rgba(77, 107, 254, 0.25);
+  color: var(--text-primary);
 }
 
 .btn-clear-drive-url:hover {
@@ -5229,5 +5396,17 @@ html.toolbar-collapsed #btnToggleToolbarCollapse:hover {
 
   .toast-container {
     bottom: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .settings-interval-segmented {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .drive-url-textarea {
+    font-size: 1rem;
   }
 }

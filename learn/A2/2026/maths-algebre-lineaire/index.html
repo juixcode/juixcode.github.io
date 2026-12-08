@@ -787,6 +787,30 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 .chain .node.strong { background: rgba(var(--violet), .16); border-color: rgba(var(--violet), .5); }
 .chain .arrow { font: 700 1.1rem var(--font); color: var(--muted); }
 @media (max-width: 720px) { .chain { flex-direction: column; } .chain .arrow { transform: rotate(90deg); } }
+
+/* ---- Résumé / cours complet ---- */
+.notion:not(.is-full) > .full { display: none; }
+.notion.is-full > .sum { display: none; }
+.notion > .sum, .notion > .full { animation: sumIn .25s ease; }
+@keyframes sumIn { from { opacity: 0; } to { opacity: 1; } }
+.sum-toggle, .sum-all {
+  display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
+  font: 700 .66rem var(--font); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); background: rgba(var(--ink), .04); border: 1px solid var(--border-2);
+  cursor: pointer; transition: color .2s, border-color .2s, background .2s;
+}
+.sum-toggle { margin-left: auto; padding: 4px 10px 4px 5px; border-radius: 999px; }
+.sum-all { height: 36px; padding: 0 12px 0 9px; border-radius: 11px; }
+.sum-toggle .sw, .sum-all .sw { position: relative; width: 26px; height: 15px; border-radius: 999px; background: rgba(var(--ink), .18); transition: background .2s; flex-shrink: 0; }
+.sum-toggle .sw::after, .sum-all .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .2s; }
+.sum-toggle[aria-pressed="true"], .sum-all[aria-pressed="true"] { color: var(--accent-text); border-color: rgba(var(--accent), .45); background: rgba(var(--accent), .1); }
+.sum-toggle[aria-pressed="true"] .sw, .sum-all[aria-pressed="true"] .sw { background: rgb(var(--accent)); }
+.sum-toggle[aria-pressed="true"] .sw::after, .sum-all[aria-pressed="true"] .sw::after { transform: translateX(11px); }
+.sum-all.is-mixed .sw { background: rgba(var(--accent), .45); }
+.sum-all.is-mixed .sw::after { transform: translateX(5.5px); }
+.sum-toggle:hover, .sum-all:hover, .sum-toggle:focus-visible, .sum-all:focus-visible { outline: none; border-color: rgba(var(--accent), .6); }
+@media (max-width: 720px) { .sum-all .lbl { display: none; } .sum-all { padding: 0 9px; } }
+@media print { .sum-toggle, .sum-all { display: none; } .notion > .sum { display: none !important; } .notion > .full { display: block !important; } }
 </style>
 </head>
 <body>
@@ -809,6 +833,9 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     <span>Algèbre linéaire<span class="t-long"> · CC2 · A2</span></span>
   </div>
   <div class="topbar-right">
+    <button type="button" class="sum-all" id="sumAllBtn" aria-pressed="true" title="Activer / désactiver tous les résumés">
+      <span class="sw" aria-hidden="true"></span><span class="lbl">Résumés</span>
+    </button>
     <button type="button" class="theme-btn" id="themeBtn" aria-label="Passer au thème clair" title="Thème clair / sombre">
       <svg class="i-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
       <svg class="i-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -848,7 +875,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
       <li><a class="sub" href="#p3c">C · Isométries &amp; spectral</a></li>
       <li><a href="#ch4"><span class="toc-num">04</span>Sujet blanc CC2<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
     </ol>
-    <p class="toc-foot"><b>★</b> = chapitre prioritaire pour le CC2.<br>Les numéros 00 → 03 suivent les chapitres 0 → 3 du cours.<br>Raccourci : <code>/</code> pour chercher.</p>
+    <p class="toc-foot"><b>★</b> = chapitre prioritaire pour le CC2.<br>Interrupteur <b>Résumé</b> : version courte ou cours complet.<br>Les numéros 00 → 03 suivent les chapitres 0 → 3 du cours.<br>Raccourci : <code>/</code> pour chercher.</p>
   </nav>
 
   <main id="contenu">
@@ -876,6 +903,8 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           Sujet blanc
         </a>
       </div>
+
+      <div class="callout tip"><div><span class="callout-title">Deux niveaux de lecture</span>Chaque bloc de cours a un interrupteur <b>Résumé</b> à côté de son titre. Activé (par défaut), tu ne vois que l'essentiel : formules, énoncés, étapes. Désactivé, tu lis le cours complet : définitions rigoureuses, démonstrations et exemples rédigés. Le bouton <b>Résumés</b> de la barre du haut bascule tous les blocs d'un coup.</div></div>
 
       <div class="search" role="search">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -908,12 +937,23 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
       <article class="notion">
         <h3>Vect, famille libre, génératrice, base <span class="tag-mini">par cœur</span></h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Vect</b>$\mathrm{Vect}(u_1,\dots,u_p)$ = toutes les combinaisons $\sum\lambda_iu_i$.</div>
+            <div><b>Libre</b>$\sum\lambda_iu_i=0\Rightarrow$ tous les $\lambda_i=0$.</div>
+            <div><b>Base</b>Libre + génératrice : coordonnées <b>uniques</b>. $\dim$ = nombre de vecteurs d'une base.</div>
+            <div><b>$n$ vecteurs, $\dim E=n$</b>libre $\iff$ génératrice $\iff$ base ; dans $\mathbb R^n$ : $\iff\det\neq0$.</div>
+          </div>
+          <p>$\dim\mathbb R^n=n$ · $\dim\mathbb R_n[X]=n+1$ · $\dim\mathcal M_n(\mathbb R)=n^2$.</p>
+        </div>
+        <div class="full">
         <div class="thm def"><span class="thm-name">Définitions</span>
           <ul>
             <li>$\mathrm{Vect}(u_1,\dots,u_p)$ = l'ensemble des <b>combinaisons linéaires</b> $\lambda_1u_1+\dots+\lambda_pu_p$. C'est le plus petit sous-espace qui contient les $u_i$.</li>
             <li>$(u_1,\dots,u_p)$ est <b>libre</b> si : $\lambda_1u_1+\dots+\lambda_pu_p=0\Rightarrow \lambda_1=\dots=\lambda_p=0$. Sinon elle est <b>liée</b> (un vecteur est combinaison des autres).</li>
             <li>Elle est <b>génératrice</b> de $E$ si $\mathrm{Vect}(u_1,\dots,u_p)=E$.</li>
             <li>Une <b>base</b> = libre + génératrice. Tout vecteur s'écrit alors de façon <b>unique</b> $x=\sum x_iu_i$ : les $x_i$ sont ses <b>coordonnées</b>.</li>
+            <li>Si $E$ admet une base finie, toutes ses bases ont le même nombre de vecteurs : c'est la <b>dimension</b> de $E$.</li>
           </ul>
         </div>
         <div class="cheat">
@@ -924,10 +964,16 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>Si $\dim E=n$ et que la famille a <b>exactement $n$ vecteurs</b> : libre $\iff$ génératrice $\iff$ base. Il suffit de prouver <b>une seule</b> des deux propriétés.</p>
         </div>
         <div class="callout tip"><div><span class="callout-title">Test express en dimension $n$</span>$n$ vecteurs de $\mathbb R^n$ forment une base $\iff$ le <b>déterminant</b> de la matrice de leurs coordonnées (en colonnes) est <b>non nul</b>.</div></div>
+        </div>
       </article>
 
       <article class="notion">
         <h3>Sous-espace vectoriel (s.e.v.)</h3>
+        <div class="sum">
+          <p>$F$ s.e.v. $\iff0\in F$ et $\forall u,v\in F,\forall\lambda,\ \lambda u+v\in F$. Raccourcis : un $\mathrm{Vect}$, un noyau (équations linéaires « $=0$ »).</p>
+          <p><span class="ko">Second membre non nul</span> ($x+y-z=1$, $P(0)=1$) ⇒ $0\notin F$ ⇒ pas un s.e.v.</p>
+        </div>
+        <div class="full">
         <div class="thm def"><span class="thm-name">Définition</span>
           <p>$F\subset E$ est un s.e.v. si $0_E\in F$ et $F$ est stable par combinaison linéaire : $\forall u,v\in F,\ \forall\lambda\in\mathbb R,\ \lambda u+v\in F$.</p>
         </div>
@@ -938,12 +984,23 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <li>la définition (contient $0$ + stable).</li>
         </ul>
         <div class="callout trap"><div><span class="callout-title">Réflexe «&nbsp;$0\in F$ ?&nbsp;»</span>$F_2=\{x+y-z=1\}$ ne contient pas $(0,0,0)$ : ce n'est <b>pas</b> un s.e.v. Idem $\{P\mid P(0)=1\}$. Une équation avec un second membre non nul ⇒ pas un s.e.v.</div></div>
+        </div>
       </article>
 
       <article class="notion">
         <h3>Dimension, rang, sommes directes</h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Rang</b>$\mathrm{rg}(u_1,\dots,u_p)=\dim\mathrm{Vect}(u_i)$ ; $\mathrm{rg}A$ = rang des colonnes.</div>
+            <div><b>Égalité</b>$F\subset G$ et $\dim F=\dim G$ ⇒ $F=G$.</div>
+            <div><b>Équations</b>$k$ équations indépendantes dans $\mathbb R^n$ ⇒ $\dim=n-k$.</div>
+            <div><b>Somme directe</b>$E=F\oplus G\iff F\cap G=\{0\}$ et $\dim F+\dim G=\dim E$. Grassmann : $\dim(F+G)=\dim F+\dim G-\dim(F\cap G)$.</div>
+          </div>
+        </div>
+        <div class="full">
         <ul>
           <li><b>Rang d'une famille</b> = dimension du $\mathrm{Vect}$ qu'elle engendre = nombre maximal de vecteurs libres parmi eux.</li>
+          <li><b>Rang d'une matrice</b> $A$ = rang de la famille de ses colonnes = $\dim\mathrm{Im}A$. C'est aussi le rang de ses lignes, et il ne change pas par opérations élémentaires sur les lignes.</li>
           <li>Si $F\subset G$ et $\dim F=\dim G$ (finie), alors $F=G$.</li>
           <li>Dans $\mathbb R^n$, un s.e.v. défini par $k$ équations <b>indépendantes</b> est de dimension $n-k$ (ex. un plan de $\mathbb R^3$ : 1 équation).</li>
         </ul>
@@ -952,6 +1009,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p><b>Grassmann</b> : $\dim(F+G)=\dim F+\dim G-\dim(F\cap G)$.<br>En dimension finie : $E=F\oplus G\iff F\cap G=\{0\}$ <b>et</b> $\dim F+\dim G=\dim E$.</p>
         </div>
         <div class="callout"><div><span class="callout-title">Pourquoi c'est utile au CC2</span>Les sous-espaces propres associés à des valeurs propres différentes sont toujours en <b>somme directe</b>. Diagonaliser, c'est montrer que leur somme remplit tout $E$.</div></div>
+        </div>
       </article>
 
       <article class="notion" data-code="A1">
@@ -981,6 +1039,14 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
       <article class="notion">
         <h3>Linéarité, noyau, image, théorème du rang <span class="tag-mini">par cœur</span></h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Linéaire</b>$f(\lambda u+v)=\lambda f(u)+f(v)$ (test rapide : $f(0)=0$ ?).</div>
+            <div><b>Noyau, image</b>$\mathrm{Ker}f=\{x\mid f(x)=0\}$ · $\mathrm{Im}f=\mathrm{Vect}$ des colonnes · injective $\iff\mathrm{Ker}f=\{0\}$.</div>
+          </div>
+          $$\dim E=\dim\mathrm{Ker}f+\mathrm{rg}f\qquad\Longrightarrow\qquad\dim E_\lambda=n-\mathrm{rg}(A-\lambda I_n).$$
+        </div>
+        <div class="full">
         <div class="thm def"><span class="thm-name">Définitions</span>
           <p>$f:E\to F$ est <b>linéaire</b> si $f(\lambda u+v)=\lambda f(u)+f(v)$. Si $E=F$, c'est un <b>endomorphisme</b> ($f\in\mathcal L(E)$).</p>
           <p>$\mathrm{Ker} f=\{x\in E\mid f(x)=0\}$ (s.e.v. de $E$) · $\mathrm{Im} f=\{f(x)\}$ (s.e.v. de $F$) · $\mathrm{rg} f=\dim\mathrm{Im} f$.</p>
@@ -994,10 +1060,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <li>$\mathrm{Im} f=\mathrm{Vect}\big(f(e_1),\dots,f(e_n)\big)$ : l'image est engendrée par les <b>colonnes</b> de la matrice.</li>
         </ul>
         <div class="callout trap"><div><span class="callout-title">Pas linéaire si…</span>il y a une constante ($f(x,y)=(x+1,y)$ : $f(0)\neq0$), un produit de coordonnées ($xy$), un carré, une valeur absolue… Premier test : $f(0)=0$ ?</div></div>
+        </div>
       </article>
 
       <article class="notion">
         <h3>Matrice d'une application linéaire</h3>
+        <div class="sum">
+          <p><b>Colonne $j$</b> = coordonnées de $f(e_j)$ dans la base d'arrivée. Composition $f\circ g$ ↔ produit $AB$. Polynômes : calcule $f(1)$, $f(X)$, $f(X^2)$ et range leurs coefficients en colonnes.</p>
+        </div>
+        <div class="full">
         <div class="thm def"><span class="thm-name">La règle</span>
           <p>La matrice de $f$ dans la base $\mathcal B=(e_1,\dots,e_n)$ a pour <b>$j$-ième colonne les coordonnées de $f(e_j)$</b> (dans la base d'arrivée).</p>
         </div>
@@ -1009,10 +1080,17 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <li><b>Composition = produit</b> : la matrice de $f\circ g$ est $AB$ (dans cet ordre).</li>
           <li><b>Pour un endomorphisme de polynômes</b> : calcule $f(1)$, $f(X)$, $f(X^2)$ et écris leurs coefficients en colonnes.</li>
         </ul>
+        </div>
       </article>
 
       <article class="notion">
         <h3>Changement de base : $A'=P^{-1}AP$ <span class="tag-mini">clé pour la suite</span></h3>
+        <div class="sum">
+          <p>$P$ = matrice de passage (colonnes = nouveaux vecteurs écrits dans l'ancienne base) :</p>
+          $$\mathrm{Mat}_{\mathcal B'}(f)=P^{-1}\,\mathrm{Mat}_{\mathcal B}(f)\,P\iff A=PA'P^{-1}.$$
+          <p>Matrices <b>semblables</b> : même $\det$, $\mathrm{tr}$, rang, $\chi$. Diagonaliser = trouver $\mathcal B'$ où $A'$ est diagonale.</p>
+        </div>
+        <div class="full">
         <p>Si $P$ est la <b>matrice de passage</b> de la base $\mathcal B$ à la base $\mathcal B'$ (ses colonnes = les vecteurs de $\mathcal B'$ écrits dans $\mathcal B$), alors pour un endomorphisme $f$ :</p>
         $$\mathrm{Mat}_{\mathcal B'}(f)=P^{-1}\,\mathrm{Mat}_{\mathcal B}(f)\,P\qquad\text{soit}\qquad A=PA'P^{-1}.$$
         <p>Deux matrices liées ainsi sont dites <b>semblables</b> : elles représentent la même application, et ont même déterminant, même trace, même rang, même polynôme caractéristique.</p>
@@ -1020,6 +1098,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>$f(x,y)=(2x+y,\,x+2y)$, $u=(1,1)$, $v=(1,-1)$. On calcule $f(u)=(3,3)=3u$ et $f(v)=(1,-1)=1\cdot v$. Dans la base $(u,v)$ :</p>
           $$\begin{gathered}[f]_{(u,v)}=\begin{pmatrix}3 & 0\\0 & 1\end{pmatrix}\ \text{(diagonale !)}\\ \begin{pmatrix}2 & 1\\1 & 2\end{pmatrix}=P\begin{pmatrix}3 & 0\\0 & 1\end{pmatrix}P^{-1},\quad P=\begin{pmatrix}1 & 1\\1 & -1\end{pmatrix}.\end{gathered}$$
           <p>$u$ et $v$ sont des <b>vecteurs propres</b> : tout le chapitre 2 consiste à trouver une telle base.</p>
+        </div>
         </div>
       </article>
 
@@ -1035,6 +1114,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
       <article class="notion">
         <h3>Calculer un déterminant <span class="tag-mini">tombe partout</span></h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>$2\times2$ · triangulaire</b>$ad-bc$ · produit de la diagonale.</div>
+            <div><b>$3\times3$</b>Sarrus, ou développement selon la ligne la plus creuse.</div>
+            <div><b>Opérations</b>$L_i\leftarrow L_i+\lambda L_j$ : inchangé · échange : $\times(-1)$ · facteur commun : on le sort.</div>
+            <div><b>Nul si</b>deux lignes proportionnelles, une ligne nulle.</div>
+          </div>
+        </div>
+        <div class="full">
         <div class="cheat">
           <div><b>$2\times2$</b>$\begin{vmatrix}a & b\\c & d\end{vmatrix}=ad-bc$</div>
           <div><b>Triangulaire</b>Produit des coefficients diagonaux (vrai en toute taille).</div>
@@ -1053,10 +1141,16 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           $$\begin{gathered}\det M_a=(a+2)\begin{vmatrix}1 & 1 & 1\\1 & a & 1\\1 & 1 & a\end{vmatrix}\\ \underset{L_2-L_1,\ L_3-L_1}{=}(a+2)\begin{vmatrix}1 & 1 & 1\\0 & a-1 & 0\\0 & 0 & a-1\end{vmatrix}=(a+2)(a-1)^2.\end{gathered}$$
           <p>Donc $M_a$ est inversible $\iff a\neq-2$ et $a\neq1$.</p>
         </div>
+        </div>
       </article>
 
       <article class="notion">
         <h3>Propriétés : déterminant, trace, inversibilité</h3>
+        <div class="sum">
+          <p>$\det(AB)=\det A\det B$ · $\det(\lambda A)=\lambda^n\det A$ · $\det A^{-1}=\frac1{\det A}$ · $\mathrm{tr}(AB)=\mathrm{tr}(BA)$.</p>
+          <p>$A$ inversible $\iff\det A\neq0\iff\mathrm{Ker}A=\{0\}\iff\mathrm{rg}A=n$. Et : $\lambda$ valeur propre $\iff\det(A-\lambda I)=0$.</p>
+        </div>
+        <div class="full">
         <div class="cheat">
           <div><b>Déterminant</b>$\det(AB)=\det A\det B$ · $\det(A^T)=\det A$ · $\det(A^{-1})=\frac{1}{\det A}$ · $\det(\lambda A)=\lambda^n\det A$ · <span class="ko">$\det(A+B)\neq\det A+\det B$</span></div>
           <div><b>Trace</b> (somme des coefficients diagonaux)$\mathrm{tr}$ est linéaire : $\mathrm{tr}(A+B)=\mathrm{tr}A+\mathrm{tr}B$, $\mathrm{tr}(\lambda A)=\lambda\,\mathrm{tr}A$ · $\mathrm{tr}(AB)=\mathrm{tr}(BA)$</div>
@@ -1066,10 +1160,19 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>Inverse en $2\times2$ : $\begin{pmatrix}a & b\\c & d\end{pmatrix}^{-1}=\dfrac{1}{ad-bc}\begin{pmatrix}d & -b\\-c & a\end{pmatrix}$.</p>
         </div>
         <div class="callout tip"><div><span class="callout-title">Le lien avec le chapitre 1</span>«&nbsp;$\lambda$ est valeur propre&nbsp;» $\iff$ «&nbsp;$A-\lambda I$ <b>n'est pas</b> inversible&nbsp;» $\iff\det(A-\lambda I)=0$. Tout le chapitre 1 est une application de cette ligne.</div></div>
+        </div>
       </article>
 
       <article class="notion">
         <h3>Projecteurs &amp; symétries</h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Projecteur</b>$p^2=p$ · $E=\mathrm{Im}\,p\oplus\mathrm{Ker}\,p$ · $\mathrm{Im}\,p=\mathrm{Ker}(p-\mathrm{Id})$.</div>
+            <div><b>Symétrie</b>$s^2=\mathrm{Id}$ · $s=2p-\mathrm{Id}$ · $E=\mathrm{Ker}(s-\mathrm{Id})\oplus\mathrm{Ker}(s+\mathrm{Id})$.</div>
+          </div>
+          <p>Calcul : décomposer $x=x_F+x_G$, puis $p(x)=x_F$, $s(x)=x_F-x_G$. Toujours diagonalisables.</p>
+        </div>
+        <div class="full">
         <p>On suppose $E=F\oplus G$ et on décompose $x=x_F+x_G$ (de façon unique).</p>
         <div class="cheat">
           <div><b>Projecteur sur $F$ parallèlement à $G$</b>$p(x)=x_F$. Caractérisation : $p\circ p=p$. Alors $F=\mathrm{Im}\,p=\mathrm{Ker}(p-\mathrm{Id})$, $G=\mathrm{Ker}\,p$.</div>
@@ -1080,6 +1183,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>$p(w)=\lambda u=\frac{x+y}{3}(2,1)$ et $s(w)=\lambda u-\mu v$. Pour $w_1=(5,1)$ : $\lambda=2$, $\mu=1$, $p(w_1)=(4,2)$, $s(w_1)=(4,2)-(1,-1)=(3,3)$.</p>
         </div>
         <div class="callout"><div><span class="callout-title">Au chapitre 2</span>Dans une base adaptée à $F\oplus G$, $p$ a pour matrice $\mathrm{diag}(1,\dots,1,0,\dots,0)$ et $s$ a pour matrice $\mathrm{diag}(1,\dots,1,-1,\dots,-1)$ : <b>projecteurs et symétries sont toujours diagonalisables</b>.</div></div>
+        </div>
       </article>
     </section>
 
@@ -1112,25 +1216,45 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
       <article class="notion">
         <h3>Valeur propre, vecteur propre, sous-espace propre <span class="tag-mini">question de cours</span></h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Définitions</b>$AX=\lambda X$ avec $X\neq0$ · $E_\lambda=\mathrm{Ker}(A-\lambda I_n)$ · $\mathrm{Sp}(A)$ = ensemble des valeurs propres.</div>
+            <div><b>Caractérisation</b>$\lambda\in\mathrm{Sp}(A)\iff A-\lambda I_n$ non inversible $\iff\det(A-\lambda I_n)=0$.</div>
+          </div>
+          <p>$0\in\mathrm{Sp}(A)\iff A$ non inversible, et alors $E_0=\mathrm{Ker}A$.</p>
+        </div>
+        <div class="full">
         <div class="thm def"><span class="thm-name">Définitions</span>
           <ul>
             <li>$\lambda\in\mathbb K$ est une <b>valeur propre</b> de $A$ s'il existe $X\neq0$ tel que $AX=\lambda X$. Un tel $X$ est un <b>vecteur propre</b> associé à $\lambda$.</li>
             <li>Le <b>spectre</b> $\mathrm{Sp}(A)$ est l'ensemble des valeurs propres.</li>
+            <li>Pour un endomorphisme $f\in\mathcal L(E)$ : $\lambda$ est valeur propre de $f$ s'il existe $x\in E$, $x\neq0$, tel que $f(x)=\lambda x$, et $E_\lambda(f)=\mathrm{Ker}(f-\lambda\,\mathrm{Id}_E)$.</li>
             <li>Le <b>sous-espace propre</b> associé à $\lambda$ est $E_\lambda(A)=\mathrm{Ker}(A-\lambda I_n)=\{X\mid AX=\lambda X\}$.</li>
           </ul>
         </div>
         <div class="thm"><span class="thm-name">Caractérisation (celle qu'on utilise)</span>
           $$\begin{gathered}\lambda\in\mathrm{Sp}(A)\iff\mathrm{Ker}(A-\lambda I_n)\neq\{0\}\\ \iff A-\lambda I_n\text{ non inversible}\iff\det(A-\lambda I_n)=0.\end{gathered}$$
+          <p><b>Pourquoi</b> : $AX=\lambda X\iff(A-\lambda I_n)X=0\iff X\in\mathrm{Ker}(A-\lambda I_n)$. Il existe un tel $X\neq0$ exactement quand ce noyau n'est pas réduit à $\{0\}$, c'est-à-dire quand $A-\lambda I_n$ n'est pas inversible.</p>
         </div>
         <ul>
           <li>$E_\lambda$ est un s.e.v. ; il contient $0$ et <b>tous</b> les vecteurs propres associés à $\lambda$. Donc $\dim E_\lambda\ge1$ quand $\lambda$ est valeur propre.</li>
           <li>$0$ est valeur propre $\iff\mathrm{Ker}A\neq\{0\}\iff A$ <b>non inversible</b>. Et alors $E_0=\mathrm{Ker}A$.</li>
         </ul>
         <div class="callout trap"><div><span class="callout-title">Un vecteur propre n'est jamais nul</span>$A\cdot0=\lambda\cdot0$ pour tout $\lambda$ : c'est pour ça que la définition impose $X\neq0$. Par contre une <b>valeur</b> propre peut valoir $0$.</div></div>
+        </div>
       </article>
 
       <article class="notion">
         <h3>Le polynôme caractéristique $\chi_A$ <span class="tag-mini">par cœur</span></h3>
+        <div class="sum">
+          $$\chi_A(X)=\det(A-XI_n),\qquad\text{racines}=\text{valeurs propres}.$$
+          <div class="cheat">
+            <div><b>$2\times2$</b>$\chi_A=X^2-\mathrm{tr}(A)X+\det A$.</div>
+            <div><b>Triangulaire</b>Valeurs propres = coefficients diagonaux.</div>
+          </div>
+          <p>Degré $n$ ⇒ au plus $n$ valeurs propres. $A$, $A^T$ et les matrices semblables ont le même $\chi$.</p>
+        </div>
+        <div class="full">
         <div class="thm def"><span class="thm-name">Définition (convention des TD)</span>
           $$\chi_A(X)=\det(A-XI_n).$$
           <p>Ses <b>racines</b> sont exactement les valeurs propres de $A$. Certains cours utilisent $\det(XI_n-A)=(-1)^n\chi_A(X)$ : mêmes racines, aucune importance pour les valeurs propres.</p>
@@ -1143,13 +1267,22 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <li>$A$ et $A^T$ ont le même $\chi$ ; deux matrices semblables aussi. Pour un endomorphisme $f$ : $\chi_f=\chi_A$ avec $A$ la matrice de $f$ dans <b>n'importe quelle</b> base.</li>
         </ul>
         <div class="callout"><div><span class="callout-title">Sur $\mathbb R$ ou sur $\mathbb C$ ?</span>$C=\begin{pmatrix}0 & -1\\1 & 0\end{pmatrix}$ (rotation d'un quart de tour) : $\chi_C=X^2+1$. Aucune valeur propre <b>réelle</b>, mais $\pm i$ sur $\mathbb C$. Lis bien si l'énoncé travaille dans $\mathbb R$ ou $\mathbb C$.</div></div>
+        </div>
       </article>
 
       <article class="notion">
         <h3>Multiplicités, trace et déterminant</h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Multiplicités</b>$m_\lambda$ = ordre de la racine dans $\chi_A$ · $\dim E_\lambda=n-\mathrm{rg}(A-\lambda I)$.</div>
+            <div><b>Encadrement</b>$1\le\dim E_\lambda\le m_\lambda$ : racine simple ⇒ $\dim E_\lambda=1$.</div>
+          </div>
+          $$\textstyle\sum\lambda_i=\mathrm{tr}A,\qquad\prod\lambda_i=\det A\quad(\text{avec multiplicités}).$$
+        </div>
+        <div class="full">
         <div class="thm def"><span class="thm-name">Deux multiplicités à ne pas confondre</span>
           <ul>
-            <li><b>Multiplicité algébrique</b> $m_\lambda$ : la puissance de $(\lambda-X)$ dans $\chi_A$. Ex. $\chi_A=(1-X)(2-X)^2$ : $m_1=1$, $m_2=2$.</li>
+            <li><b>Multiplicité algébrique</b> $m_\lambda$ : le plus grand entier $m$ tel que $(\lambda-X)^m$ divise $\chi_A$, autrement dit $\chi_A(X)=(\lambda-X)^{m_\lambda}Q(X)$ avec $Q(\lambda)\neq0$. Ex. $\chi_A=(1-X)(2-X)^2$ : $m_1=1$, $m_2=2$.</li>
             <li><b>Multiplicité géométrique</b> : $\dim E_\lambda=n-\mathrm{rg}(A-\lambda I_n)$.</li>
           </ul>
         </div>
@@ -1162,12 +1295,22 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>Idéal pour <b>trouver la dernière</b> valeur propre ou <b>vérifier</b> ton calcul.</p>
         </div>
         <div class="callout tip"><div><span class="callout-title">Contrôle anti-erreur (10 secondes)</span>Après avoir trouvé tes valeurs propres, vérifie que leur somme (avec multiplicités) vaut la trace. Si ce n'est pas le cas, ton $\chi_A$ est faux : ne va pas plus loin.</div></div>
+        </div>
       </article>
 
       <article class="notion">
         <h3>Propriétés théoriques qui tombent en vrai/faux</h3>
+        <div class="sum">
+          <ul>
+            <li>Valeurs propres distinctes ⇒ vecteurs propres libres ⇒ $E_\lambda$ en somme directe.</li>
+            <li>$AX=\lambda X\Rightarrow A^kX=\lambda^kX$.</li>
+            <li>$p^2=p\Rightarrow\mathrm{Sp}\subset\{0,1\}$ · $s^2=\mathrm{Id}\Rightarrow\mathrm{Sp}\subset\{-1,1\}$ · $f^p=0\Rightarrow\mathrm{Sp}\subset\{0\}$.</li>
+          </ul>
+          <p>Preuve type : « soit $x\neq0$ tel que $f(x)=\lambda x$ », appliquer la relation, conclure avec $x\neq0$.</p>
+        </div>
+        <div class="full">
         <ul>
-          <li><b>Vecteurs propres de valeurs propres distinctes ⇒ famille libre</b>. Donc $E_{\lambda_1}+\dots+E_{\lambda_p}$ est une somme <b>directe</b> (TD 1 ex. 15).</li>
+          <li><b>Vecteurs propres de valeurs propres distinctes ⇒ famille libre</b>. Donc $E_{\lambda_1}+\dots+E_{\lambda_p}$ est une somme <b>directe</b> (TD 1 ex. 15).<br>Preuve pour deux vecteurs : $f(u)=\lambda u$, $f(v)=\mu v$, $\lambda\neq\mu$, et $\alpha u+\beta v=0$. On applique $f$ : $\alpha\lambda u+\beta\mu v=0$. On retranche $\lambda(\alpha u+\beta v)=0$ : $\beta(\mu-\lambda)v=0$, donc $\beta=0$ (car $v\neq0$ et $\mu\neq\lambda$), puis $\alpha u=0$ donne $\alpha=0$.</li>
           <li>Si $AX=\lambda X$ alors $A^kX=\lambda^kX$ : $\lambda^k$ est valeur propre de $A^k$, et si $A$ est inversible, $\frac1\lambda$ est valeur propre de $A^{-1}$.</li>
           <li><b>Projecteur</b> ($p^2=p$) : $\mathrm{Sp}(p)\subset\{0,1\}$. <b>Symétrie</b> ($s^2=\mathrm{Id}$) : $\mathrm{Sp}(s)\subset\{-1,1\}$. Plus généralement, si $P(f)=0$ pour un polynôme $P$, toute valeur propre est racine de $P$.</li>
           <li><b>Nilpotent</b> ($f^p=0$) : seule valeur propre possible $0$.</li>
@@ -1175,6 +1318,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         <div class="example"><span class="ex-label">La preuve type · TD 1 ex. 14</span>
           <p>Soit $\lambda$ valeur propre de $p$ et $x\neq0$ tel que $p(x)=\lambda x$. Alors $p^2(x)=p(\lambda x)=\lambda^2x$. Or $p^2=p$, donc $\lambda^2x=\lambda x$, soit $(\lambda^2-\lambda)x=0$. Comme $x\neq0$ : $\lambda^2-\lambda=0$, donc $\lambda\in\{0,1\}$.</p>
           <p>Même schéma pour $s$ : $\lambda^2x=x\Rightarrow\lambda^2=1$. À savoir refaire, c'est une question de cours typique.</p>
+        </div>
         </div>
       </article>
 
@@ -1210,6 +1354,10 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
       <article class="notion" data-code="B1">
         <h3>Vérifier qu'un vecteur donné est propre</h3>
+        <div class="sum">
+          <p>$v\neq0$ ? Calcule $Av$. Si $Av=\lambda v$ : propre pour $\lambda$. Sinon (pas colinéaire) : pas propre.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;Dire si ces vecteurs sont propres et donner la valeur propre associée.&nbsp;»</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">produit matrice × vecteur</span><span class="tool">colinéarité</span></div>
         <ol class="steps">
@@ -1221,10 +1369,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           $$\begin{gathered}A=\begin{pmatrix}2 & 0 & 1\\0 & 2 & 0\\0 & 0 & 3\end{pmatrix}\\ A\begin{pmatrix}1\\0\\1\end{pmatrix}=\begin{pmatrix}3\\0\\3\end{pmatrix}=3\begin{pmatrix}1\\0\\1\end{pmatrix}\\ A\begin{pmatrix}0\\1\\1\end{pmatrix}=\begin{pmatrix}1\\2\\3\end{pmatrix}.\end{gathered}$$
           <p>$w=(1,0,1)$ est propre pour $3$. $z=(0,1,1)$ ne l'est pas : $(1,2,3)$ n'est pas colinéaire à $(0,1,1)$. De même $u=e_1$ et $v=e_2$ sont propres pour $2$ : deux vecteurs propres indépendants pour la même valeur, donc $\dim E_2=2$.</p>
         </div>
+        </div>
       </article>
 
       <article class="notion" data-code="B2">
         <h3>Matrice $2\times2$ ou triangulaire : sans effort</h3>
+        <div class="sum">
+          <p>$2\times2$ : $\chi_A=X^2-\mathrm{tr}(A)X+\det A$, puis factoriser. Triangulaire (tous les coefficients d'un côté nuls) : lire la diagonale.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> une matrice $2\times2$, ou des zéros sous (ou sur) la diagonale.</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$X^2-\mathrm{tr}A\,X+\det A$</span><span class="tool">diagonale d'une triangulaire</span></div>
         <div class="example"><span class="ex-label">Exemples · TD 1 ex. 8 &amp; 9</span>
@@ -1233,10 +1386,20 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>$\begin{pmatrix}1 & 2 & 0\\0 & 3 & 1\\0 & 0 & -1\end{pmatrix}$ est triangulaire : valeurs propres $1,3,-1$, rien à calculer.</p>
         </div>
         <div class="callout trap"><div><span class="callout-title">Triangulaire, vraiment ?</span>Il faut que <b>tous</b> les coefficients d'un côté de la diagonale soient nuls. Un seul coefficient non nul de chaque côté et la règle ne marche plus.</div></div>
+        </div>
       </article>
 
       <article class="notion" data-code="B3">
         <h3>Calculer $\chi_A$ d'une $3\times3$ en factorisant <span class="tag-mini">tombe souvent</span></h3>
+        <div class="sum">
+          <ol class="steps">
+            <li>Écrire $A-XI$ ($X$ seulement sur la diagonale).</li>
+            <li>Chercher un <b>facteur commun</b> : $L_i-L_j$, ou $C_1\leftarrow C_1+C_2+C_3$ si les lignes ont même somme.</li>
+            <li>Sortir le facteur, créer des zéros, développer.</li>
+            <li>Factoriser le trinôme restant ; vérifier avec la trace.</li>
+          </ol>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;Calculer le polynôme caractéristique et en déduire les valeurs propres&nbsp;» pour une matrice pleine.</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$L_i\leftarrow L_i-L_j$</span><span class="tool">$C_1\leftarrow C_1+C_2+C_3$</span><span class="tool">sortir un facteur</span><span class="tool">développement</span></div>
         <ol class="steps">
@@ -1255,10 +1418,20 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>$\mathrm{Sp}(C)=\{2,6\}$, avec $m_2=1$, $m_6=2$. Contrôle : $2+6+6=14=\mathrm{tr}(C)$ ✔.</p>
         </div>
         <div class="callout tip"><div><span class="callout-title">Pas d'astuce visible ?</span>Développe directement (Sarrus ou une ligne), ordonne le polynôme, puis teste les racines évidentes $0,\pm1,\pm2,\pm3$ parmi les diviseurs du terme constant. Une fois une racine $\lambda_0$ trouvée, factorise par $(X-\lambda_0)$. Plus long, mais ça marche toujours.</div></div>
+        </div>
       </article>
 
       <article class="notion" data-code="B4">
         <h3>Valeurs propres évidentes, sans calculer $\chi_A$ <span class="tag-mini">gain de temps</span></h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Lignes de même somme $s$</b>$s$ est valeur propre, vecteur $(1,\dots,1)$.</div>
+            <div><b>Lignes égales dans $A-\lambda I$</b>$\lambda$ valeur propre ; rang 1 ⇒ $\dim E_\lambda=n-1$.</div>
+            <div><b>La dernière</b>Par la trace.</div>
+            <div><b>Non inversible</b>$0$ valeur propre.</div>
+          </div>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;sans calculer le polynôme caractéristique&nbsp;», des lignes de même somme, des lignes qui se répètent, une matrice «&nbsp;presque&nbsp;» constante.</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$A\mathbf 1$</span><span class="tool">rang de $A-\lambda I$</span><span class="tool">trace</span><span class="tool">déterminant</span></div>
         <div class="cheat">
@@ -1275,10 +1448,20 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         <div class="example"><span class="ex-label">Exemple · TD 2 ex. 6 · la valeur propre double</span>
           <p>$A=\begin{pmatrix}1 & 2 & 2\\2 & 1 & 2\\2 & 2 & 1\end{pmatrix}$ : $A+I$ a ses trois lignes égales à $(2,2,2)$, donc $\mathrm{rg}(A+I)=1$ et $\dim E_{-1}=3-1=2$. Ainsi $-1$ est valeur propre de multiplicité $\ge2$. Lignes de somme $5$ ⇒ $5$ valeur propre. Trace $3=-1-1+5$ ✔. Donc $\chi_A=-(X+1)^2(X-5)$, sans aucun déterminant.</p>
         </div>
+        </div>
       </article>
 
       <article class="notion" data-code="B5">
         <h3>Déterminer un sous-espace propre <span class="tag-mini">à chaque CC</span></h3>
+        <div class="sum">
+          <ol class="steps">
+            <li>Écrire $A-\lambda I$ avec la valeur numérique de $\lambda$.</li>
+            <li>Résoudre $(A-\lambda I)X=0$ ; jamais seulement $X=0$.</li>
+            <li>$E_\lambda=\mathrm{Vect}(\dots)$, $\dim E_\lambda$ = nombre de paramètres libres.</li>
+            <li>Vérifier $AX=\lambda X$.</li>
+          </ol>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;Déterminer les sous-espaces propres&nbsp;», «&nbsp;en donner une base&nbsp;», «&nbsp;comparer multiplicité et dimension&nbsp;».</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$E_\lambda=\mathrm{Ker}(A-\lambda I)$</span><span class="tool">système linéaire</span><span class="tool">théorème du rang</span></div>
         <ol class="steps">
@@ -1295,10 +1478,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p><b>$\lambda=-1$</b> : $A+I=\begin{pmatrix}2 & -1 & -1\\-1 & 2 & -1\\-1 & -1 & 2\end{pmatrix}$. $L_1-L_2$ : $3x-3y=0$, donc $x=y$ ; puis $2x-x-z=0$ donne $z=x$. $E_{-1}=\mathrm{Vect}\big((1,1,1)\big)$, dimension 1.</p>
           <p><b>Comparaison</b> avec $B=\begin{pmatrix}2 & 1 & 0\\0 & 2 & 0\\0 & 0 & -1\end{pmatrix}$ : $m_2=2$ mais $B-2I=\begin{pmatrix}0 & 1 & 0\\0 & 0 & 0\\0 & 0 & -3\end{pmatrix}$ impose $y=z=0$, d'où $E_2=\mathrm{Vect}(e_1)$ de dimension $1\lt m_2$. Au chapitre 2, on verra que $A$ est diagonalisable et pas $B$.</p>
         </div>
+        </div>
       </article>
 
       <article class="notion" data-code="B6">
         <h3>Endomorphisme de polynômes (ou défini par une formule)</h3>
+        <div class="sum">
+          <p>Calcule $f(1)$, $f(X)$, $f(X^2)$ → matrice (souvent triangulaire) → valeurs propres. Une colonne $(a,b,c)$ correspond au polynôme $a+bX+cX^2$.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> $f:\mathbb R_n[X]\to\mathbb R_n[X]$, $f(P)=P+XP'$, $f(P)=X(P(X+1)-P(X))$…</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$f(1),f(X),f(X^2)$</span><span class="tool">matrice dans $(1,X,X^2)$</span><span class="tool">souvent triangulaire</span></div>
         <ol class="steps">
@@ -1315,10 +1503,16 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           $$\begin{gathered}\mathrm{Mat}(f)=\begin{pmatrix}0 & 0 & 0\\0 & 1 & 1\\0 & 0 & 2\end{pmatrix}\ \text{(triangulaire)}\\ \Rightarrow\mathrm{Sp}(f)=\{0,1,2\}.\end{gathered}$$
         </div>
         <div class="callout tip"><div><span class="callout-title">Argument de degré (en bonus)</span>Si $f$ conserve le degré et le coefficient dominant de $f(X^k)$ vaut $c_k$, alors les valeurs propres sont les $c_k$. C'est exactement ce que dit la matrice triangulaire.</div></div>
+        </div>
       </article>
 
       <article class="notion" data-code="B7">
         <h3>Questions théoriques &amp; vrai/faux <span class="tag-mini">question de cours</span></h3>
+        <div class="sum">
+          <p><b>Démontrer</b> : partir de « soit $x\neq0$ tel que $f(x)=\lambda x$ ». <b>Réfuter</b> : contre-exemple diagonal ou $I_n$.</p>
+          <p>Classiques : $A$ et $A^T$ même spectre (vrai) · $\alpha\in\mathrm{Sp}A\Rightarrow\alpha^2\in\mathrm{Sp}A^2$ (vrai) · valeur propre commune ⇒ valeur propre de $A+B$ (faux : $A=B=I$).</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;Montrer que $\mathrm{Sp}(p)\subset\{0,1\}$&nbsp;», «&nbsp;Les affirmations suivantes sont-elles vraies ?&nbsp;»</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$f(x)=\lambda x$, $x\neq0$</span><span class="tool">contre-exemple diagonal</span><span class="tool">$\det(A^T)=\det A$</span></div>
         <ol class="steps">
@@ -1332,6 +1526,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
             <li>«&nbsp;$A$ et $A^T$ ont les mêmes valeurs propres&nbsp;» : <span class="ok">vrai</span>, $\det(A^T-XI)=\det\big((A-XI)^T\big)=\det(A-XI)$.</li>
             <li>«&nbsp;Valeur propre commune à $A$ et $B$ ⇒ valeur propre de $A+B$&nbsp;» : <span class="ko">faux</span>. $A=B=I_n$ : $1$ est commune, mais $A+B=2I_n$ n'a que $2$.</li>
           </ul>
+        </div>
         </div>
       </article>
 
@@ -1370,6 +1565,11 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
       <article class="notion">
         <h3>Définition <span class="tag-mini">question de cours</span></h3>
+        <div class="sum">
+          $$A\text{ diagonalisable}\iff\exists P\text{ inversible},\ D\text{ diagonale},\ A=PDP^{-1}\iff\exists\text{ base de vecteurs propres}.$$
+          <p>$D$ : les valeurs propres (répétées $m_\lambda$ fois). $P$ : les vecteurs propres en colonnes, <b>dans le même ordre</b>.</p>
+        </div>
+        <div class="full">
         <div class="thm def"><span class="thm-name">Diagonalisable</span>
           <p>$f\in\mathcal L(E)$ est <b>diagonalisable</b> s'il existe une <b>base de $E$ formée de vecteurs propres</b> de $f$. Dans cette base, la matrice de $f$ est diagonale.</p>
           <p>$A\in\mathcal M_n(\mathbb K)$ est <b>diagonalisable</b> s'il existe $P$ inversible et $D$ diagonale telles que</p>
@@ -1379,11 +1579,20 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <div><b>Ce qu'il y a dans $D$</b>Les valeurs propres de $A$, chacune répétée $m_\lambda$ fois.</div>
           <div><b>Ce qu'il y a dans $P$</b>En colonnes, des vecteurs propres formant une base, <b>dans le même ordre</b> que les valeurs propres de $D$.</div>
         </div>
+        <p><b>Lien entre les deux définitions</b> : si $(X_1,\dots,X_n)$ est une base de vecteurs propres avec $AX_j=\lambda_jX_j$, la matrice $P$ de colonnes $X_j$ est inversible (ses colonnes forment une base) et $AP=PD$ avec $D=\mathrm{diag}(\lambda_1,\dots,\lambda_n)$, donc $A=PDP^{-1}$. Réciproquement, si $A=PDP^{-1}$, les colonnes de $P$ forment une base de vecteurs propres.</p>
         <div class="callout"><div><span class="callout-title">Pourquoi ça marche</span>$AP=PD$ se lit colonne par colonne : $A\,(\text{colonne }j\text{ de }P)=d_j\times(\text{colonne }j\text{ de }P)$. C'est exactement «&nbsp;chaque colonne de $P$ est un vecteur propre&nbsp;».</div></div>
+        </div>
       </article>
 
       <article class="notion">
         <h3>Le théorème central (CNS) <span class="tag-mini">par cœur</span></h3>
+        <div class="sum">
+          <div class="thm"><span class="thm-name">CNS</span>
+            <p>Diagonalisable $\iff\chi_A$ scindé et $\dim E_\lambda=m_\lambda$ pour tout $\lambda$ $\iff\sum_\lambda\dim E_\lambda=n$.</p>
+          </div>
+          <p><b>CS</b> : $n$ valeurs propres distinctes ⇒ diagonalisable (réciproque fausse : $I_3$). En pratique, ne vérifier que les valeurs propres <b>multiples</b>.</p>
+        </div>
+        <div class="full">
         <div class="thm"><span class="thm-name">Critère de diagonalisabilité</span>
           <p>$A$ est diagonalisable sur $\mathbb K$ $\iff$ $\chi_A$ est <b>scindé</b> sur $\mathbb K$ (produit de facteurs de degré 1) <b>et</b> pour toute valeur propre $\lambda$ : $\dim E_\lambda=m_\lambda$.</p>
           <p>De façon équivalente : $\displaystyle\sum_{\lambda\in\mathrm{Sp}(A)}\dim E_\lambda=n$.</p>
@@ -1398,8 +1607,10 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <span class="arrow">⇔</span>
           <span class="node">$\chi_A$ scindé et $\dim E_\lambda=m_\lambda\ \forall\lambda$</span>
         </div>
+        <p><b>Idée de la preuve de la CNS</b> : les $E_\lambda$ sont en somme directe, donc en mettant bout à bout une base de chaque $E_\lambda$ on obtient une famille <b>libre</b> de $\sum_\lambda\dim E_\lambda$ vecteurs propres. C'est une base de $E$ exactement quand cette somme vaut $n$. Comme $\dim E_\lambda\le m_\lambda$ et $\sum_\lambda m_\lambda\le n$ (égalité si et seulement si $\chi_A$ est scindé), cela revient à : $\chi_A$ scindé et $\dim E_\lambda=m_\lambda$ pour tout $\lambda$.</p>
         <p><b>La réciproque de la condition suffisante est fausse</b> : $I_3$ est diagonale (donc diagonalisable) avec une seule valeur propre.</p>
         <div class="callout tip"><div><span class="callout-title">En pratique</span>Comme $\dim E_\lambda=m_\lambda=1$ pour une racine simple, il suffit de vérifier $\dim E_\lambda=m_\lambda$ pour les valeurs propres <b>multiples</b>, avec $\dim E_\lambda=n-\mathrm{rg}(A-\lambda I)$.</div></div>
+        </div>
       </article>
 
       <article class="notion">
@@ -1422,6 +1633,10 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
       <article class="notion">
         <h3>Ce que la diagonalisation permet de faire</h3>
+        <div class="sum">
+          <p>$A^n=PD^nP^{-1}$ · $X_{n+1}=AX_n\Rightarrow X_n=A^nX_0$ · $A^{-1}=PD^{-1}P^{-1}$ si $0\notin\mathrm{Sp}A$. Trigonalisable si $\chi_A$ scindé (toujours sur $\mathbb C$).</p>
+        </div>
+        <div class="full">
         <ul>
           <li><b>Puissances</b> : $A=PDP^{-1}\Rightarrow A^n=PD^nP^{-1}$ et $D^n=\mathrm{diag}(\lambda_1^n,\dots,\lambda_n^n)$ (les $P^{-1}P$ du milieu se simplifient).</li>
           <li><b>Suites récurrentes linéaires</b> : $X_{n+1}=AX_n\Rightarrow X_n=A^nX_0$.</li>
@@ -1430,6 +1645,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         </ul>
         <div class="thm def"><span class="thm-name">Trigonalisation (complément du TD 2)</span>
           <p>$A$ est <b>trigonalisable</b> si elle est semblable à une matrice <b>triangulaire supérieure</b>. Résultat : $\chi_A$ scindé $\Rightarrow$ $A$ trigonalisable. Sur $\mathbb C$, <b>toute</b> matrice est trigonalisable.</p>
+        </div>
         </div>
       </article>
 
@@ -1465,6 +1681,16 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
       <article class="notion" data-code="C1">
         <h3>Le plan type «&nbsp;Diagonaliser $A$&nbsp;» <span class="tag-mini">tombe à coup sûr</span></h3>
+        <div class="sum">
+          <ol class="steps">
+            <li><b>Valeurs propres</b> : $\chi_A$ factorisé, multiplicités, contrôle par la trace.</li>
+            <li><b>Sous-espaces propres</b> : base et dimension de chaque $E_\lambda$.</li>
+            <li><b>Conclusion</b> : $\dim E_\lambda=m_\lambda$ pour tout $\lambda$, ou $n$ valeurs distinctes.</li>
+            <li><b>$P$, $D$</b> dans le même ordre, $A=PDP^{-1}$ ; $P^{-1}$ seulement si demandé.</li>
+          </ol>
+          <p>TD 2 ex. 2 : $\mathrm{Sp}=\{-1,0,1\}$, $P=\begin{pmatrix}1 & 2 & 1\\3 & 2 & 1\\2 & 1 & 0\end{pmatrix}$, $D=\mathrm{diag}(-1,0,1)$.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;Étudier les éléments propres&nbsp;», «&nbsp;$A$ est-elle diagonalisable ?&nbsp;», «&nbsp;Diagonaliser $A$&nbsp;», «&nbsp;Donner $P$ et $D$&nbsp;».</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$\chi_A$ (B3 / B4)</span><span class="tool">$E_\lambda=\mathrm{Ker}(A-\lambda I)$</span><span class="tool">CNS ou $n$ valeurs distinctes</span></div>
         <ol class="steps">
@@ -1489,10 +1715,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p><b>4. Diagonalisation.</b></p>
           $$\begin{gathered}P=\begin{pmatrix}1 & 2 & 1\\3 & 2 & 1\\2 & 1 & 0\end{pmatrix},\quad D=\begin{pmatrix}-1 & 0 & 0\\0 & 0 & 0\\0 & 0 & 1\end{pmatrix}\\ A=PDP^{-1}.\end{gathered}$$
         </div>
+        </div>
       </article>
 
       <article class="notion" data-code="C2">
         <h3>Conclure à partir de $\chi_A$ et de quelques dimensions</h3>
+        <div class="sum">
+          <p>$n$ valeurs distinctes : oui · facteur sans racine réelle : non sur $\mathbb R$ · valeur multiple sans info sur $\dim E_\lambda$ : impossible de conclure · $\dim E_\lambda\lt m_\lambda$ : non.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;Les informations données permettent-elles de conclure ? Justifier brièvement.&nbsp;»</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">CNS</span><span class="tool">$1\le\dim E_\lambda\le m_\lambda$</span><span class="tool">scindé ou non</span></div>
         <div class="example"><span class="ex-label">Exemple · TD 2 ex. 1</span>
@@ -1509,10 +1740,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
             </table>
           </div>
         </div>
+        </div>
       </article>
 
       <article class="notion" data-code="C3">
         <h3>Valeur propre double : diagonalisable ou pas ? <span class="tag-mini">tombe souvent</span></h3>
+        <div class="sum">
+          <p>Pour la valeur propre multiple : $\dim E_\lambda=n-\mathrm{rg}(A-\lambda I)$. Égale à $m_\lambda$ : diagonalisable (si les autres sont simples). Plus petite : non, on s'arrête.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> $\chi_A$ a un facteur au carré, par exemple $(X-2)^2$.</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$\dim E_\lambda=n-\mathrm{rg}(A-\lambda I)$</span><span class="tool">lignes proportionnelles</span></div>
         <ol class="steps">
@@ -1525,10 +1761,20 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           $$\begin{gathered}E_1=\{x+2y+z=0\}\\ =\mathrm{Vect}\big((-2,1,0),(-1,0,1)\big)\\ E_5=\mathrm{Vect}\big((1,1,1)\big)\\ A_2=P\,\mathrm{diag}(5,1,1)\,P^{-1},\quad P=\begin{pmatrix}1 & -2 & -1\\1 & 1 & 0\\1 & 0 & 1\end{pmatrix}.\end{gathered}$$
           <p>$A_3=\begin{pmatrix}0 & -2 & -2\\-1 & 1 & 2\\-1 & -1 & 2\end{pmatrix}$ : $\chi_{A_3}=-(X-2)^2(X+1)$. $A_3-2I=\begin{pmatrix}-2 & -2 & -2\\-1 & -1 & 2\\-1 & -1 & 0\end{pmatrix}$ : les lignes $(1,1,1)$ et $(1,1,0)$ (au signe près) sont indépendantes, donc $\mathrm{rg}=2$ et $\dim E_2=1\lt2$ ⇒ <span class="ko">non diagonalisable</span>.</p>
         </div>
+        </div>
       </article>
 
       <article class="notion" data-code="C4">
         <h3>Matrice à paramètres</h3>
+        <div class="sum">
+          <ol class="steps">
+            <li>Lire les valeurs propres (souvent triangulaire).</li>
+            <li>Cas où le paramètre rend deux valeurs propres <b>égales</b>.</li>
+            <li>Sinon, condition $\mathrm{rg}(A-\lambda I)=n-m_\lambda$ pour chaque valeur multiple.</li>
+          </ol>
+          <p>TD 2 ex. 10 : diagonalisable $\iff c\neq1$ et $a=0$.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;Pour quelles valeurs de $(a,b,c)$ la matrice est-elle diagonalisable ? Sans diagonaliser explicitement.&nbsp;»</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">matrice triangulaire</span><span class="tool">discussion par cas</span><span class="tool">rang de $A-\lambda I$</span></div>
         <ol class="steps">
@@ -1543,10 +1789,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p><b>Si $c\neq1$</b> : $m_1=2$, $m_c=1$. Il faut $\dim E_1=2$, soit $\mathrm{rg}(A-I)=1$ avec $A-I=\begin{pmatrix}0 & a & 1\\0 & 0 & b\\0 & 0 & c-1\end{pmatrix}$. La ligne $(0,0,c-1)$ est non nulle ; la ligne $(0,a,1)$ lui est proportionnelle $\iff a=0$.</p>
           <p><b>Conclusion</b> : $A$ diagonalisable $\iff c\neq1$ et $a=0$ ($b$ quelconque).</p>
         </div>
+        </div>
       </article>
 
       <article class="notion" data-code="C5">
         <h3>Diagonaliser un endomorphisme de polynômes</h3>
+        <div class="sum">
+          <p>Endomorphisme = linéaire + $\deg f(P)\le n$. Matrice dans $(1,X,X^2)$, diagonaliser comme une matrice, retraduire $(a,b,c)\mapsto a+bX+cX^2$.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> $f:\mathbb R_2[X]\to\mathbb R_2[X]$, «&nbsp;montrer que $f$ est un endomorphisme&nbsp;», «&nbsp;donner une base de vecteurs propres&nbsp;».</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">linéarité + degré</span><span class="tool">matrice dans $(1,X,X^2)$</span><span class="tool">traduire les colonnes en polynômes</span></div>
         <ol class="steps">
@@ -1562,10 +1813,16 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>$E_0=\mathrm{Vect}(1)$, $E_2=\mathrm{Vect}(X)$. Pour $6$ : $-6a-2c=0$ et $-4b=0$, donc $b=0$, $c=-3a$ : $E_6=\mathrm{Vect}(1-3X^2)$, ou $\mathrm{Vect}(3X^2-1)$.</p>
           <p>Dans la base $(1,\ X,\ 3X^2-1)$, la matrice de $f$ est $\mathrm{diag}(0,2,6)$.</p>
         </div>
+        </div>
       </article>
 
       <article class="notion" data-code="C6">
         <h3>Calculer $A^n$ <span class="tag-mini">tombe souvent</span></h3>
+        <div class="sum">
+          $$A=PDP^{-1}\ \Rightarrow\ A^n=PD^nP^{-1},\qquad D^n=\mathrm{diag}(\lambda_1^n,\dots,\lambda_n^n).$$
+          <p>Inverse $2\times2$ : $\frac1{ad-bc}\begin{pmatrix}d & -b\\-c & a\end{pmatrix}$. Toujours tester $n=1$.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;En déduire $A^n$ pour tout $n\in\mathbb N^*$.&nbsp;»</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$A^n=PD^nP^{-1}$</span><span class="tool">inverse $2\times2$</span><span class="tool">récurrence (pour justifier)</span></div>
         <ol class="steps">
@@ -1581,10 +1838,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>Test $n=1$ : $\frac15\begin{pmatrix}8-3 & 4+6\\4+6 & 2-12\end{pmatrix}=\begin{pmatrix}1 & 2\\2 & -2\end{pmatrix}$ ✔.</p>
         </div>
         <div class="callout tip"><div><span class="callout-title">Raccourci quand $A=aI+bJ$</span>TD 2 ex. 6 : $A=2J-I$ avec $J$ la matrice remplie de $1$ ($J^2=3J$). On obtient $A^n=(-1)^nI_3+\dfrac{5^n-(-1)^n}{3}J$. À vérifier pour $n=1$ : $-I+2J=A$ ✔.</div></div>
+        </div>
       </article>
 
       <article class="notion" data-code="C7">
         <h3>Suites récurrentes : $X_{n+1}=AX_n$</h3>
+        <div class="sum">
+          <p>$X_{n+1}=AX_n\Rightarrow X_n=A^nX_0$. <b>Raccourci</b> : $X_0=\alpha V_1+\beta V_2$ (vecteurs propres) ⇒ $X_n=\alpha\lambda_1^nV_1+\beta\lambda_2^nV_2$. Ordre 2 : $X_n=\begin{pmatrix}u_n\\u_{n+1}\end{pmatrix}$, $A=\begin{pmatrix}0 & 1\\b & a\end{pmatrix}$.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> des suites couplées $u_{n+1}=\dots$, $v_{n+1}=\dots$, ou une récurrence d'ordre 2 $u_{n+2}=au_{n+1}+bu_n$.</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$X_n=A^nX_0$</span><span class="tool">décomposer $X_0$ sur les vecteurs propres</span></div>
         <ol class="steps">
@@ -1602,10 +1864,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>$u_{n+2}=5u_{n+1}-6u_n$ : $A=\begin{pmatrix}0 & 1\\-6 & 5\end{pmatrix}$, $\chi_A=X^2-5X+6=(X-2)(X-3)$, vecteurs propres $(1,2)$ et $(1,3)$.</p>
           <p>$(u_0,u_1)=\alpha(1,2)+\beta(1,3)$ donne $\alpha=3u_0-u_1$, $\beta=u_1-2u_0$, donc $u_n=(3u_0-u_1)\,2^n+(u_1-2u_0)\,3^n$.</p>
         </div>
+        </div>
       </article>
 
       <article class="notion" data-code="C8">
         <h3>Projecteur, symétrie, rang 1 : diagonaliser par la structure</h3>
+        <div class="sum">
+          <p>$A^2=A$ : $\mathrm{Sp}\subset\{0,1\}$, diagonalisable. $A^2=I$ : $\mathrm{Sp}\subset\{-1,1\}$, diagonalisable. Calcule les deux $E_\lambda$ et vérifie que les dimensions font $n$. Rang 1 : diagonalisable $\iff\mathrm{tr}\neq0$.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;Calculer $A^2$&nbsp;», «&nbsp;montrer que $f^2=f$&nbsp;», «&nbsp;donner la nature géométrique de $f$&nbsp;», «&nbsp;$f$ de rang 1&nbsp;».</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$\mathrm{Sp}(p)\subset\{0,1\}$</span><span class="tool">$\mathrm{Sp}(s)\subset\{-1,1\}$</span><span class="tool">somme des dimensions</span></div>
         <ol class="steps">
@@ -1623,10 +1890,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>Si $\mathrm{rg}f=1$ : $\dim\mathrm{Ker}f=n-1$, donc $0$ est valeur propre avec $\dim E_0=n-1$. La dernière valeur propre est $\lambda=\mathrm{tr}f$ (somme des valeurs propres). Si $\mathrm{tr}f\neq0$ : $(n-1)+1=n$, <span class="ok">diagonalisable</span>. Si $\mathrm{tr}f=0$ : seule valeur propre $0$ et $f\neq0$, <span class="ko">non diagonalisable</span>.</p>
           <p>Ex. : $\begin{pmatrix}1 & 1\\1 & 1\end{pmatrix}$ (trace 2) est diagonalisable ; $\begin{pmatrix}1 & -1\\1 & -1\end{pmatrix}$ (trace 0) ne l'est pas.</p>
         </div>
+        </div>
       </article>
 
       <article class="notion" data-code="C9">
         <h3>Non diagonalisable : trigonaliser une $2\times2$</h3>
+        <div class="sum">
+          <p>Valeur propre double $\lambda$ avec $\dim E_\lambda=1$ : prendre $u_1\in E_\lambda$, résoudre $(A-\lambda I)u_2=u_1$ ; dans $(u_1,u_2)$ la matrice est $\begin{pmatrix}\lambda & 1\\0 & \lambda\end{pmatrix}$.</p>
+        </div>
+        <div class="full">
         <p class="when"><b>Tu reconnais :</b> «&nbsp;Montrer que $f$ n'est pas diagonalisable&nbsp;», puis «&nbsp;déterminer $u_2$ tel que $(f-\lambda\mathrm{Id})(u_2)=u_1$&nbsp;».</p>
         <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">valeur propre double, $\dim E_\lambda=1$</span><span class="tool">résoudre $(A-\lambda I)u_2=u_1$</span></div>
         <div class="example"><span class="ex-label">Exemple · TD 2 ex. 17</span>
@@ -1634,6 +1906,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>On cherche $u_2$ avec $(A+I)u_2=u_1$ : $-2x+y=1$, par exemple $u_2=(0,1)$. $\det(u_1,u_2)=1\neq0$ : base. Comme $f(u_1)=-u_1$ et $f(u_2)=u_1-u_2$ :</p>
           $$\mathrm{Mat}_{(u_1,u_2)}(f)=\begin{pmatrix}-1 & 1\\0 & -1\end{pmatrix}$$
           <p>Matrice triangulaire : $f$ est trigonalisable.</p>
+        </div>
         </div>
       </article>
 
@@ -1657,7 +1930,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         <span class="chapter-num" aria-hidden="true">03</span>
         <p class="chapter-kicker">Chapitre 3 · TD 3 · questions de cours &amp; applications directes</p>
         <h2 id="ch3-t">Espaces euclidiens</h2>
-        <p class="chapter-lead">Le prof l'a dit : ce chapitre arrive par des <strong>questions de cours</strong> ou des <strong>applications directes</strong>, pas besoin de tout le TD. Chaque fiche donne donc l'énoncé à savoir écrire, puis <strong>un</strong> exemple d'application du TD 3.</p>
+        <p class="chapter-lead">Ce chapitre arrive au CC2 par des <strong>questions de cours</strong> (définitions, énoncés, démonstrations courtes comme Cauchy-Schwarz) ou des <strong>applications directes</strong>. Désactive le résumé d'un bloc pour lire la version rigoureuse : définitions quantifiées, démonstrations et exemples rédigés comme sur une copie.</p>
       </header>
 
       <!-- ─────────── Section A ─────────── -->
@@ -1666,53 +1939,148 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         <div>
           <p class="part-kicker">Section A</p>
           <h3 class="part-title">Produit scalaire, norme, Cauchy-Schwarz</h3>
-          <p class="part-sub">$E$ est un $\mathbb R$-espace vectoriel. Un espace <b>euclidien</b> = de dimension finie + muni d'un produit scalaire.</p>
+          <p class="part-sub">Dans toute la section, $E$ est un $\mathbb R$-espace vectoriel.</p>
         </div>
       </div>
 
       <article class="notion">
-        <h3>Définition d'un produit scalaire <span class="tag-mini">question de cours</span></h3>
-        <div class="thm def"><span class="thm-name">Produit scalaire</span>
-          <p>Une application $\langle\cdot,\cdot\rangle:E\times E\to\mathbb R$ est un produit scalaire si elle est :</p>
-          <ul>
-            <li><b>bilinéaire</b> : linéaire par rapport à chaque variable ;</li>
-            <li><b>symétrique</b> : $\langle x,y\rangle=\langle y,x\rangle$ ;</li>
-            <li><b>définie positive</b> : $\langle x,x\rangle\ge0$ pour tout $x$ (positive), et $\langle x,x\rangle=0\Rightarrow x=0$ (définie).</li>
-          </ul>
-          <p>Norme associée : $\|x\|=\sqrt{\langle x,x\rangle}$. Produit scalaire canonique de $\mathbb R^n$ : $\langle x,y\rangle=\sum x_iy_i=X^TY$.</p>
+        <h3>Produit scalaire, espace euclidien, norme <span class="tag-mini">question de cours</span></h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Produit scalaire</b>$\langle\cdot,\cdot\rangle:E\times E\to\mathbb R$ <b>bilinéaire</b>, <b>symétrique</b>, <b>définie positive</b> ($\langle x,x\rangle\ge0$, et $=0\Rightarrow x=0$).</div>
+            <div><b>Vocabulaire</b>Espace <b>euclidien</b> = dimension finie + produit scalaire. Norme : $\|x\|=\sqrt{\langle x,x\rangle}$.</div>
+            <div><b>Exemples de référence</b>$\mathbb R^n$ : $\sum x_iy_i=X^TY$ · $\mathcal C([a;b])$ : $\int_a^bfg$ · $\mathcal M_n(\mathbb R)$ : $\mathrm{Tr}(A^TB)$.</div>
+            <div><b>Identités</b>$\|x+y\|^2=\|x\|^2+2\langle x,y\rangle+\|y\|^2$ · $\|\lambda x\|=|\lambda|\,\|x\|$.</div>
+          </div>
         </div>
-        <div class="callout tip"><div><span class="callout-title">Astuce de rédaction</span>Montre la symétrie d'abord, puis la linéarité par rapport à la <b>première</b> variable seulement : par symétrie, on a la linéarité par rapport à la seconde. Tout le travail est dans «&nbsp;définie positive&nbsp;».</div></div>
+        <div class="full">
+          <div class="thm def"><span class="thm-name">Définition · produit scalaire</span>
+            <p>Un <b>produit scalaire</b> sur $E$ est une application $\varphi:E\times E\to\mathbb R$, notée $\varphi(x,y)=\langle x,y\rangle$, qui vérifie :</p>
+            <ul>
+              <li><b>Symétrie</b> : $\forall x,y\in E,\ \langle x,y\rangle=\langle y,x\rangle$.</li>
+              <li><b>Linéarité à gauche</b> : $\forall x,x',y\in E,\ \forall\lambda\in\mathbb R,\ \langle\lambda x+x',y\rangle=\lambda\langle x,y\rangle+\langle x',y\rangle$.<br>Avec la symétrie, on obtient la linéarité à droite : $\varphi$ est <b>bilinéaire</b>.</li>
+              <li><b>Positivité</b> : $\forall x\in E,\ \langle x,x\rangle\ge0$.</li>
+              <li><b>Caractère défini</b> : $\forall x\in E,\ \langle x,x\rangle=0\Rightarrow x=0_E$.</li>
+            </ul>
+            <p>On résume : $\varphi$ est une <b>forme bilinéaire symétrique définie positive</b>.</p>
+          </div>
+          <div class="thm def"><span class="thm-name">Définitions · espace euclidien, norme</span>
+            <p>Un <b>espace préhilbertien réel</b> est un $\mathbb R$-espace vectoriel muni d'un produit scalaire ; s'il est de <b>dimension finie</b>, c'est un <b>espace euclidien</b>.</p>
+            <p>La <b>norme associée</b> est $\|x\|=\sqrt{\langle x,x\rangle}$ (bien définie grâce à la positivité). Elle vérifie : $\|x\|=0\iff x=0$ ; $\|\lambda x\|=|\lambda|\,\|x\|$ ; $\|x+y\|\le\|x\|+\|y\|$ (voir Cauchy-Schwarz).</p>
+          </div>
+          <p><b>Développement d'une norme au carré</b> (on s'en sert sans arrêt) : par bilinéarité puis symétrie,</p>
+          $$\begin{gathered}\|x+y\|^2=\langle x+y,x+y\rangle=\langle x,x\rangle+\langle x,y\rangle+\langle y,x\rangle+\langle y,y\rangle\\ =\|x\|^2+2\langle x,y\rangle+\|y\|^2.\end{gathered}$$
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Espace</th><th>Produit scalaire usuel</th><th>Norme</th></tr></thead>
+              <tbody>
+                <tr><td class="rowh">$\mathbb R^n$ (canonique)</td><td>$\langle x,y\rangle=\sum_{i=1}^nx_iy_i=X^TY$</td><td>$\sqrt{x_1^2+\dots+x_n^2}$</td></tr>
+                <tr><td class="rowh">$\mathcal C([a;b],\mathbb R)$, $\mathbb R_n[X]$</td><td>$\langle f,g\rangle=\int_a^bf(t)g(t)\,dt$</td><td>$\sqrt{\int_a^bf^2}$</td></tr>
+                <tr><td class="rowh">$\mathcal M_n(\mathbb R)$</td><td>$\langle A,B\rangle=\mathrm{Tr}(A^TB)=\sum_{i,j}a_{ij}b_{ij}$</td><td>$\sqrt{\sum a_{ij}^2}$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </article>
 
       <article class="notion" data-code="D1">
-        <h3>Montrer que c'est un produit scalaire <span class="tag-mini">application directe</span></h3>
-        <p class="when"><b>Tu reconnais :</b> «&nbsp;Montrer que cette application définit un produit scalaire sur…&nbsp;»</p>
-        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">forme canonique (somme de carrés)</span><span class="tool">intégrale d'une fonction continue positive</span><span class="tool">nombre de racines d'un polynôme</span></div>
-        <div class="cheat">
-          <div><b>Sur $\mathbb R^2$ (formule en $x_1,x_2$)</b>Écrire $\langle x,x\rangle$ comme une <b>somme de carrés</b>, puis «&nbsp;$=0$&nbsp;» ⇒ chaque carré nul.</div>
-          <div><b>$\int_a^bP(t)Q(t)\,dt$</b>$\int_a^bP^2=0$ avec $P^2$ continue et $\ge0$ ⇒ $P=0$ sur $[a;b]$ ⇒ infinité de racines ⇒ $P$ polynôme nul.</div>
-          <div><b>$P(1)Q(1)+P(0)Q(0)+P(-1)Q(-1)$</b>Somme de 3 carrés nulle ⇒ $P$ a 3 racines ; or $\deg P\le2$ ⇒ $P=0$.</div>
-          <div><b>$\mathrm{Tr}(M^TN)$</b>$\mathrm{Tr}(M^TM)=\sum_{i,j}m_{ij}^2$ : somme de carrés.</div>
+        <h3>Montrer qu'une application est un produit scalaire <span class="tag-mini">application directe</span></h3>
+        <div class="sum">
+          <ol class="steps">
+            <li><b>Symétrie</b> : échanger $x$ et $y$ ne change rien.</li>
+            <li><b>Linéarité à gauche</b> (puis « par symétrie, bilinéaire »).</li>
+            <li><b>Positivité</b> : écrire $\langle x,x\rangle$ comme une somme de carrés, ou l'intégrale d'une fonction $\ge0$.</li>
+            <li><b>Défini</b> : $\langle x,x\rangle=0\Rightarrow$ chaque carré est nul $\Rightarrow x=0$.</li>
+          </ol>
+          <div class="cheat">
+            <div><b>Somme de carrés (sur $\mathbb R^2$)</b>$x_1^2-4x_1x_2+5x_2^2=(x_1-2x_2)^2+x_2^2$ : on complète le carré.</div>
+            <div><b>Intégrale $\int_a^bP^2$</b>Fonction continue, positive, d'intégrale nulle sur $[a;b]$ ⇒ nulle ⇒ $P$ a une infinité de racines ⇒ $P=0$.</div>
+            <div><b>$\sum_kP(a_k)^2$</b>$=0$ ⇒ $P$ s'annule en chaque $a_k$ ; plus de racines que son degré ⇒ $P=0$.</div>
+            <div><b>$\mathrm{Tr}(M^TM)$</b>$=\sum_{i,j}m_{ij}^2$ : somme de carrés.</div>
+          </div>
         </div>
-        <div class="example"><span class="ex-label">Exemple · TD 3 ex. 1</span>
-          <p>$\langle x,y\rangle=x_1y_1+5x_2y_2-2(x_1y_2+x_2y_1)$. <b>Symétrique</b> : échanger $x$ et $y$ ne change rien. <b>Bilinéaire</b> : à $y$ fixé, l'expression est linéaire en $(x_1,x_2)$, puis symétrie.</p>
-          <p><b>Définie positive</b> : $\langle x,x\rangle=x_1^2-4x_1x_2+5x_2^2=(x_1-2x_2)^2+x_2^2\ge0$. Si c'est nul, $x_2=0$ puis $x_1=0$ : $x=0$. C'est un produit scalaire.</p>
+        <div class="full">
+          <p class="when"><b>Tu reconnais :</b> « Montrer que cette application définit un produit scalaire sur $E$. »</p>
+          <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">définition (4 points)</span><span class="tool">forme canonique</span><span class="tool">intégrale d'une fonction continue positive</span></div>
+          <ol class="steps">
+            <li>Vérifie que l'application va bien de $E\times E$ dans $\mathbb R$.</li>
+            <li><b>Symétrie</b> : calcule $\varphi(y,x)$ et constate que c'est $\varphi(x,y)$.</li>
+            <li><b>Linéarité à gauche</b> : pour $x,x',y\in E$ et $\lambda\in\mathbb R$, développe $\varphi(\lambda x+x',y)$ et regroupe en $\lambda\varphi(x,y)+\varphi(x',y)$. Conclus : « par symétrie, $\varphi$ est aussi linéaire à droite, donc bilinéaire ».</li>
+            <li><b>Positivité</b> : transforme $\varphi(x,x)$ en une expression <b>visiblement</b> positive (somme de carrés, intégrale d'un carré).</li>
+            <li><b>Défini</b> : suppose $\varphi(x,x)=0$ et déduis-en $x=0$. C'est l'étape notée le plus sévèrement : chaque implication doit être justifiée.</li>
+          </ol>
+          <div class="example"><span class="ex-label">Exemple rédigé · TD 3 ex. 1</span>
+            <p>Pour $x=(x_1,x_2)$ et $y=(y_1,y_2)$ dans $\mathbb R^2$, on pose $\varphi(x,y)=x_1y_1+5x_2y_2-2(x_1y_2+x_2y_1)$. $\varphi$ est bien à valeurs dans $\mathbb R$.</p>
+            <p><b>Symétrie.</b> $\varphi(y,x)=y_1x_1+5y_2x_2-2(y_1x_2+y_2x_1)=\varphi(x,y)$, par commutativité du produit dans $\mathbb R$.</p>
+            <p><b>Bilinéarité.</b> Soient $x,x',y\in\mathbb R^2$ et $\lambda\in\mathbb R$. On a $\lambda x+x'=(\lambda x_1+x_1',\ \lambda x_2+x_2')$, donc</p>
+            $$\begin{aligned}\varphi(\lambda x+x',y)&=(\lambda x_1+x_1')y_1+5(\lambda x_2+x_2')y_2\\&\quad-2\big((\lambda x_1+x_1')y_2+(\lambda x_2+x_2')y_1\big)\\&=\lambda\big[x_1y_1+5x_2y_2-2(x_1y_2+x_2y_1)\big]\\&\quad+\big[x_1'y_1+5x_2'y_2-2(x_1'y_2+x_2'y_1)\big]\\&=\lambda\varphi(x,y)+\varphi(x',y).\end{aligned}$$
+            <p>$\varphi$ est linéaire à gauche ; par symétrie, elle est linéaire à droite, donc bilinéaire.</p>
+            <p><b>Positivité.</b> Pour $x\in\mathbb R^2$ : $\varphi(x,x)=x_1^2+5x_2^2-4x_1x_2$. On complète le carré : $x_1^2-4x_1x_2=(x_1-2x_2)^2-4x_2^2$, donc</p>
+            $$\varphi(x,x)=(x_1-2x_2)^2+x_2^2\ \ge0.$$
+            <p><b>Caractère défini.</b> Si $\varphi(x,x)=0$, alors $(x_1-2x_2)^2+x_2^2=0$. Une somme de deux réels positifs est nulle si et seulement si chacun est nul : $x_2=0$ et $x_1-2x_2=0$, donc $x_1=0$. Ainsi $x=0$.</p>
+            <p><b>Conclusion</b> : $\varphi$ est une forme bilinéaire symétrique définie positive, c'est un produit scalaire sur $\mathbb R^2$.</p>
+          </div>
+          <div class="example"><span class="ex-label">Variante · TD 3 ex. 2 · seul le caractère défini change</span>
+            <p>Sur $\mathbb R_2[X]$, $\langle P,Q\rangle=\int_{-1}^1P(t)Q(t)\,dt$. Symétrie : $PQ=QP$. Linéarité à gauche : linéarité de l'intégrale. Positivité : $t\mapsto P(t)^2$ est positive et $-1\lt1$, donc $\int_{-1}^1P^2\ge0$.</p>
+            <p><b>Défini</b> : si $\int_{-1}^1P(t)^2\,dt=0$, la fonction $t\mapsto P(t)^2$ est <b>continue</b>, <b>positive</b> et d'intégrale nulle sur $[-1;1]$, donc elle est nulle sur $[-1;1]$. Le polynôme $P$ a alors une infinité de racines, donc $P=0$.</p>
+          </div>
+          <div class="callout trap"><div><span class="callout-title">Ce qui coûte des points</span>Écrire « $\langle x,x\rangle\ge0$ car c'est un carré » alors que l'expression contient un terme croisé ($-4x_1x_2$). Il faut <b>montrer</b> que c'est une somme de carrés. Pour l'intégrale, oublier l'hypothèse <b>continue</b> rend l'argument faux.</div></div>
         </div>
       </article>
 
       <article class="notion">
-        <h3>Inégalité de Cauchy-Schwarz &amp; Pythagore <span class="tag-mini">question de cours</span></h3>
-        <div class="thm"><span class="thm-name">Cauchy-Schwarz</span>
-          $$|\langle x,y\rangle|\le\|x\|\,\|y\|,$$
-          <p>avec <b>égalité si et seulement si $x$ et $y$ sont colinéaires</b>. Conséquence : inégalité triangulaire $\|x+y\|\le\|x\|+\|y\|$.</p>
+        <h3>Inégalité de Cauchy-Schwarz (avec démonstration) <span class="tag-mini">démonstration exigible</span></h3>
+        <div class="sum">
+          <div class="thm"><span class="thm-name">Cauchy-Schwarz</span>
+            $$\forall x,y\in E,\qquad|\langle x,y\rangle|\le\|x\|\,\|y\|,$$
+            <p>avec égalité $\iff(x,y)$ est <b>liée</b> (colinéaires).</p>
+          </div>
+          <p><b>Idée de la preuve</b> : pour $y\neq0$, $t\mapsto\|x+ty\|^2=\|y\|^2t^2+2\langle x,y\rangle t+\|x\|^2$ est un trinôme $\ge0$, donc de discriminant $\Delta\le0$.</p>
+          <p><b>Conséquence</b> : inégalité triangulaire $\|x+y\|\le\|x\|+\|y\|$.</p>
         </div>
-        <div class="thm"><span class="thm-name">Pythagore</span>
-          <p>$x\perp y$ ($\langle x,y\rangle=0$) $\iff\|x+y\|^2=\|x\|^2+\|y\|^2$. En général : $\|x+y\|^2=\|x\|^2+2\langle x,y\rangle+\|y\|^2$.</p>
+        <div class="full">
+          <div class="thm"><span class="thm-name">Théorème · inégalité de Cauchy-Schwarz</span>
+            <p>Soit $E$ muni d'un produit scalaire. Pour tous $x,y\in E$ : $\ |\langle x,y\rangle|\le\|x\|\,\|y\|$.<br>Il y a égalité si et seulement si la famille $(x,y)$ est liée.</p>
+          </div>
+          <h4>Démonstration</h4>
+          <p><b>Cas $y=0$.</b> Alors $\langle x,y\rangle=0$ et $\|y\|=0$ : l'inégalité s'écrit $0\le0$, c'est une égalité, et $(x,0)$ est bien liée.</p>
+          <p><b>Cas $y\neq0$.</b> Pour $t\in\mathbb R$, on pose $P(t)=\|x+ty\|^2$. D'une part $P(t)\ge0$ pour tout $t$ (positivité). D'autre part, par bilinéarité et symétrie :</p>
+          $$P(t)=\langle x+ty,x+ty\rangle=\|y\|^2\,t^2+2\langle x,y\rangle\,t+\|x\|^2.$$
+          <p>Comme $y\neq0$, $\|y\|^2\gt0$ (caractère défini) : $P$ est un polynôme de degré 2. Un trinôme qui reste positif sur $\mathbb R$ a au plus une racine réelle, donc son discriminant est négatif ou nul :</p>
+          $$\Delta=4\langle x,y\rangle^2-4\|x\|^2\|y\|^2\le0\iff\langle x,y\rangle^2\le\|x\|^2\|y\|^2.$$
+          <p>Les deux membres étant positifs, on prend la racine carrée : $|\langle x,y\rangle|\le\|x\|\,\|y\|$.</p>
+          <p><b>Cas d'égalité.</b> Si $y=0$, c'est vu. Si $y\neq0$ :</p>
+          <ul>
+            <li>S'il y a égalité, $\Delta=0$, donc $P$ a une racine (double) $t_0$ : $\|x+t_0y\|^2=0$, d'où $x+t_0y=0$ (caractère défini). La famille $(x,y)$ est liée.</li>
+            <li>Réciproquement, si $(x,y)$ est liée avec $y\neq0$, alors $x=\lambda y$ et $|\langle\lambda y,y\rangle|=|\lambda|\,\|y\|^2=\|\lambda y\|\,\|y\|=\|x\|\,\|y\|$.</li>
+          </ul>
+          <div class="thm"><span class="thm-name">Corollaire · inégalité triangulaire (Minkowski)</span>
+            <p>$\|x+y\|^2=\|x\|^2+2\langle x,y\rangle+\|y\|^2\le\|x\|^2+2\|x\|\|y\|+\|y\|^2=(\|x\|+\|y\|)^2$, en utilisant $\langle x,y\rangle\le|\langle x,y\rangle|\le\|x\|\|y\|$. D'où $\|x+y\|\le\|x\|+\|y\|$.</p>
+          </div>
+          <div class="callout tip"><div><span class="callout-title">Utiliser Cauchy-Schwarz dans un exercice</span>Une inégalité avec « une somme au carré » d'un côté et « des sommes de carrés » de l'autre est presque toujours Cauchy-Schwarz : il faut juste <b>choisir les deux vecteurs</b>.</div></div>
         </div>
-        <div class="example"><span class="ex-label">Exemple · TD 3 ex. 3.1</span>
-          <p>Cauchy-Schwarz dans $\mathbb R^n$ avec $x=(x_1,\dots,x_n)$ et $y=(1,\dots,1)$ : $\big|\sum x_k\big|\le\sqrt{\sum x_k^2}\cdot\sqrt n$, donc $\big(\sum x_k\big)^2\le n\sum x_k^2$. Égalité $\iff x$ colinéaire à $(1,\dots,1)$, c'est-à-dire tous les $x_k$ égaux.</p>
+      </article>
+
+      <article class="notion">
+        <h3>Appliquer Cauchy-Schwarz : choisir les bons vecteurs</h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>$\big(\sum x_k\big)^2\le n\sum x_k^2$</b>Vecteurs $x=(x_k)$ et $u=(1,\dots,1)$ dans $\mathbb R^n$. Égalité ⇔ tous les $x_k$ égaux.</div>
+            <div><b>$\sum\frac1{x_k}\ge n^2$ si $x_k\gt0$, $\sum x_k=1$</b>Vecteurs $(\sqrt{x_k})$ et $\big(\frac1{\sqrt{x_k}}\big)$. Égalité ⇔ $x_k=\frac1n$.</div>
+          </div>
         </div>
-        <div class="callout"><div><span class="callout-title">Le réflexe</span>Une inégalité avec une somme au carré et une somme de carrés : c'est Cauchy-Schwarz avec un vecteur bien choisi (souvent $(1,\dots,1)$, ou $(\sqrt{x_k})$ et $(1/\sqrt{x_k})$ pour le 3.2).</div></div>
+        <div class="full">
+          <div class="example"><span class="ex-label">Exemple rédigé · TD 3 ex. 3.1</span>
+            <p>Dans $\mathbb R^n$ muni du produit scalaire canonique, soient $x=(x_1,\dots,x_n)$ et $u=(1,\dots,1)$. Alors $\langle x,u\rangle=\sum_{k=1}^nx_k$, $\|u\|=\sqrt n$ et $\|x\|=\sqrt{\sum x_k^2}$. Par Cauchy-Schwarz :</p>
+            $$\Big|\sum_{k=1}^nx_k\Big|\le\sqrt n\,\sqrt{\sum_{k=1}^nx_k^2}\quad\Longrightarrow\quad\Big(\sum_{k=1}^nx_k\Big)^2\le n\sum_{k=1}^nx_k^2$$
+            <p>(on élève au carré deux nombres positifs). <b>Égalité</b> $\iff(x,u)$ liée $\iff x=\lambda u$ (car $u\neq0$) $\iff x_1=\dots=x_n$.</p>
+          </div>
+          <div class="example"><span class="ex-label">Exemple rédigé · TD 3 ex. 3.2</span>
+            <p>On suppose $x_k\gt0$ et $\sum x_k=1$. On pose $a=(\sqrt{x_1},\dots,\sqrt{x_n})$ et $b=\big(\frac1{\sqrt{x_1}},\dots,\frac1{\sqrt{x_n}}\big)$ (bien définis car $x_k\gt0$).</p>
+            <p>$\langle a,b\rangle=\sum_{k=1}^n1=n$, $\|a\|^2=\sum x_k=1$, $\|b\|^2=\sum\frac1{x_k}$. Cauchy-Schwarz donne $n\le1\cdot\sqrt{\sum\frac1{x_k}}$, soit $\sum_{k=1}^n\frac1{x_k}\ge n^2$.</p>
+            <p><b>Égalité</b> $\iff b=\lambda a$ (car $a\neq0$) $\iff\frac1{\sqrt{x_k}}=\lambda\sqrt{x_k}$ pour tout $k$ $\iff x_k=\frac1\lambda$ constant ; avec $\sum x_k=1$ : $x_k=\frac1n$.</p>
+          </div>
+        </div>
       </article>
 
       <!-- ─────────── Section B ─────────── -->
@@ -1720,65 +2088,189 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         <span class="part-letter" aria-hidden="true">B</span>
         <div>
           <p class="part-kicker">Section B</p>
-          <h3 class="part-title">Bases orthonormées, orthogonal, projections</h3>
-          <p class="part-sub">Gram-Schmidt fabrique une base orthonormée ; elle sert ensuite à projeter et à calculer des distances.</p>
+          <h3 class="part-title">Orthogonalité, Gram-Schmidt, projections</h3>
+          <p class="part-sub">$E$ est maintenant un espace <b>euclidien</b> de dimension $n$.</p>
         </div>
       </div>
 
       <article class="notion">
-        <h3>Base orthonormée (BON) &amp; coordonnées</h3>
-        <div class="thm def"><span class="thm-name">Définition</span>
-          <p>$(e_1,\dots,e_n)$ est <b>orthonormée</b> si $\langle e_i,e_j\rangle=0$ pour $i\neq j$ et $\|e_i\|=1$. Une famille orthogonale de vecteurs non nuls est automatiquement <b>libre</b>.</p>
+        <h3>Orthogonalité, bases orthonormées <span class="tag-mini">question de cours</span></h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Définitions</b>$x\perp y\iff\langle x,y\rangle=0$. Famille <b>orthonormée</b> : $\langle e_i,e_j\rangle=0$ si $i\neq j$, $\|e_i\|=1$.</div>
+            <div><b>Liberté</b>Une famille orthogonale de vecteurs <b>non nuls</b> est libre.</div>
+            <div><b>Coordonnées dans une BON</b>$x=\sum_i\langle x,e_i\rangle e_i$ et $\|x\|^2=\sum_i\langle x,e_i\rangle^2$.</div>
+            <div><b>Pythagore</b>$x\perp y\iff\|x+y\|^2=\|x\|^2+\|y\|^2$.</div>
+          </div>
         </div>
-        <div class="thm"><span class="thm-name">Coordonnées dans une BON (sans système !)</span>
-          $$x=\sum_{i=1}^n\langle x,e_i\rangle\,e_i,\qquad\|x\|^2=\sum_{i=1}^n\langle x,e_i\rangle^2.$$
+        <div class="full">
+          <div class="thm def"><span class="thm-name">Définitions</span>
+            <ul>
+              <li>$x$ et $y$ sont <b>orthogonaux</b> ($x\perp y$) si $\langle x,y\rangle=0$.</li>
+              <li>$(e_1,\dots,e_p)$ est <b>orthogonale</b> si $\langle e_i,e_j\rangle=0$ pour tous $i\neq j$ ; <b>orthonormée</b> si de plus $\|e_i\|=1$ pour tout $i$. Une <b>base orthonormée</b> (BON) est une base qui est une famille orthonormée.</li>
+            </ul>
+          </div>
+          <div class="thm"><span class="thm-name">Propriété · une famille orthogonale de vecteurs non nuls est libre</span>
+            <p><b>Preuve.</b> Si $\sum_i\lambda_ie_i=0$, on fait le produit scalaire avec $e_j$ : $\sum_i\lambda_i\langle e_i,e_j\rangle=\lambda_j\|e_j\|^2=0$. Comme $e_j\neq0$, $\|e_j\|^2\gt0$, donc $\lambda_j=0$, pour tout $j$.</p>
+            <p>Conséquence : $n$ vecteurs orthonormés de $E$ ($\dim E=n$) forment une BON.</p>
+          </div>
+          <div class="thm"><span class="thm-name">Propriété · coordonnées dans une BON</span>
+            <p>Si $(e_1,\dots,e_n)$ est une BON, alors pour tout $x\in E$ : $\ x=\sum_{i=1}^n\langle x,e_i\rangle e_i\ $ et $\ \|x\|^2=\sum_{i=1}^n\langle x,e_i\rangle^2$.</p>
+            <p><b>Preuve.</b> On écrit $x=\sum_ix_ie_i$. Alors $\langle x,e_j\rangle=\sum_ix_i\langle e_i,e_j\rangle=x_j$. Plus besoin de résoudre un système pour trouver des coordonnées.</p>
+          </div>
+          <div class="thm"><span class="thm-name">Théorème de Pythagore</span>
+            <p>$x\perp y\iff\|x+y\|^2=\|x\|^2+\|y\|^2$ : c'est le développement $\|x+y\|^2=\|x\|^2+2\langle x,y\rangle+\|y\|^2$.</p>
+          </div>
         </div>
       </article>
 
       <article class="notion" data-code="D2">
-        <h3>Gram-Schmidt <span class="tag-mini">tombe souvent</span></h3>
-        <p class="when"><b>Tu reconnais :</b> «&nbsp;Orthonormaliser la base $(v_1,v_2,v_3)$ par le procédé de Gram-Schmidt.&nbsp;»</p>
-        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">projeter puis retrancher</span><span class="tool">normaliser</span></div>
-        <ol class="steps">
-          <li>$e_1=\dfrac{v_1}{\|v_1\|}$.</li>
-          <li>$w_2=v_2-\langle v_2,e_1\rangle e_1$, puis $e_2=\dfrac{w_2}{\|w_2\|}$.</li>
-          <li>$w_3=v_3-\langle v_3,e_1\rangle e_1-\langle v_3,e_2\rangle e_2$, puis $e_3=\dfrac{w_3}{\|w_3\|}$.</li>
-          <li>Vérifie $\langle e_i,e_j\rangle=0$ (calcul de 5 secondes).</li>
-        </ol>
-        <div class="example"><span class="ex-label">Exemple · TD 3 ex. 4</span>
-          <p>$v_1=(1,0,1)$, $v_2=(1,0,2)$, $v_3=(1,1,1)$ dans $\mathbb R^3$ canonique.</p>
-          <p>$e_1=\frac1{\sqrt2}(1,0,1)$. $\langle v_2,e_1\rangle=\frac{3}{\sqrt2}$, $w_2=(1,0,2)-\frac32(1,0,1)=\left(-\frac12,0,\frac12\right)$, $e_2=\frac1{\sqrt2}(-1,0,1)$.</p>
-          <p>$\langle v_3,e_1\rangle=\sqrt2$, $\langle v_3,e_2\rangle=0$ : $w_3=(1,1,1)-(1,0,1)=(0,1,0)=e_3$.</p>
-          <p>BON : $\left(\frac{1}{\sqrt2}(1,0,1),\ \frac1{\sqrt2}(-1,0,1),\ (0,1,0)\right)$.</p>
+        <h3>Procédé de Gram-Schmidt <span class="tag-mini">tombe souvent</span></h3>
+        <div class="sum">
+          <ol class="steps">
+            <li>$e_1=\dfrac{v_1}{\|v_1\|}$.</li>
+            <li>$w_2=v_2-\langle v_2,e_1\rangle e_1$, puis $e_2=\dfrac{w_2}{\|w_2\|}$.</li>
+            <li>$w_3=v_3-\langle v_3,e_1\rangle e_1-\langle v_3,e_2\rangle e_2$, puis $e_3=\dfrac{w_3}{\|w_3\|}$.</li>
+          </ol>
+          <p>Idée : on retire à $v_k$ sa projection sur les $e_i$ déjà construits, puis on normalise. Résultat sur TD 3 ex. 4 : $\big(\tfrac1{\sqrt2}(1,0,1),\ \tfrac1{\sqrt2}(-1,0,1),\ (0,1,0)\big)$.</p>
         </div>
-        <div class="callout trap"><div><span class="callout-title">Erreur classique</span>Retrancher $\langle v_2,e_1\rangle e_1$ avec un $e_1$ <b>non normé</b>. Si tu gardes des vecteurs non normés $w_i$, la formule devient $\dfrac{\langle v,w_i\rangle}{\|w_i\|^2}w_i$.</div></div>
+        <div class="full">
+          <div class="thm"><span class="thm-name">Théorème · orthonormalisation de Gram-Schmidt</span>
+            <p>Soit $(v_1,\dots,v_p)$ une famille <b>libre</b> de $E$. Il existe une famille orthonormée $(e_1,\dots,e_p)$ telle que, pour tout $k$, $\mathrm{Vect}(e_1,\dots,e_k)=\mathrm{Vect}(v_1,\dots,v_k)$. Elle se construit par les formules ci-dessous. En particulier, <b>tout espace euclidien possède une BON</b>.</p>
+          </div>
+          <ol class="steps">
+            <li>$e_1=\dfrac{v_1}{\|v_1\|}$ ($v_1\neq0$ car la famille est libre).</li>
+            <li>$w_k=v_k-\displaystyle\sum_{i=1}^{k-1}\langle v_k,e_i\rangle e_i$ : on retire à $v_k$ ses composantes selon $e_1,\dots,e_{k-1}$. Alors $w_k\perp e_i$ pour $i\lt k$ et $w_k\neq0$.</li>
+            <li>$e_k=\dfrac{w_k}{\|w_k\|}$.</li>
+            <li><b>Vérifie</b> les produits scalaires $\langle e_i,e_j\rangle=0$ : 5 secondes, et ça évite de propager une erreur.</li>
+          </ol>
+          <div class="example"><span class="ex-label">Exemple rédigé · TD 3 ex. 4</span>
+            <p>$v_1=(1,0,1)$, $v_2=(1,0,2)$, $v_3=(1,1,1)$ dans $\mathbb R^3$ canonique (famille libre : $\det=-1\neq0$).</p>
+            <p><b>$e_1$.</b> $\|v_1\|=\sqrt2$, donc $e_1=\frac1{\sqrt2}(1,0,1)$.</p>
+            <p><b>$e_2$.</b> $\langle v_2,e_1\rangle=\frac{1+2}{\sqrt2}=\frac3{\sqrt2}$, donc $w_2=v_2-\frac3{\sqrt2}e_1=(1,0,2)-\frac32(1,0,1)=\left(-\frac12,0,\frac12\right)$. $\|w_2\|=\frac{1}{\sqrt2}$, donc $e_2=\frac1{\sqrt2}(-1,0,1)$.</p>
+            <p><b>$e_3$.</b> $\langle v_3,e_1\rangle=\frac{2}{\sqrt2}=\sqrt2$ et $\langle v_3,e_2\rangle=\frac{0}{\sqrt2}=0$, donc $w_3=(1,1,1)-\sqrt2\,e_1=(1,1,1)-(1,0,1)=(0,1,0)$, déjà de norme 1 : $e_3=(0,1,0)$.</p>
+            <p><b>Vérification.</b> $\langle e_1,e_2\rangle=\frac{-1+1}{2}=0$, $\langle e_1,e_3\rangle=\langle e_2,e_3\rangle=0$ ✔.</p>
+            <p><b>Coordonnées de $x=(1,2,3)$</b> (TD 3 ex. 4.2) : $\langle x,e_1\rangle=\frac4{\sqrt2}=2\sqrt2$, $\langle x,e_2\rangle=\frac2{\sqrt2}=\sqrt2$, $\langle x,e_3\rangle=2$, donc $x=2\sqrt2\,e_1+\sqrt2\,e_2+2e_3$.</p>
+          </div>
+          <div class="callout trap"><div><span class="callout-title">Erreur classique</span>Retrancher $\langle v_2,e_1\rangle e_1$ avec un $e_1$ <b>non normé</b>. Si tu préfères garder des $w_i$ non normés, la formule devient $w_k=v_k-\sum_i\dfrac{\langle v_k,w_i\rangle}{\|w_i\|^2}w_i$.</div></div>
+        </div>
+      </article>
+
+      <article class="notion">
+        <h3>Orthogonal d'un sous-espace $F^\perp$ <span class="tag-mini">question de cours</span></h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Définition</b>$F^\perp=\{x\in E\mid\forall y\in F,\ \langle x,y\rangle=0\}$.</div>
+            <div><b>Si $F=\mathrm{Vect}(f_1,\dots,f_k)$</b>$x\in F^\perp\iff\langle x,f_1\rangle=\dots=\langle x,f_k\rangle=0$.</div>
+            <div><b>Dimension finie</b>$E=F\oplus F^\perp$ · $\dim F^\perp=n-\dim F$ · $(F^\perp)^\perp=F$.</div>
+            <div><b>Dans $\mathbb R^3$</b>Le plan $ax+by+cz=0$ a pour orthogonal la droite $\mathrm{Vect}\big((a,b,c)\big)$ (vecteur normal).</div>
+          </div>
+        </div>
+        <div class="full">
+          <div class="thm def"><span class="thm-name">Définition</span>
+            <p>Pour $F$ un sous-espace de $E$, l'<b>orthogonal</b> de $F$ est $\ F^\perp=\{x\in E\mid\forall y\in F,\ \langle x,y\rangle=0\}$ : l'ensemble des vecteurs orthogonaux à <b>tous</b> les vecteurs de $F$.</p>
+          </div>
+          <div class="thm"><span class="thm-name">Lemme · il suffit de tester une famille génératrice</span>
+            <p>Si $F=\mathrm{Vect}(f_1,\dots,f_k)$, alors $x\in F^\perp\iff\langle x,f_i\rangle=0$ pour tout $i\in\{1,\dots,k\}$.</p>
+            <p><b>Preuve.</b> ($\Rightarrow$) chaque $f_i$ est dans $F$. ($\Leftarrow$) tout $y\in F$ s'écrit $y=\sum_i\lambda_if_i$, donc $\langle x,y\rangle=\sum_i\lambda_i\langle x,f_i\rangle=0$ par linéarité.</p>
+          </div>
+          <div class="thm"><span class="thm-name">Théorème · supplémentaire orthogonal</span>
+            <p>$F^\perp$ est un sous-espace vectoriel et $F\cap F^\perp=\{0\}$ (si $x$ est dans les deux, $\langle x,x\rangle=0$, donc $x=0$). En dimension finie :</p>
+            $$\begin{gathered}E=F\oplus F^\perp,\qquad(F^\perp)^\perp=F\\ \dim F^\perp=\dim E-\dim F.\end{gathered}$$
+          </div>
+        </div>
       </article>
 
       <article class="notion" data-code="D3">
-        <h3>Orthogonal d'un sous-espace $F^\perp$</h3>
-        <div class="thm def"><span class="thm-name">Définition &amp; théorème</span>
-          <p>$F^\perp=\{x\in E\mid\forall y\in F,\ \langle x,y\rangle=0\}$. En dimension finie : $E=F\oplus F^\perp$ et $\dim F^\perp=\dim E-\dim F$.</p>
+        <h3>Méthode : déterminer $F^\perp$ selon la forme de $F$ <span class="tag-mini">tombe souvent</span></h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Cas 1 · $F=\mathrm{Vect}(f_1,\dots,f_k)$</b>Soit $u\in E$. $u\in F^\perp\iff\langle u,f_i\rangle=0$ pour tout $i$ : on résout ce système, sa solution est $F^\perp=\mathrm{Vect}(\dots)$.</div>
+            <div><b>Cas 2 · $F$ défini par des équations</b>Chaque équation $a_1x_1+\dots+a_nx_n=0$ s'écrit $\langle u,a\rangle=0$ avec $a=(a_1,\dots,a_n)$. Donc $F=\mathrm{Vect}(a,b,\dots)^\perp$ et <b>$F^\perp=\mathrm{Vect}(a,b,\dots)$</b> : on lit les coefficients.</div>
+          </div>
+          <p>Contrôle dans les deux cas : $\dim F^\perp=n-\dim F$.</p>
         </div>
-        <p><b>Méthode</b> : si $F=\mathrm{Vect}(f_1,\dots,f_k)$, alors $x\in F^\perp\iff\langle x,f_1\rangle=\dots=\langle x,f_k\rangle=0$ : un système à résoudre. Dans $\mathbb R^3$, le plan $ax+by+cz=0$ a pour orthogonal la droite $\mathrm{Vect}\big((a,b,c)\big)$ (vecteur normal).</p>
-        <div class="example"><span class="ex-label">Exemple · TD 3 ex. 7.1</span>
-          <p>$F=\mathrm{Vect}\big((1,1,0,2),(0,1,3,2)\big)$ dans $\mathbb R^4$ : $x+y+2t=0$ et $y+3z+2t=0$. Avec $z,t$ libres : $y=-3z-2t$, $x=3z$.</p>
-          <p>$F^\perp=\mathrm{Vect}\big((3,-3,1,0),(0,-2,0,1)\big)$, de dimension $4-2=2$ ✔.</p>
+        <div class="full">
+          <p class="when"><b>Tu reconnais :</b> « Déterminer une base de $F^\perp$ », « une BON de $F$ et de $F^\perp$ ». Regarde d'abord <b>comment $F$ est donné</b> : par des vecteurs qui l'engendrent (cas 1) ou par des équations (cas 2).</p>
+          <h4>Cas 1 · $F$ est donné comme un $\mathrm{Vect}$</h4>
+          <ol class="steps">
+            <li>On pose $u=(x_1,\dots,x_n)\in E$.</li>
+            <li>D'après le lemme : $u\in F^\perp\iff\langle u,f_1\rangle=0,\ \dots,\ \langle u,f_k\rangle=0$. On écrit ces produits scalaires : c'est un <b>système linéaire</b>.</li>
+            <li>On le résout (inconnues libres en paramètres) et on écrit $F^\perp=\mathrm{Vect}(\dots)$.</li>
+            <li>Contrôle : $\dim F^\perp=n-\dim F$.</li>
+          </ol>
+          <div class="example"><span class="ex-label">Exemple rédigé · TD 3 ex. 7.1</span>
+            <p>Dans $\mathbb R^4$ canonique, $F=\mathrm{Vect}(f_1,f_2)$ avec $f_1=(1,1,0,2)$ et $f_2=(0,1,3,2)$. Soit $u=(x,y,z,t)\in\mathbb R^4$.</p>
+            $$\begin{gathered}u\in F^\perp\iff\begin{cases}\langle u,f_1\rangle=x+y+2t=0\\\langle u,f_2\rangle=y+3z+2t=0\end{cases}\\ \iff\begin{cases}y=-3z-2t\\x=-y-2t=3z\end{cases}\end{gathered}$$
+            <p>Donc $u=(3z,\,-3z-2t,\,z,\,t)=z\,(3,-3,1,0)+t\,(0,-2,0,1)$ avec $z,t\in\mathbb R$ :</p>
+            $$F^\perp=\mathrm{Vect}\big((3,-3,1,0),\,(0,-2,0,1)\big).$$
+            <p><b>Contrôle</b> : $f_1,f_2$ non colinéaires, $\dim F=2$, donc $\dim F^\perp=4-2=2$ ✔ (les deux vecteurs trouvés sont libres : regarde les 3ᵉ et 4ᵉ coordonnées).</p>
+          </div>
+          <h4>Cas 2 · $F$ est donné par des équations</h4>
+          <ol class="steps">
+            <li>Chaque équation $a_1x_1+\dots+a_nx_n=0$ est un produit scalaire canonique : $\langle u,a\rangle=0$ avec $a=(a_1,\dots,a_n)$, le vecteur de ses <b>coefficients</b>.</li>
+            <li>Avec deux équations de vecteurs $a$ et $b$ : $u\in F\iff\langle u,a\rangle=0$ et $\langle u,b\rangle=0\iff u\in\mathrm{Vect}(a,b)^\perp$ (lemme). Donc $F=\mathrm{Vect}(a,b)^\perp$.</li>
+            <li>On passe à l'orthogonal : $F^\perp=\big(\mathrm{Vect}(a,b)^\perp\big)^\perp=\mathrm{Vect}(a,b)$. Aucun système à résoudre.</li>
+            <li>Si les équations sont indépendantes ($a,b$ non colinéaires), $(a,b)$ est une base de $F^\perp$.</li>
+          </ol>
+          <div class="example"><span class="ex-label">Exemple rédigé · TD 3 ex. 7.2</span>
+            <p>$F=\{(x,y,z,t)\in\mathbb R^4\mid x+y-z+t=0\ \text{et}\ x-y-t=0\}$. Avec $u=(x,y,z,t)$, $a=(1,1,-1,1)$ et $b=(1,-1,0,-1)$ :</p>
+            $$\begin{gathered}x+y-z+t=\langle u,a\rangle,\qquad x-y-t=\langle u,b\rangle\\ \text{donc}\quad F=\mathrm{Vect}(a,b)^\perp.\end{gathered}$$
+            <p>Par conséquent $F^\perp=\mathrm{Vect}(a,b)=\mathrm{Vect}\big((1,1,-1,1),(1,-1,0,-1)\big)$. $a$ et $b$ ne sont pas colinéaires : c'est une base, $\dim F^\perp=2$ et $\dim F=4-2=2$.</p>
+          </div>
+          <div class="callout tip"><div><span class="callout-title">Le cas le plus fréquent : un plan de $\mathbb R^3$</span>$F:\ x+y+2z=0$ s'écrit $\langle u,(1,1,2)\rangle=0$ : $F^\perp=\mathrm{Vect}\big((1,1,2)\big)$. Ce vecteur $n=(1,1,2)$ est le <b>vecteur normal</b> du plan ; il sert directement pour la projection (fiche suivante).</div></div>
         </div>
       </article>
 
       <article class="notion" data-code="D4">
-        <h3>Projection orthogonale &amp; distance <span class="tag-mini">application directe</span></h3>
-        <div class="thm"><span class="thm-name">Deux formules</span>
-          <p><b>Avec une BON $(e_1,\dots,e_k)$ de $F$</b> : $p_F(x)=\displaystyle\sum_{i=1}^k\langle x,e_i\rangle e_i$.</p>
-          <p><b>Sur un hyperplan $F=n^\perp$</b> (plan de $\mathbb R^3$ de vecteur normal $n$) : $p_F(x)=x-\dfrac{\langle x,n\rangle}{\|n\|^2}\,n$.</p>
-          <p><b>Distance</b> : $d(x,F)=\|x-p_F(x)\|$ ; pour un hyperplan, $d(x,F)=\dfrac{|\langle x,n\rangle|}{\|n\|}$. <b>Symétrie orthogonale</b> : $s_F=2p_F-\mathrm{Id}$.</p>
+        <h3>Projection orthogonale &amp; distance à un sous-espace <span class="tag-mini">application directe</span></h3>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Ce que c'est</b>$x=\underbrace{p_F(x)}_{\in F}+\underbrace{x-p_F(x)}_{\in F^\perp}$. $p_F(x)$ est l'unique $y$ tel que $y\in F$ et $x-y\in F^\perp$.</div>
+            <div><b>Avec une BON $(e_1,\dots,e_k)$ de $F$</b>$p_F(x)=\sum_{i=1}^k\langle x,e_i\rangle e_i$.</div>
+            <div><b>Sur une droite $D=\mathrm{Vect}(a)$</b>$p_D(x)=\dfrac{\langle x,a\rangle}{\|a\|^2}\,a$.</div>
+            <div><b>Sur un plan $H$ de normale $n$</b>$p_H(x)=x-\dfrac{\langle x,n\rangle}{\|n\|^2}\,n$ · $d(x,H)=\dfrac{|\langle x,n\rangle|}{\|n\|}$.</div>
+          </div>
+          <p><b>Distance</b> : $d(x,F)=\|x-p_F(x)\|$ (le point de $F$ le plus proche de $x$ est $p_F(x)$). Symétrie orthogonale : $s_F=2p_F-\mathrm{Id}$.</p>
         </div>
-        <div class="example"><span class="ex-label">Exemple · TD 3 ex. 10</span>
-          <p>$F$ : $x+y+2z=0$, $n=(1,1,2)$, $X=(1,1,1)$. $\langle X,n\rangle=4$, $\|n\|^2=6$ :</p>
-          $$\begin{gathered}p_F(X)=(1,1,1)-\tfrac46(1,1,2)=\left(\tfrac13,\tfrac13,-\tfrac13\right)\\ d(X,F)=\frac{4}{\sqrt6}=\frac{2\sqrt6}{3}.\end{gathered}$$
-          <p>Vérification : $\frac13+\frac13-\frac23=0$, donc $p_F(X)\in F$ ✔.</p>
+        <div class="full">
+          <h4>1. La définition, en clair</h4>
+          <p>Comme $E=F\oplus F^\perp$, tout $x\in E$ s'écrit de façon <b>unique</b> $x=x_F+x_{F^\perp}$ avec $x_F\in F$ et $x_{F^\perp}\in F^\perp$. La <b>projection orthogonale</b> sur $F$ est $p_F:x\mapsto x_F$ : c'est le projecteur sur $F$ parallèlement à $F^\perp$. Géométriquement, on « laisse tomber la perpendiculaire » de $x$ sur $F$.</p>
+          <div class="thm"><span class="thm-name">Caractérisation (celle qui sert à vérifier et à démontrer)</span>
+            <p>$p_F(x)$ est l'<b>unique</b> vecteur $y$ tel que $\ y\in F\ $ et $\ x-y\in F^\perp$.</p>
+          </div>
+          <h4>2. Les formules, et pourquoi elles marchent</h4>
+          <div class="thm"><span class="thm-name">Formule avec une base orthonormée de $F$</span>
+            <p>Si $(e_1,\dots,e_k)$ est une <b>BON de $F$</b>, alors $\ p_F(x)=\sum_{i=1}^k\langle x,e_i\rangle e_i$.</p>
+            <p><b>Preuve.</b> Soit $y=\sum_i\langle x,e_i\rangle e_i$. On a $y\in F$. Pour tout $j$ : $\langle x-y,e_j\rangle=\langle x,e_j\rangle-\sum_i\langle x,e_i\rangle\langle e_i,e_j\rangle=\langle x,e_j\rangle-\langle x,e_j\rangle=0$, donc $x-y\in F^\perp$ (lemme). Par la caractérisation, $y=p_F(x)$.</p>
+          </div>
+          <p><b>Droite</b> $D=\mathrm{Vect}(a)$ : la BON est $e=\frac{a}{\|a\|}$, d'où $p_D(x)=\langle x,e\rangle e=\dfrac{\langle x,a\rangle}{\|a\|^2}\,a$.</p>
+          <p><b>Plan de $\mathbb R^3$</b> (plus généralement un hyperplan) $H$ de vecteur normal $n$ : on a $H^\perp=\mathrm{Vect}(n)=D$, et la décomposition $x=p_H(x)+p_D(x)$. Il est plus simple de projeter sur la <b>droite</b> (un seul vecteur) puis de soustraire :</p>
+          $$p_H(x)=x-p_D(x)=x-\frac{\langle x,n\rangle}{\|n\|^2}\,n.$$
+          <h4>3. La distance</h4>
+          <div class="thm"><span class="thm-name">Théorème · la projection réalise la distance</span>
+            <p>$d(x,F)=\inf_{y\in F}\|x-y\|=\|x-p_F(x)\|$, et $p_F(x)$ est l'unique point de $F$ où ce minimum est atteint.</p>
+            <p><b>Preuve.</b> Pour $y\in F$ : $x-y=\big(x-p_F(x)\big)+\big(p_F(x)-y\big)$, le premier vecteur est dans $F^\perp$, le second dans $F$. Par Pythagore, $\|x-y\|^2=\|x-p_F(x)\|^2+\|p_F(x)-y\|^2\ge\|x-p_F(x)\|^2$, avec égalité seulement si $y=p_F(x)$.</p>
+          </div>
+          <p>Pour un plan de normale $n$ : $x-p_H(x)=p_D(x)$, donc $d(x,H)=\|p_D(x)\|=\dfrac{|\langle x,n\rangle|}{\|n\|}$.</p>
+          <h4>4. La méthode</h4>
+          <ol class="steps">
+            <li><b>$F$ est un plan de $\mathbb R^3$ donné par une équation</b> : lis le vecteur normal $n$, calcule $\langle x,n\rangle$ et $\|n\|^2$, applique $p_H(x)=x-\frac{\langle x,n\rangle}{\|n\|^2}n$.</li>
+            <li><b>$F$ est donné par une base</b> : rends-la orthonormée (Gram-Schmidt), puis $p_F(x)=\sum\langle x,e_i\rangle e_i$.</li>
+            <li><b>Vérifie</b> que $p_F(x)\in F$ (il vérifie l'équation) et que $x-p_F(x)\perp F$.</li>
+            <li><b>Distance</b> : $\|x-p_F(x)\|$.</li>
+          </ol>
+          <div class="example"><span class="ex-label">Exemple rédigé · TD 3 ex. 10 · par les deux méthodes</span>
+            <p>$F$ : $x+y+2z=0$ dans $\mathbb R^3$ canonique, $X=(1,1,1)$.</p>
+            <p><b>Méthode 1 (vecteur normal).</b> $F=n^\perp$ avec $n=(1,1,2)$, donc $F^\perp=\mathrm{Vect}(n)$. $\langle X,n\rangle=1+1+2=4$ et $\|n\|^2=1+1+4=6$.</p>
+            $$\begin{gathered}p_{F^\perp}(X)=\tfrac46(1,1,2)=\left(\tfrac23,\tfrac23,\tfrac43\right)\\ p_F(X)=X-p_{F^\perp}(X)=\left(\tfrac13,\tfrac13,-\tfrac13\right).\end{gathered}$$
+            <p>Vérification : $\frac13+\frac13-\frac23=0$, donc $p_F(X)\in F$ ✔ ; et $X-p_F(X)=\frac23n\in F^\perp$ ✔.</p>
+            <p><b>Méthode 2 (BON de $F$).</b> $x=-y-2z$ donne la base $f_1=(-1,1,0)$, $f_2=(-2,0,1)$. Gram-Schmidt : $e_1=\frac1{\sqrt2}(-1,1,0)$ ; $\langle f_2,e_1\rangle=\frac2{\sqrt2}=\sqrt2$, $w_2=f_2-\sqrt2\,e_1=(-1,-1,1)$, $e_2=\frac1{\sqrt3}(-1,-1,1)$.</p>
+            <p>$\langle X,e_1\rangle=0$ et $\langle X,e_2\rangle=-\frac1{\sqrt3}$, donc $p_F(X)=-\frac1{\sqrt3}\cdot\frac1{\sqrt3}(-1,-1,1)=\left(\tfrac13,\tfrac13,-\tfrac13\right)$ : même résultat.</p>
+            <p><b>Distance.</b> $d(X,F)=\|X-p_F(X)\|=\big\|\tfrac23(1,1,2)\big\|=\tfrac23\sqrt6=\dfrac{2\sqrt6}{3}$, ou directement $\dfrac{|\langle X,n\rangle|}{\|n\|}=\dfrac4{\sqrt6}=\dfrac{2\sqrt6}3$.</p>
+          </div>
+          <div class="callout"><div><span class="callout-title">Matrices (TD 3 ex. 11 et 12)</span>Dans une BON, une matrice $P$ est celle d'une projection orthogonale $\iff P^2=P$ et $P^T=P$ ; une matrice $S$ est celle d'une symétrie orthogonale $\iff S^2=I$ et $S^T=S$. Pour le plan $x+y+z=0$ : $P=I_3-\frac13J$ ($J$ remplie de $1$) et $S=2P-I_3$.</div></div>
         </div>
-        <div class="callout tip"><div><span class="callout-title">Matrice d'une projection orthogonale (TD 3 ex. 11)</span>Sur le plan $x+y+z=0$ : $P=I_3-\frac13J$ (avec $J$ remplie de $1$) et la symétrie $S=2P-I_3=I_3-\frac23J$. Dans une BON, $P$ est la matrice d'un projecteur orthogonal $\iff P^2=P$ et $P^T=P$.</div></div>
       </article>
 
       <!-- ─────────── Section C ─────────── -->
@@ -1793,49 +2285,96 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
       <article class="notion">
         <h3>Matrices orthogonales &amp; isométries du plan <span class="tag-mini">question de cours</span></h3>
-        <div class="thm def"><span class="thm-name">Définition</span>
-          <p>$Q\in\mathcal M_n(\mathbb R)$ est <b>orthogonale</b> si $Q^TQ=I_n$, c'est-à-dire $Q^{-1}=Q^T$. Équivalent : ses <b>colonnes forment une BON</b>. Alors $\det Q=\pm1$ et $\|QX\|=\|X\|$ (isométrie).</p>
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Orthogonale</b>$Q^TQ=I_n\iff Q^{-1}=Q^T\iff$ colonnes = BON de $\mathbb R^n$. Alors $\det Q=\pm1$ et $\|QX\|=\|X\|$.</div>
+            <div><b>Reconnaître (plan)</b>1. colonnes unitaires et orthogonales ; 2. $\det=1$ rotation, $\det=-1$ réflexion ; 3. lire l'angle sur la 1ʳᵉ colonne.</div>
+            <div><b>$\det=1$ : rotation</b>$R_\theta=\begin{pmatrix}\cos\theta & -\sin\theta\\\sin\theta & \cos\theta\end{pmatrix}$</div>
+            <div><b>$\det=-1$ : réflexion</b>$S_\alpha=\begin{pmatrix}\cos\alpha & \sin\alpha\\\sin\alpha & -\cos\alpha\end{pmatrix}$, axe : droite d'angle $\frac\alpha2$.</div>
+          </div>
         </div>
-        <div class="cheat">
-          <div><b>$\det=1$ : rotation d'angle $\theta$</b>$R_\theta=\begin{pmatrix}\cos\theta & -\sin\theta\\\sin\theta & \cos\theta\end{pmatrix}$</div>
-          <div><b>$\det=-1$ : réflexion</b>$S_\alpha=\begin{pmatrix}\cos\alpha & \sin\alpha\\\sin\alpha & -\cos\alpha\end{pmatrix}$ : symétrie orthogonale par rapport à la droite d'angle $\frac\alpha2$.</div>
-        </div>
-        <div class="example"><span class="ex-label">Exemple · TD 3 ex. 16</span>
-          <p>$B=\frac12\begin{pmatrix}\sqrt3 & -1\\1 & \sqrt3\end{pmatrix}$ : colonnes unitaires et orthogonales, $\det=1$ : rotation d'angle $\frac\pi6$.</p>
-          <p>$D=\frac12\begin{pmatrix}\sqrt3 & 1\\1 & -\sqrt3\end{pmatrix}$ : orthogonale, $\det=-1$, $\cos\alpha=\frac{\sqrt3}2$, $\sin\alpha=\frac12$ : réflexion par rapport à la droite d'angle $\frac{\pi}{12}$.</p>
-          <p>$A=\frac12\begin{pmatrix}\sqrt3 & 1\\1 & \sqrt3\end{pmatrix}$ : $\langle C_1,C_2\rangle=\frac{\sqrt3}{2}\neq0$, <span class="ko">pas orthogonale</span>.</p>
+        <div class="full">
+          <div class="thm def"><span class="thm-name">Définitions</span>
+            <p>$Q\in\mathcal M_n(\mathbb R)$ est <b>orthogonale</b> si $Q^TQ=I_n$. Une <b>isométrie vectorielle</b> de $E$ est un $f\in\mathcal L(E)$ tel que $\|f(x)\|=\|x\|$ pour tout $x$ ; c'est le cas $\iff$ sa matrice dans une BON est orthogonale.</p>
+          </div>
+          <div class="thm"><span class="thm-name">Caractérisations et propriétés</span>
+            <ul>
+              <li>$Q^TQ=I_n\iff Q$ inversible et $Q^{-1}=Q^T\iff QQ^T=I_n$.</li>
+              <li>$Q$ orthogonale $\iff$ ses <b>colonnes</b> $C_1,\dots,C_n$ forment une BON de $\mathbb R^n$, car le coefficient $(i,j)$ de $Q^TQ$ vaut $\langle C_i,C_j\rangle$.</li>
+              <li>$\det Q=\pm1$ : en effet $\det(Q^TQ)=\det(Q)^2=\det I_n=1$.</li>
+              <li>$\langle QX,QY\rangle=X^TQ^TQY=X^TY=\langle X,Y\rangle$ : $Q$ conserve produit scalaire et norme.</li>
+            </ul>
+          </div>
+          <p><b>Dans le plan</b>, une matrice orthogonale est soit une <b>rotation</b> $R_\theta$ ($\det=1$), soit une <b>réflexion</b> $S_\alpha$ ($\det=-1$), symétrie orthogonale par rapport à la droite d'angle $\frac\alpha2$ (c'est $E_1(S_\alpha)$).</p>
+          <div class="example"><span class="ex-label">Exemple rédigé · TD 3 ex. 16</span>
+            <p>$A=\frac12\begin{pmatrix}\sqrt3 & 1\\1 & \sqrt3\end{pmatrix}$ : $\langle C_1,C_2\rangle=\frac14(\sqrt3+\sqrt3)=\frac{\sqrt3}{2}\neq0$, les colonnes ne sont pas orthogonales : <span class="ko">pas orthogonale</span>.</p>
+            <p>$B=\frac12\begin{pmatrix}\sqrt3 & -1\\1 & \sqrt3\end{pmatrix}$ : $\|C_1\|^2=\frac34+\frac14=1$, $\|C_2\|^2=1$, $\langle C_1,C_2\rangle=\frac14(-\sqrt3+\sqrt3)=0$ : orthogonale. $\det B=\frac34+\frac14=1$ : rotation, avec $\cos\theta=\frac{\sqrt3}2$, $\sin\theta=\frac12$, donc $\theta=\frac\pi6$.</p>
+            <p>$C=\frac12\begin{pmatrix}\sqrt3 & 1\\-1 & \sqrt3\end{pmatrix}$ : orthogonale, $\det=1$, $\cos\theta=\frac{\sqrt3}2$, $\sin\theta=-\frac12$ : rotation d'angle $-\frac\pi6$.</p>
+            <p>$D=\frac12\begin{pmatrix}\sqrt3 & 1\\1 & -\sqrt3\end{pmatrix}$ : orthogonale, $\det=-\frac34-\frac14=-1$ : réflexion $S_\alpha$ avec $\cos\alpha=\frac{\sqrt3}2$, $\sin\alpha=\frac12$, donc $\alpha=\frac\pi6$ : symétrie orthogonale par rapport à la droite d'angle $\frac\pi{12}$.</p>
+          </div>
         </div>
       </article>
 
       <article class="notion" data-code="D5">
         <h3>Théorème spectral <span class="tag-mini">le lien avec le CC2</span></h3>
-        <div class="thm"><span class="thm-name">Théorème spectral</span>
-          <p>Toute matrice <b>symétrique réelle</b> ($A^T=A$) est diagonalisable <b>dans une base orthonormée</b> : il existe $Q$ orthogonale et $D$ diagonale réelle telles que</p>
-          $$A=QDQ^T\qquad(\iff Q^TAQ=D).$$
-          <p>Les sous-espaces propres sont <b>deux à deux orthogonaux</b>.</p>
+        <div class="sum">
+          <div class="thm"><span class="thm-name">Théorème spectral</span>
+            <p>$A$ symétrique réelle ($A^T=A$) $\Rightarrow$ il existe $Q$ orthogonale et $D$ diagonale réelle avec $A=QDQ^T$. Les sous-espaces propres sont deux à deux orthogonaux.</p>
+          </div>
+          <ol class="steps">
+            <li>Valeurs propres et $E_\lambda$ comme au chapitre 2.</li>
+            <li>BON de chaque $E_\lambda$ (normaliser ; Gram-Schmidt si $\dim E_\lambda\ge2$ et base non orthogonale).</li>
+            <li>$Q$ = ces vecteurs en colonnes, $Q^{-1}=Q^T$.</li>
+          </ol>
         </div>
-        <ol class="steps">
-          <li>Justifie : «&nbsp;$A$ est symétrique réelle, donc diagonalisable en BON (théorème spectral).&nbsp;»</li>
-          <li>Valeurs propres et sous-espaces propres comme au chapitre 2.</li>
-          <li>Dans chaque $E_\lambda$ de dimension $\ge2$, rends la base orthonormée (Gram-Schmidt) ; ailleurs, <b>normalise</b> simplement.</li>
-          <li>$Q$ = ces vecteurs en colonnes ; $Q^{-1}=Q^T$, aucun inverse à calculer.</li>
-        </ol>
-        <div class="example"><span class="ex-label">Exemple · TD 3 ex. 21.1</span>
-          <p>$A=\begin{pmatrix}3 & 1\\1 & 3\end{pmatrix}$ symétrique. $\chi_A=X^2-6X+8=(X-2)(X-4)$. $E_2=\mathrm{Vect}\big((1,-1)\big)$, $E_4=\mathrm{Vect}\big((1,1)\big)$ (orthogonaux ✔).</p>
-          $$Q=\frac{1}{\sqrt2}\begin{pmatrix}1 & 1\\-1 & 1\end{pmatrix},\qquad Q^TAQ=\begin{pmatrix}2 & 0\\0 & 4\end{pmatrix}.$$
+        <div class="full">
+          <div class="thm def"><span class="thm-name">Définition · endomorphisme symétrique</span>
+            <p>$u\in\mathcal L(E)$ est <b>symétrique</b> (ou autoadjoint) si $\forall x,y\in E,\ \langle u(x),y\rangle=\langle x,u(y)\rangle$. C'est le cas $\iff$ sa matrice dans une <b>BON</b> est symétrique ($A^T=A$).</p>
+          </div>
+          <div class="thm"><span class="thm-name">Théorème spectral</span>
+            <p>Si $u$ est un endomorphisme symétrique d'un espace euclidien, il existe une <b>BON de vecteurs propres</b> de $u$. Version matricielle : si $A\in\mathcal M_n(\mathbb R)$ est symétrique, il existe $Q$ orthogonale et $D$ diagonale réelle telles que</p>
+            $$A=QDQ^T\qquad(\iff Q^TAQ=D).$$
+          </div>
+          <div class="thm"><span class="thm-name">Propriété · sous-espaces propres orthogonaux</span>
+            <p>Si $AX=\lambda X$, $AY=\mu Y$ avec $\lambda\neq\mu$ et $A$ symétrique : $\lambda\langle X,Y\rangle=\langle AX,Y\rangle=(AX)^TY=X^TAY=\mu\langle X,Y\rangle$. Donc $(\lambda-\mu)\langle X,Y\rangle=0$, d'où $\langle X,Y\rangle=0$.</p>
+          </div>
+          <ol class="steps">
+            <li>Justifie : « $A$ est symétrique réelle, donc diagonalisable dans une BON (théorème spectral). »</li>
+            <li>Valeurs propres et sous-espaces propres comme au chapitre 2.</li>
+            <li>Dans chaque $E_\lambda$, prends une <b>BON</b> : normalise ; si $\dim E_\lambda\ge2$ et que ta base n'est pas orthogonale, applique Gram-Schmidt <b>dans</b> $E_\lambda$. Entre deux $E_\lambda$ différents, l'orthogonalité est automatique.</li>
+            <li>$Q$ = ces vecteurs en colonnes (même ordre que dans $D$) ; $Q^{-1}=Q^T$, aucun inverse à calculer.</li>
+          </ol>
+          <div class="example"><span class="ex-label">Exemple rédigé · TD 3 ex. 21.2</span>
+            <p>$A=\begin{pmatrix}3 & 1 & 0\\1 & 3 & 0\\0 & 0 & 2\end{pmatrix}$ est symétrique réelle : elle est diagonalisable en BON.</p>
+            <p>En développant selon la 3ᵉ ligne : $\chi_A=(2-X)\big((3-X)^2-1\big)=(2-X)(2-X)(4-X)=-(X-2)^2(X-4)$.</p>
+            <p>$E_2$ : $A-2I$ donne la seule équation $x+y=0$, donc $E_2=\mathrm{Vect}\big((1,-1,0),(0,0,1)\big)$ ; ces deux vecteurs sont déjà orthogonaux, on les normalise. $E_4$ : $-x+y=0$ et $-2z=0$, donc $E_4=\mathrm{Vect}\big((1,1,0)\big)$, orthogonal à $E_2$ ✔.</p>
+            $$Q=\begin{pmatrix}\frac1{\sqrt2} & 0 & \frac1{\sqrt2}\\-\frac1{\sqrt2} & 0 & \frac1{\sqrt2}\\0 & 1 & 0\end{pmatrix},\qquad Q^TAQ=\begin{pmatrix}2 & 0 & 0\\0 & 2 & 0\\0 & 0 & 4\end{pmatrix}.$$
+          </div>
         </div>
       </article>
 
       <article class="notion">
         <h3>Matrices symétriques définies positives</h3>
-        <div class="thm def"><span class="thm-name">Définition &amp; caractérisation</span>
-          <p>$A$ symétrique est <b>définie positive</b> si $X^TAX\gt0$ pour tout $X\neq0$. Grâce au théorème spectral :</p>
-          $$\begin{gathered}A\text{ définie positive}\\ \iff\text{toutes ses valeurs propres sont }\gt0.\end{gathered}$$
+        <div class="sum">
+          <div class="cheat">
+            <div><b>Définition</b>$A$ symétrique, $X^TAX\gt0$ pour tout $X\neq0$.</div>
+            <div><b>Critère</b>$A$ définie positive $\iff$ toutes ses valeurs propres sont $\gt0$.</div>
+          </div>
+          <p>TD 3 ex. 25 : $\begin{pmatrix}2 & a\\a & 2\end{pmatrix}$ a pour valeurs propres $2\pm a$ : définie positive $\iff|a|\lt2$.</p>
         </div>
-        <div class="example"><span class="ex-label">Exemple · TD 3 ex. 25</span>
-          <p>$A_a=\begin{pmatrix}2 & a\\a & 2\end{pmatrix}$ : $\chi=(2-X)^2-a^2$, valeurs propres $2-a$ et $2+a$. Définie positive $\iff2-a\gt0$ et $2+a\gt0\iff|a|\lt2$.</p>
+        <div class="full">
+          <div class="thm def"><span class="thm-name">Définition</span>
+            <p>$A\in\mathcal M_n(\mathbb R)$ symétrique est <b>positive</b> si $\forall X\in\mathbb R^n,\ X^TAX\ge0$, et <b>définie positive</b> si $\forall X\neq0,\ X^TAX\gt0$.</p>
+          </div>
+          <div class="thm"><span class="thm-name">Théorème</span>
+            <p>$A$ symétrique est définie positive $\iff\mathrm{Sp}(A)\subset\,]0;+\infty[$.</p>
+            <p><b>Preuve.</b> $A=QDQ^T$ (théorème spectral). Avec $Y=Q^TX$ : $X^TAX=Y^TDY=\sum_i\lambda_iy_i^2$, et $X\neq0\iff Y\neq0$ ($Q$ inversible). Si tous les $\lambda_i\gt0$, la somme est $\gt0$ dès que $Y\neq0$. Réciproquement, avec $X$ vecteur propre unitaire pour $\lambda$ : $X^TAX=\lambda\gt0$.</p>
+          </div>
+          <div class="example"><span class="ex-label">Exemple · TD 3 ex. 25</span>
+            <p>$A_a=\begin{pmatrix}2 & a\\a & 2\end{pmatrix}$ : $\chi=(2-X)^2-a^2=(2-a-X)(2+a-X)$, valeurs propres $2-a$ et $2+a$. Définie positive $\iff2-a\gt0$ et $2+a\gt0\iff|a|\lt2$.</p>
+          </div>
+          <div class="callout"><div><span class="callout-title">Forme quadratique (TD 3 ex. 27)</span>$q(x,y)=ax^2+2bxy+cy^2=X^TAX$ avec $A=\begin{pmatrix}a & b\\b & c\end{pmatrix}$ : hors diagonale, on met <b>la moitié</b> du coefficient de $xy$. Ex. $q_1=3x^2-4xy+3y^2$ donne $\begin{pmatrix}3 & -2\\-2 & 3\end{pmatrix}$, valeurs propres $1$ et $5$ : définie positive.</div></div>
         </div>
-        <div class="callout"><div><span class="callout-title">Pourquoi on en parle (TD 3 ex. 27)</span>Une forme quadratique $q(x,y)=ax^2+2bxy+cy^2$ s'écrit $X^TAX$ avec $A=\begin{pmatrix}a & b\\b & c\end{pmatrix}$ (attention : <b>la moitié</b> du coefficient de $xy$ hors diagonale). Hessienne définie positive en un point critique ⇒ minimum local.</div></div>
       </article>
     </section>
 
@@ -2454,6 +2993,42 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
   document.fonts?.ready?.then(fitAll);
   document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { if (d.open) fitAll(); }));
   fitAll();
+
+  /* ── Résumé / cours complet (résumé activé par défaut) ── */
+  const sumNotions = notions.filter(n => n.querySelector(':scope > .sum') && n.querySelector(':scope > .full'));
+  const sumAllBtn = document.getElementById('sumAllBtn');
+  function setSum(n, on) {
+    n.classList.toggle('is-full', !on);
+    const b = n.querySelector('.sum-toggle');
+    if (b) {
+      b.setAttribute('aria-pressed', String(on));
+      b.title = on ? 'Résumé activé : clique pour lire le cours complet' : 'Cours complet : clique pour revenir au résumé';
+    }
+  }
+  function syncSumAll() {
+    if (!sumAllBtn) return;
+    const nOn = sumNotions.filter(n => !n.classList.contains('is-full')).length;
+    const all = nOn === sumNotions.length;
+    sumAllBtn.setAttribute('aria-pressed', String(all));
+    sumAllBtn.classList.toggle('is-mixed', nOn > 0 && !all);
+    sumAllBtn.title = all ? 'Résumés activés partout : clique pour tout afficher en cours complet' : 'Clique pour activer tous les résumés';
+  }
+  sumNotions.forEach(n => {
+    const h3 = n.querySelector('h3');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sum-toggle';
+    b.innerHTML = '<span class="sw" aria-hidden="true"></span><span class="lbl">Résumé</span>';
+    b.addEventListener('click', () => { setSum(n, n.classList.contains('is-full')); syncSumAll(); fitAll(); });
+    h3.appendChild(b);
+    setSum(n, true);
+  });
+  sumAllBtn?.addEventListener('click', () => {
+    const allOn = sumNotions.every(n => !n.classList.contains('is-full'));
+    sumNotions.forEach(n => setSum(n, !allOn));
+    syncSumAll(); fitAll(); onScroll();
+  });
+  syncSumAll();
 
   /* ── 9. Ancre initiale (les id des notions sont créés par le script) ── */
   if (location.hash) {

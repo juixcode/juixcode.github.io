@@ -33,7 +33,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=6.9">
+  <link rel="stylesheet" href="styles.css?v=7.0">
 
   <!-- Instant State Restoration (Theme, Toolbar & Real Mobile Viewport Height) to eliminate FOUC -->
   <script>
@@ -104,7 +104,7 @@
             <img src="icons/icon-192.png" alt="Co-op Calendar" class="brand-app-logo">
           </div>
           <div class="brand-text">
-            <h1>Co-op Calendar <span class="badge-version" id="appVersionBadgeHome">v6.9</span></h1>
+            <h1>Co-op Calendar <span class="badge-version" id="appVersionBadgeHome">v7.0</span></h1>
             <div class="brand-subtitle">Comparateur d'Emplois du Temps</div>
           </div>
         </div>
@@ -474,17 +474,57 @@
                   <i class="ph-bold ph-info"></i>
                 </button>
               </div>
-              <p>Synchronisez ou remplacez vos calendriers via Google Drive (dossier ou fichier) ou URL Webcal</p>
+              <p>Synchronisez ou remplacez vos calendriers via Google Drive ou URL Webcal (collez un ou plusieurs liens d'un coup)</p>
             </div>
-            <button type="button" class="btn-primary-add btn-load-urls" id="btnTriggerUrlUpdate" title="Télécharger et mettre à jour les calendriers">
-              <i class="ph-bold ph-arrows-clockwise" id="iconLoadUrls"></i>
-              <span id="textLoadUrls">Charger</span>
-            </button>
+            <div class="settings-url-actions">
+              <button type="button" class="btn-secondary-urls" id="btnCopyInstanceUrls" title="Copier tous les liens de cet espace" aria-label="Copier les liens de cet espace">
+                <i class="ph-bold ph-copy"></i>
+                <span>Copier</span>
+              </button>
+              <button type="button" class="btn-primary-add btn-load-urls" id="btnTriggerUrlUpdate" title="Télécharger et mettre à jour les calendriers">
+                <i class="ph-bold ph-arrows-clockwise" id="iconLoadUrls"></i>
+                <span id="textLoadUrls">Charger</span>
+              </button>
+            </div>
           </div>
 
           <!-- Dynamic URL Input Fields -->
           <div class="settings-url-fields-list" id="settingsUrlFieldsList">
             <!-- Dynamically populated in app.js -->
+          </div>
+        </div>
+
+        <!-- 7e bis Option : Mise à jour automatique périodique -->
+        <div class="settings-card" id="settingsCardAutoRefresh">
+          <div class="settings-card-header">
+            <div class="settings-card-label">
+              <h3>Mise à jour automatique</h3>
+              <p>Relancer automatiquement « Mettre à jour depuis l'URL » à l'ouverture si la dernière synchro est plus ancienne que la durée choisie</p>
+            </div>
+            <label class="apple-switch" title="Activer / Désactiver la mise à jour automatique">
+              <input type="checkbox" id="switchSettingsAutoRefresh">
+              <span class="apple-switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-auto-refresh-body is-disabled" id="settingsAutoRefreshControls">
+            <fieldset class="settings-interval-fieldset">
+              <legend class="visually-hidden">Fréquence de mise à jour automatique</legend>
+              <div class="settings-interval-segmented" role="radiogroup" aria-label="Fréquence de mise à jour automatique">
+                <input type="radio" class="visually-hidden" name="autoRefreshInterval" id="autoRefreshInterval_1d" value="1d" checked>
+                <label class="settings-interval-btn" for="autoRefreshInterval_1d">1 jour</label>
+
+                <input type="radio" class="visually-hidden" name="autoRefreshInterval" id="autoRefreshInterval_3d" value="3d">
+                <label class="settings-interval-btn" for="autoRefreshInterval_3d">3 jours</label>
+
+                <input type="radio" class="visually-hidden" name="autoRefreshInterval" id="autoRefreshInterval_7d" value="7d">
+                <label class="settings-interval-btn" for="autoRefreshInterval_7d">1 semaine</label>
+
+                <input type="radio" class="visually-hidden" name="autoRefreshInterval" id="autoRefreshInterval_30d" value="30d">
+                <label class="settings-interval-btn" for="autoRefreshInterval_30d">1 mois</label>
+              </div>
+            </fieldset>
+            <div class="settings-auto-refresh-status" id="settingsAutoRefreshStatus" aria-live="polite"></div>
           </div>
         </div>
 
@@ -575,9 +615,9 @@
                   <i class="ph-bold ph-google-drive-logo"></i>
                 </div>
                 <div class="drive-importer-texts">
-                  <h3 class="drive-importer-title">Coller un lien Google Drive ou URL Web</h3>
+                  <h3 class="drive-importer-title">Coller un ou plusieurs liens de calendrier</h3>
                   <p class="drive-importer-desc">
-                    Reconnaît automatiquement un <strong>fichier .ics</strong> ou un <strong>dossier partagé</strong> (charge individuellement chaque .ics contenu).
+                    Collez un ou plusieurs liens (un par ligne ou depuis un message) : <strong>URLs .ics / Webcal</strong> ou <strong>Google Drive</strong> (fichier ou dossier).
                   </p>
                 </div>
               </div>
@@ -585,15 +625,17 @@
               <div class="drive-input-form">
                 <div class="drive-input-wrapper">
                   <i class="ph-bold ph-link drive-input-icon"></i>
-                  <input 
-                    type="url" 
-                    id="driveUrlInput" 
-                    class="drive-url-input" 
-                    placeholder="https://drive.google.com/file/d/... ou /drive/folders/..." 
-                    autocomplete="off" 
+                  <textarea
+                    id="driveUrlInput"
+                    class="drive-url-input drive-url-textarea"
+                    rows="2"
+                    placeholder="Collez un ou plusieurs liens (un par ligne)&#10;Ex : https://ical.devinci.me/ical_student/..."
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="none"
                     spellcheck="false"
-                    aria-label="Lien Google Drive ou URL .ics"
-                  >
+                    aria-label="Liens Google Drive ou URLs .ics (un par ligne)"
+                  ></textarea>
                   <button class="btn-clear-drive-url" id="btnClearDriveUrl" type="button" title="Effacer le lien" style="display: none;">
                     <i class="ph ph-x"></i>
                   </button>
@@ -603,6 +645,8 @@
                   <span>Importer</span>
                 </button>
               </div>
+
+              <div class="drive-multi-preview" id="driveMultiUrlPreview" role="status" aria-live="polite" style="display: none;"></div>
 
               <!-- Loading status indicator -->
               <div class="drive-status-box" id="driveUrlStatus" style="display: none;">
@@ -952,6 +996,6 @@
   </div>
 
   <!-- Core App Logic -->
-  <script src="app.js?v=6.9"></script>
+  <script src="app.js?v=7.0"></script>
 </body>
 </html>
