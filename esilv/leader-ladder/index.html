@@ -1170,6 +1170,144 @@
       text-align: center;
     }
 
+    .footer .container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .footer-legal-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: #ffd166;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(255, 209, 102, .4);
+      transition: color .2s ease, text-decoration-color .2s ease;
+    }
+
+    .footer-legal-btn:hover {
+      color: #ff6b35;
+      text-decoration-color: #ff6b35;
+    }
+
+    .legal-dialog {
+      margin: auto;
+      padding: 0;
+      width: min(calc(100vw - 24px), 640px);
+      max-height: calc(100dvh - 32px);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background: linear-gradient(165deg, rgba(19, 25, 44, .97), rgba(10, 14, 26, .98));
+      color: var(--text);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, .75), 0 0 42px -12px rgba(255, 107, 53, .28);
+      overflow: hidden;
+    }
+
+    .legal-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .legal-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    .legal-dialog::backdrop {
+      background: rgba(5, 8, 16, .8);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .legal-dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, .09);
+      background: rgba(255, 255, 255, .03);
+      flex-shrink: 0;
+    }
+
+    .legal-dialog-badge {
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #ff6b35;
+      margin-bottom: 2px;
+    }
+
+    .legal-dialog-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+    }
+
+    .legal-dialog-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .06);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    .legal-dialog-close:hover {
+      background: rgba(255, 107, 53, .2);
+      border-color: rgba(255, 107, 53, .45);
+      color: #fff;
+    }
+
+    .legal-dialog-body {
+      padding: 20px 24px 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: .88rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .legal-block {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .035);
+      border: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .legal-block h3 {
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: #ffd166;
+      margin: 0 0 8px;
+    }
+
+    .legal-block p { margin: 0; }
+    .legal-block p + p { margin-top: 6px; }
+    .legal-block strong { color: #fff; }
+    .legal-block ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+    .legal-block a { color: #57d6ff; text-decoration: underline; text-underline-offset: 2px; }
+    .legal-block a:hover { color: #9ee8ff; }
+
     .reveal {
       opacity: 0;
       transform: translateY(34px);
@@ -1749,8 +1887,54 @@
   </main>
 
   <footer class="footer">
-    <div class="container">LeaderLadder · Prototype d'échelle de pompier miniature · Projet PIX1</div>
+    <div class="container">
+      <span>LeaderLadder · Prototype d'échelle de pompier miniature · Projet PIX1 · Juix</span>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="footer-legal-btn" id="openLegalBtn">Mentions légales</button>
+    </div>
   </footer>
+
+  <dialog class="legal-dialog" id="legalDialog" closedby="any" aria-labelledby="legalDialogTitle">
+    <div class="legal-dialog-head">
+      <div>
+        <div class="legal-dialog-badge">Informations légales</div>
+        <h2 class="legal-dialog-title" id="legalDialogTitle">Mentions légales</h2>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="legal-dialog-close" aria-label="Fermer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </form>
+    </div>
+    <div class="legal-dialog-body">
+      <section class="legal-block">
+        <h3>1. Éditeur et directeur de la publication</h3>
+        <p>Ce site de présentation du projet étudiant <strong>LeaderLadder</strong> (prototype d'échelle de pompier miniature — projet PIX1) est un site gratuit et non commercial, édité et mis en ligne à titre personnel par <strong>Juix</strong> (particulier). Conformément à l'article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), l'éditeur a choisi de ne pas rendre publiques ses coordonnées personnelles ; ses éléments d'identification ont été communiqués aux hébergeurs.</p>
+        <p>Contact : <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a> · GitHub : <a href="https://github.com/juixcode" target="_blank" rel="noopener noreferrer">github.com/juixcode</a>.</p>
+      </section>
+      <section class="legal-block">
+        <h3>2. Hébergement</h3>
+        <ul>
+          <li><strong>Hébergement web principal &amp; API du formulaire de contact</strong> : <strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — <a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>.</li>
+          <li><strong>Code source &amp; déploiement statique</strong> : <strong>GitHub Inc. (GitHub Pages)</strong>, 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis — <a href="https://pages.github.com" target="_blank" rel="noopener noreferrer">pages.github.com</a>.</li>
+        </ul>
+      </section>
+      <section class="legal-block">
+        <h3>3. Données personnelles, Formulaire de contact, Visualiseur 3D &amp; Cookies (RGPD)</h3>
+        <p>Ce site n'utilise <strong>aucun cookie publicitaire ni traceur d'analyse tiers</strong> et ne collecte aucune donnée à des fins commerciales. Les fichiers STL éventuellement importés dans le visualiseur 3D WebGL sont traités <strong>exclusivement en local</strong> dans votre navigateur et ne sont jamais transmis à un serveur.</p>
+        <p>Lorsque vous envoyez un message via le formulaire de contact, les informations renseignées (nom, email, message) transitent par une API hébergée sur <strong>Vercel</strong> uniquement pour répondre à votre demande. Les éventuels transferts hors de l'Union européenne par nos prestataires techniques sont encadrés par leurs clauses contractuelles types.</p>
+        <p>Conformément au RGPD et au droit à l'image, vous (ainsi que tout membre de l'équipe mentionné sur le site) disposez d'un droit d'accès, de rectification, d'effacement et d'opposition sur vos données en écrivant à <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a> (réponse sous un mois).</p>
+      </section>
+      <section class="legal-block">
+        <h3>4. Propriété intellectuelle &amp; Non-affiliation</h3>
+        <p>Les contenus, photographies, schémas et modèles 3D du projet <strong>LeaderLadder</strong> sont issus du travail académique de l'équipe étudiante ; la réalisation et la mise en ligne du site sont assurées par <strong>Juix</strong>. Ce site est une vitrine étudiante indépendante et non commerciale, non officiellement éditée ni approuvée par l'ESILV ou le Pôle Léonard de Vinci.</p>
+      </section>
+      <section class="legal-block">
+        <h3>5. Responsabilité &amp; Disponibilité</h3>
+        <p>Les informations techniques, visuels et fichiers 3D présentés le sont en l'état, à titre purement pédagogique et informatif, sans garantie d'exactitude ou de disponibilité continue.</p>
+      </section>
+    </div>
+  </dialog>
 
   <script>
     function fallbackSlide(title) {
@@ -1868,6 +2052,21 @@
       formStatus.textContent = message;
       formStatus.classList.toggle('error', isError);
       formStatus.style.display = 'block';
+    }
+
+    const legalDialog = document.getElementById('legalDialog');
+    const openLegalBtn = document.getElementById('openLegalBtn');
+    if (legalDialog && openLegalBtn) {
+      openLegalBtn.addEventListener('click', () => legalDialog.showModal());
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e) => {
+          const r = legalDialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        legalDialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+        legalDialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) legalDialog.close(); });
+      }
     }
 
     const canvas = document.getElementById('modelCanvas');

@@ -55,20 +55,18 @@
     <link rel="preconnect" href="https://apis.google.com">
     <title>Flashcards</title>
 
-    <script defer src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts : Inter (chargement non-bloquant + Cache-First via SW) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" crossorigin="anonymous"></noscript>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
-        crossorigin="anonymous"></script>
+    <!-- KaTeX CSS (non-bloquant + Cache-First via SW) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous"></noscript>
 
-    <!-- Custom CSS -->
+    <!-- Custom CSS (local, servi instantanément depuis le cache) -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Firebase SDK v10 (compat) -->
-    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <!-- Config locale Firebase (les SDKs CDN Lucide/KaTeX/Firebase sont chargés en arrière-plan sans bloquer l'ouverture) -->
     <script defer src="firebase-config.js"></script>
 </head>
 
@@ -88,7 +86,7 @@
                             <h1 id="header-title"
                                 class="text-lg sm:text-xl font-bold text-white tracking-tight truncate">Flashcards App
                             </h1>
-                            <span id="app-version-badge" class="app-version-badge">v2.1</span>
+                            <span id="app-version-badge" class="app-version-badge">v2.2</span>
                         </div>
                         <p id="header-subtitle" class="text-slate-400 text-xs font-medium truncate">Chargement...</p>
                     </div>
@@ -372,13 +370,17 @@
                 <section class="legal-section">
                     <h3 class="legal-section-title">
                         <i data-lucide="user" class="w-4 h-4 text-indigo-400"></i>
-                        1. Éditeur de l’application
+                        1. Éditeur et directeur de la publication
                     </h3>
                     <p class="legal-section-text">
-                        <strong>Flashcards App</strong> est un projet indépendant et personnel d'apprentissage et de
-                        mémorisation, conçu et développé par <strong>Juix</strong> (créateur indépendant).
+                        <strong>Flashcards App</strong> est un service gratuit et non commercial d'apprentissage et de
+                        mémorisation, édité à titre personnel par <strong>Juix</strong> (particulier). Conformément à
+                        l'article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie
+                        numérique (LCEN), l'éditeur a choisi de ne pas rendre publiques ses coordonnées personnelles ;
+                        ses éléments d'identification ont été communiqués aux hébergeurs.
                     </p>
                     <p class="legal-section-text">
+                        Contact : <a href="mailto:juixcontact@gmail.com" class="legal-link">juixcontact@gmail.com</a> ·
                         GitHub : <a href="https://github.com/juixcode"
                             target="_blank" rel="noopener noreferrer" class="legal-link">github.com/juixcode</a>.
                     </p>
@@ -387,21 +389,26 @@
                 <section class="legal-section">
                     <h3 class="legal-section-title">
                         <i data-lucide="server" class="w-4 h-4 text-indigo-400"></i>
-                        2. Hébergement
+                        2. Hébergement &amp; Infrastructure
                     </h3>
                     <p class="legal-section-text">
-                        L’application est hébergée sur les serveurs de <strong>GitHub Inc.</strong> via son service
-                        GitHub Pages :<br>
-                        GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis.<br>
-                        Site web : <a href="https://pages.github.com" target="_blank" rel="noopener noreferrer"
-                            class="legal-link">pages.github.com</a>
+                        • <strong>Hébergement web principal</strong> : <strong>Vercel Inc.</strong>, 440 N Barranca Ave
+                        #4133, Covina, CA 91723, États-Unis — <a href="https://vercel.com" target="_blank"
+                            rel="noopener noreferrer" class="legal-link">vercel.com</a>.<br>
+                        • <strong>Code source &amp; déploiement statique</strong> : <strong>GitHub Inc. (GitHub
+                            Pages)</strong>, 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis — <a
+                            href="https://pages.github.com" target="_blank" rel="noopener noreferrer"
+                            class="legal-link">pages.github.com</a>.<br>
+                        • <strong>Synchronisation Cloud (optionnelle)</strong> : <strong>Google LLC (Firebase
+                            Authentication &amp; Cloud Firestore)</strong>, 1600 Amphitheatre Parkway, Mountain View, CA
+                        94043, États-Unis.
                     </p>
                 </section>
 
                 <section class="legal-section">
                     <h3 class="legal-section-title">
                         <i data-lucide="database" class="w-4 h-4 text-indigo-400"></i>
-                        3. Données & Stockage
+                        3. Données personnelles, Stockage &amp; Droits (RGPD)
                     </h3>
                     <div class="legal-storage-box">
                         <div class="legal-storage-item">
@@ -412,27 +419,35 @@
                         </div>
                         <div class="legal-storage-item">
                             <span class="legal-storage-label">Mode Cloud (optionnel) :</span>
-                            <span>Si vous activez la synchronisation Cloud, vos fiches sont synchronisées sur
-                                <strong>Google Cloud Firestore</strong> (Google LLC, 1600 Amphitheatre Parkway, Mountain
-                                View, CA 94043, USA), sous quota de 500 Ko associé à votre compte Google. Vos données
-                                restent strictement privées et ne sont transmises à aucun tiers.</span>
+                            <span>Si vous activez la synchronisation Cloud, votre identifiant Google et vos fiches sont
+                                enregistrés sur <strong>Firebase / Google Cloud Firestore</strong> (sous quota de 500 Ko
+                                associé à votre compte Google) dans le seul but de synchroniser vos révisions (article
+                                6.1.b du RGPD). Vos données restent strictement privées, ne sont ni vendues ni transmises
+                                à des tiers, et sont conservées jusqu'à leur suppression par vos soins. Les transferts
+                                éventuels hors de l'Union européenne sont encadrés par les clauses contractuelles types
+                                de Google.</span>
                         </div>
                     </div>
+                    <p class="legal-section-text">
+                        Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, de
+                        portabilité et d'opposition sur vos données. Pour toute demande, écrivez à <a
+                            href="mailto:juixcontact@gmail.com" class="legal-link">juixcontact@gmail.com</a> (réponse
+                        sous un mois).
+                    </p>
                 </section>
 
                 <section class="legal-section">
                     <h3 class="legal-section-title">
                         <i data-lucide="cookie" class="w-4 h-4 text-indigo-400"></i>
-                        4. Cookies & Traceurs
+                        4. Cookies &amp; Traceurs
                     </h3>
                     <p class="legal-section-text">
                         Cette application n'utilise <strong>aucun cookie publicitaire, commercial ou traceur d'analyse
                             d'audience tiers</strong>.
                     </p>
                     <p class="legal-section-text">
-                        Seuls les éléments techniques de configuration locale (ex: fiches, préférences d'affichage,
-                        session de connexion Google Cloud) sont conservés sur votre terminal pour assurer le
-                        fonctionnement du service.
+                        Seuls les éléments techniques indispensables (fiches, préférences d'affichage, cache PWA et
+                        session de connexion Google si le mode Cloud est activé) sont conservés sur votre terminal.
                     </p>
                 </section>
 
@@ -442,14 +457,16 @@
                         5. Propriété intellectuelle
                     </h3>
                     <p class="legal-section-text">
-                        Les cartes et contenus d'apprentissage que vous créez ou importez sont votre entière propriété.
+                        L'interface, le design et le code source de <strong>Flashcards App</strong> sont la propriété de
+                        <strong>Juix</strong>. Les cartes et contenus d'apprentissage que vous créez ou importez restent
+                        votre entière propriété et sous votre responsabilité.
                     </p>
                 </section>
 
                 <section class="legal-section">
                     <h3 class="legal-section-title">
                         <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-                        6. Contenus publics & Génération par IA (Non-responsabilité)
+                        6. Contenus publics, Génération par IA &amp; Disponibilité
                     </h3>
                     <p class="legal-section-text">
                         Certaines fiches et cartes mises à disposition dans les blocs publics peuvent comporter des
@@ -458,8 +475,9 @@
                     <p class="legal-section-text">
                         L’éditeur ne saurait en aucun cas être tenu responsable de l’exactitude, de la fiabilité ou de
                         la véracité des contenus de révision publics. Ces fiches sont fournies à titre indicatif et
-                        pédagogique : il relève de la responsabilité exclusive de chaque utilisateur de vérifier et
-                        valider les connaissances apprises auprès de ses cours et sources de référence.
+                        pédagogique, et le service est proposé en l'état sans garantie de disponibilité continue : il
+                        relève de la responsabilité exclusive de chaque utilisateur de vérifier et valider les
+                        connaissances apprises auprès de ses cours et sources de référence.
                     </p>
                 </section>
             </div>
@@ -611,7 +629,7 @@
                             <span class="settings-row-label">Version de l'application</span>
                             <span class="settings-row-desc">Application progressive web (PWA) avec support hors-ligne.</span>
                         </div>
-                        <span class="settings-badge-version" id="settings-version-badge">v2.1</span>
+                        <span class="settings-badge-version" id="settings-version-badge">v2.2</span>
                     </div>
 
                     <div class="settings-row">

@@ -1,5 +1,5 @@
 // --- APP VERSION ---
-const APP_VERSION = 'v2.1'; // Keep in sync with sw.js
+const APP_VERSION = 'v2.2'; // Keep in sync with sw.js
 
 // --- DATA CONSTANTS ---
 const STORAGE_KEY_CARDS = 'flash-cards-v3';
@@ -28,8 +28,113 @@ let draggedItem = null;
 let currentStorageMode = 'local'; // 'local' | 'cloud'
 let currentUser = null; // Google user profile if authenticated
 let isSyncingCloud = false;
+let isConnectingCloud = false;
+let _authListenerInitialized = false;
 let _cloudSaveTimeout = null;
 let _lastCloudSizeBytes = 0;
+
+// --- NON-BLOCKING CDN LOADERS (never block first paint or DOMContentLoaded in Lie-Fi) ---
+const _scriptLoadPromises = new Map();
+
+function loadExternalScript(src, { crossorigin = null, timeoutMs = 8000 } = {}) {
+    if (_scriptLoadPromises.has(src)) return _scriptLoadPromises.get(src);
+
+    const promise = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        if (crossorigin) script.crossOrigin = crossorigin;
+
+        let settled = false;
+        const finish = (ok) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (!ok) {
+                _scriptLoadPromises.delete(src);
+                script.remove();
+            }
+            resolve(ok);
+        };
+
+        const timer = setTimeout(() => finish(false), timeoutMs);
+        script.onload = () => finish(true);
+        script.onerror = () => finish(false);
+        document.head.appendChild(script);
+    });
+
+    _scriptLoadPromises.set(src, promise);
+    return promise;
+}
+
+let _lucidePromise = null;
+function ensureLucideLoaded() {
+    if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        return Promise.resolve(true);
+    }
+    if (!_lucidePromise) {
+        _lucidePromise = loadExternalScript('https://unpkg.com/lucide@latest').then((ok) => {
+            if (ok && typeof lucide !== 'undefined') {
+                createIconsIn();
+                return true;
+            }
+            _lucidePromise = null;
+            return false;
+        });
+    }
+    return _lucidePromise;
+}
+
+let _katexPromise = null;
+function ensureKatexLoaded() {
+    if (typeof katex !== 'undefined' && typeof renderMathInElement !== 'undefined') {
+        return Promise.resolve(true);
+    }
+    if (!_katexPromise) {
+        _katexPromise = loadExternalScript('https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js', { crossorigin: 'anonymous' })
+            .then((ok) => {
+                if (!ok) return false;
+                return loadExternalScript('https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js', { crossorigin: 'anonymous' });
+            })
+            .then((ok) => {
+                if (ok && typeof renderMathInElement !== 'undefined') {
+                    // Hydrater les cartes déjà affichées à l'écran
+                    document.querySelectorAll('[data-katex-rendered="true"], .katex-pending, #learning-card-container').forEach((el) => {
+                        renderKatexElement(el);
+                    });
+                    return true;
+                }
+                _katexPromise = null;
+                return false;
+            });
+    }
+    return _katexPromise;
+}
+
+let _firebaseSdkPromise = null;
+function ensureFirebaseSdkLoaded() {
+    if (typeof firebase !== 'undefined' && firebase.auth && firebase.firestore) {
+        return Promise.resolve(true);
+    }
+    if (!_firebaseSdkPromise) {
+        _firebaseSdkPromise = loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js')
+            .then((ok) => {
+                if (!ok) return false;
+                return Promise.all([
+                    loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js'),
+                    loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js')
+                ]).then(([authOk, fsOk]) => authOk && fsOk);
+            })
+            .then((ok) => {
+                if (ok && typeof firebase !== 'undefined' && firebase.auth && firebase.firestore) {
+                    return true;
+                }
+                _firebaseSdkPromise = null;
+                return false;
+            });
+    }
+    return _firebaseSdkPromise;
+}
 
 function getCloudUsageBytes() {
     if (_lastCloudSizeBytes > 0) return _lastCloudSizeBytes;
@@ -117,6 +222,15 @@ function checkFirebaseConfigured() {
 async function signInWithGoogle() {
     if (window.location.protocol === 'file:') {
         showToast("La connexion Google requiert un serveur web (http://localhost ou https://) et ne fonctionne pas en file://", "error");
+        return null;
+    }
+    if (!navigator.onLine) {
+        showToast("Connexion Internet requise pour se connecter avec Google.", "warning");
+        return null;
+    }
+    const sdkReady = await ensureFirebaseSdkLoaded();
+    if (!sdkReady) {
+        showToast("Impossible de joindre les services Google. Vérifiez votre connexion.", "error");
         return null;
     }
     if (!checkFirebaseConfigured()) return null;
@@ -538,7 +652,10 @@ async function fetchDefaultDecksConfig() {
         return DEFAULT_DECKS_CONFIG;
     }
     try {
-        const response = await fetch('./default-decks.json');
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        const response = await fetch('./default-decks.json', { signal: controller.signal });
+        clearTimeout(timer);
         if (response.ok) {
             DEFAULT_DECKS_CONFIG = await response.json();
             return DEFAULT_DECKS_CONFIG;
@@ -838,7 +955,10 @@ async function loadCloudData(user) {
     try {
         await fetchDefaultDecksConfig();
         const docRef = fb.firestore().collection('users').doc(user.uid);
-        const docSnap = await docRef.get();
+        const docSnap = await Promise.race([
+            docRef.get(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('CLOUD_TIMEOUT')), 8000))
+        ]);
 
         if (docSnap.exists) {
             const data = docSnap.data();
@@ -870,8 +990,14 @@ async function loadCloudData(user) {
     } catch (err) {
         isSyncingCloud = false;
         renderStorageModeWidget();
+        if (err && err.message === 'CLOUD_TIMEOUT') {
+            console.warn("Synchronisation Cloud lente (Lie-Fi) : utilisation des données locales en cache.");
+            return false;
+        }
         console.error("Erreur chargement cloud:", err);
-        showToast("Erreur de chargement Cloud : " + err.message, "error");
+        if (navigator.onLine) {
+            showToast("Synchro Cloud indisponible pour le moment (données locales conservées).", "warning");
+        }
         return false;
     }
 }
@@ -1020,6 +1146,16 @@ async function checkCloudConflictBeforeSync() {
 async function handleNetworkOnline() {
     showToast("Connexion Internet rétablie 🌐", "info", 2000);
     renderStorageModeWidget();
+    // Charger en fond les dépendances CDN qui auraient échoué hors-ligne au démarrage
+    ensureLucideLoaded();
+    ensureKatexLoaded();
+    if (localStorage.getItem(STORAGE_KEY_PREFERENCE) === 'cloud') {
+        const sdkReady = await ensureFirebaseSdkLoaded();
+        if (sdkReady && !_authListenerInitialized) {
+            initCloudAuthListener();
+            return;
+        }
+    }
     if (currentStorageMode === 'cloud' && currentUser) {
         if (_hasLocalModifications) {
             await checkCloudConflictBeforeSync();
@@ -1458,40 +1594,55 @@ async function handleFirstVisitChoice(choice) {
 }
 
 function initCloudAuthListener() {
+    if (_authListenerInitialized) return;
+    const hasCloudCache = Boolean(localStorage.getItem(STORAGE_KEY_CLOUD_CACHE));
     const fb = getFirebaseInstance();
     if (!fb || !fb.auth) {
-        showCloudPromptModal();
+        isConnectingCloud = false;
+        renderStorageModeWidget();
+        if (!hasCloudCache && navigator.onLine) {
+            showCloudPromptModal();
+        }
         return;
     }
+
+    _authListenerInitialized = true;
+    isConnectingCloud = true;
+    renderStorageModeWidget();
 
     let initialResolved = false;
     fb.auth().onAuthStateChanged(async (user) => {
         initialResolved = true;
+        isConnectingCloud = false;
         if (user) {
             currentUser = user;
             currentStorageMode = 'cloud';
-            // Session active trouvée : synchronisation transparente silencieuse
+            // Session active trouvée : synchronisation transparente silencieuse en arrière-plan
             await loadCloudData(user);
             subscribeToCloudUpdates(user);
             renderView();
+            renderStorageModeWidget();
         } else {
             unsubscribeFromCloudUpdates();
             currentUser = null;
-            if (localStorage.getItem(STORAGE_KEY_PREFERENCE) === 'cloud') {
+            renderStorageModeWidget();
+            // Ne pas interrompre avec une modale de connexion si hors-ligne avec cache déjà affiché
+            if (localStorage.getItem(STORAGE_KEY_PREFERENCE) === 'cloud' && (navigator.onLine || !hasCloudCache)) {
                 showCloudPromptModal();
             }
         }
     });
 
-    // Fallback si pas de réponse rapide (ex: déconnecté / hors-ligne)
+    // En Lie-Fi / hors-ligne : couper l'indicateur de connexion après 4 s sans bloquer l'utilisateur sur une modale
     setTimeout(() => {
         if (!initialResolved) {
-            initialResolved = true;
-            if (!currentUser && localStorage.getItem(STORAGE_KEY_PREFERENCE) === 'cloud') {
+            isConnectingCloud = false;
+            renderStorageModeWidget();
+            if (!currentUser && !hasCloudCache && localStorage.getItem(STORAGE_KEY_PREFERENCE) === 'cloud') {
                 showCloudPromptModal();
             }
         }
-    }, 2500);
+    }, 4000);
 }
 
 function showCloudPromptModal() {
@@ -1524,7 +1675,12 @@ function showCloudPromptModal() {
 }
 
 async function confirmLoadCloud() {
-    if (!checkFirebaseConfigured()) return;
+    if (!navigator.onLine) {
+        showToast("Connexion Internet requise pour charger le Cloud.", "warning");
+        return;
+    }
+    const sdkReady = await ensureFirebaseSdkLoaded();
+    if (!sdkReady || !checkFirebaseConfigured()) return;
     const user = await signInWithGoogle();
     if (user) {
         localStorage.setItem(STORAGE_KEY_PREFERENCE, 'cloud');
@@ -1683,16 +1839,28 @@ function renderStorageModeWidget() {
         const sizeKb = (sizeBytes / 1024).toFixed(1);
         const pct = Math.min(100, Math.max(0, Math.round((sizeBytes / MAX_CLOUD_SIZE_BYTES) * 100)));
         const isNearLimit = pct >= 85;
-        const isOfflinePending = !navigator.onLine && _hasLocalModifications;
-        const iconName = isOfflinePending ? 'cloud-off' : 'cloud';
-        const iconClasses = isOfflinePending 
-            ? 'storage-icon text-amber-400' 
-            : (isSyncingCloud ? 'storage-icon animate-pulse text-indigo-300' : 'storage-icon');
+        const isOffline = !navigator.onLine;
+        const isOfflinePending = isOffline && _hasLocalModifications;
+        const isBusy = !isOffline && (isSyncingCloud || isConnectingCloud);
+        const iconName = isOffline ? 'cloud-off' : 'cloud';
+        const iconClasses = isOfflinePending
+            ? 'storage-icon text-amber-400'
+            : (isOffline
+                ? 'storage-icon text-slate-400'
+                : (isBusy ? 'storage-icon animate-pulse text-indigo-300' : 'storage-icon'));
         const badgeClass = isOfflinePending ? 'badge-warning' : (isNearLimit ? 'badge-warning' : '');
-        const badgeLabel = isOfflinePending ? 'En attente' : `${sizeKb} / 500 Ko`;
+        const badgeLabel = isOfflinePending
+            ? 'En attente'
+            : (isOffline
+                ? 'Hors-ligne'
+                : (isBusy ? 'Synchro...' : `${sizeKb} / 500 Ko`));
         const btnTitle = isOfflinePending
             ? "Hors-ligne : vos modifications sont enregistrées sur cet appareil et seront envoyées au retour d'Internet."
-            : `Stockage Cloud : ${sizeKb} Ko / 500 Ko (${pct}%). Cliquez pour voir les détails ou basculer en mode Local.`;
+            : (isOffline
+                ? "Hors-ligne : affichage de vos données locales en cache. Synchronisation automatique dès le retour du réseau."
+                : (isBusy
+                    ? "Connexion et synchronisation avec le Cloud en cours..."
+                    : `Stockage Cloud : ${sizeKb} Ko / 500 Ko (${pct}%). Cliquez pour voir les détails ou basculer en mode Local.`));
 
         container.innerHTML = `
             <button onclick="promptSwitchToLocal()" class="storage-btn storage-btn-cloud" title="${btnTitle}">
@@ -1724,13 +1892,14 @@ function renderStorageModeWidget() {
 let deferredInstallPrompt = null;
 
 function setupPwa() {
-    // 1. Register Service Worker for offline caching
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js')
-                .then(reg => console.log('[PWA] SW registered successfully:', reg.scope))
-                .catch(err => console.warn('[PWA] SW registration error:', err));
-        });
+    // 1. Register Service Worker immediately (sans attendre window.load qui peut bloquer en Lie-Fi)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then(reg => {
+                console.log('[PWA] SW registered successfully:', reg.scope);
+                if (navigator.onLine) reg.update().catch(() => {});
+            })
+            .catch(err => console.warn('[PWA] SW registration error:', err));
     }
 
     // 2. Intercept beforeinstallprompt for Android, Windows, macOS, ChromeOS
@@ -1809,17 +1978,33 @@ async function initApp() {
     renderView();
     createIconsIn();
 
-    // Pré-initialisation anticipée de Firebase en tâche de fond.
-    // Permet de charger l'iframe d'authentification (authDomain) et Firestore dès l'ouverture,
-    // garantissant que la popup Google s'ouvre sans latence ni blocage dès le premier clic.
-    getFirebaseInstance();
+    // Lancer le chargement non-bloquant des librairies externes (Lucide, KaTeX, Firebase)
+    // depuis le cache SW (Cache-First) ou en tâche de fond sans jamais ralentir le premier affichage.
+    ensureLucideLoaded();
+    ensureKatexLoaded();
 
     // Check user preference for storage mode
     const preferredMode = localStorage.getItem(STORAGE_KEY_PREFERENCE);
     if (!preferredMode) {
         checkAndShowOnboarding();
+        ensureFirebaseSdkLoaded().then((ok) => { if (ok) getFirebaseInstance(); });
     } else if (preferredMode === 'cloud') {
-        initCloudAuthListener();
+        if (navigator.onLine) {
+            isConnectingCloud = true;
+            renderStorageModeWidget();
+        }
+        ensureFirebaseSdkLoaded().then((ok) => {
+            if (ok) {
+                getFirebaseInstance();
+                initCloudAuthListener();
+            } else {
+                isConnectingCloud = false;
+                renderStorageModeWidget();
+            }
+        });
+    } else {
+        // Mode Local : précharger Firebase silencieusement en arrière-plan au cas où l'utilisateur bascule en Cloud
+        ensureFirebaseSdkLoaded().then((ok) => { if (ok) getFirebaseInstance(); });
     }
 
     document.addEventListener('pointerdown', (e) => {

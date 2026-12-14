@@ -5,8 +5,6 @@
    Layout contract (grids, slots, sticky, sizes) preserved from v5.1.
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 :root {
   /* Surfaces — deep neutral slate (dark) */
   --bg-primary: #0a0e16;
@@ -647,6 +645,9 @@ a:focus-visible {
 }
 
 .brand-home-icon {
+  width: 24px;
+  height: 24px;
+  display: block;
   font-size: 22px;
   color: var(--accent-blue);
   transition: transform var(--transition-fast);
@@ -4381,6 +4382,35 @@ a:focus-visible {
 
 .legal-section p strong {
   color: var(--text-primary);
+}
+
+.legal-section p + p {
+  margin-top: 6px;
+}
+
+.legal-section ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.legal-section li strong {
+  color: var(--text-primary);
+}
+
+.legal-section a {
+  color: var(--accent-blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-section a:hover {
+  opacity: 0.85;
 }
 
 /* ==========================================================================

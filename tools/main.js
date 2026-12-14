@@ -375,7 +375,26 @@ function bindEvents(){
     });
   }
 
+  const yearEl = $("#year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  const legalDialog = $("#legal-dialog");
+  const openLegalBtn = $("#open-legal-btn");
+  if (legalDialog && openLegalBtn) {
+    openLegalBtn.addEventListener("click", () => legalDialog.showModal());
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = legalDialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      legalDialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+      legalDialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) legalDialog.close(); });
+    }
+  }
+
   document.addEventListener("keydown", (e) => {
+    if (legalDialog && legalDialog.open) return;
     if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
       e.preventDefault();
       $("#search").focus();

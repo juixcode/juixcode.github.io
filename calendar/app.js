@@ -7,7 +7,7 @@
   'use strict';
 
   // --- Configuration & Constants ---
-  const APP_VERSION = 'v7.0';
+  const APP_VERSION = 'v7.1';
 
   // Dedicated Production CORS Proxy hosted on Vercel
   const DRIVE_PROXY_URL = 'https://juix.vercel.app/api/google-drive-calendars-grabber';
@@ -163,6 +163,20 @@
 
   function getInstanceCalendarsStorageKey(instanceId) {
     return `synccal_instance_calendars_${instanceId}`;
+  }
+
+  function getInstanceUpdatedAtStorageKey(instanceId) {
+    return `synccal_instance_updated_at_${instanceId}`;
+  }
+
+  function getLocalStorageUpdatedAt(instanceId) {
+    try {
+      const raw = localStorage.getItem(getInstanceUpdatedAtStorageKey(instanceId));
+      const num = raw ? Number(raw) : 0;
+      return Number.isFinite(num) ? num : 0;
+    } catch (e) {
+      return 0;
+    }
   }
 
   function getInstanceUrlsStorageKey(instanceId) {
@@ -863,13 +877,65 @@
     idbInitPromise = initIndexedDBStore();
   }
 
-  // --- Multi-Tier Persistence: In-Memory Cache + IndexedDB + LocalStorage (Safari iOS Quota Proof) ---
+  // --- Multi-Tier Persistence: In-Memory Cache + IndexedDB (Source of Truth) + LocalStorage (Fast Boot Mirror) ---
   const instancesCache = new Map();
+  const instancesUpdatedAt = new Map();
+  const instancesSessionDirty = new Set();
 
   const IDB_NAME = 'SyncCalDB';
   const IDB_VERSION = 1;
   const IDB_STORE = 'comparison_calendars';
   let idbPromise = null;
+
+  function serializeCalendarsForStorage(calendars) {
+    return (calendars || []).map(cal => ({
+      id: cal.id,
+      name: cal.name,
+      classLetter: cal.classLetter,
+      colorIndex: cal.colorIndex,
+      enabled: cal.enabled !== false,
+      events: (cal.events || []).map(e => ({
+        id: e.id,
+        uid: e.uid,
+        calendarId: e.calendarId,
+        summary: e.summary,
+        title: e.title,
+        startDate: (e.startDate instanceof Date && !isNaN(e.startDate.getTime()))
+          ? e.startDate.toISOString()
+          : (typeof e.startDate === 'string' ? e.startDate : new Date().toISOString()),
+        endDate: (e.endDate instanceof Date && !isNaN(e.endDate.getTime()))
+          ? e.endDate.toISOString()
+          : (typeof e.endDate === 'string' ? e.endDate : new Date().toISOString()),
+        isAllDay: Boolean(e.isAllDay),
+        isRecurring: Boolean(e.isRecurring),
+        rruleSummary: e.rruleSummary || '',
+        location: e.location,
+        prof: e.prof,
+        typecours: e.typecours,
+        flagpresentiel: e.flagpresentiel || '',
+        groupe: e.groupe,
+        description: e.description
+      }))
+    }));
+  }
+
+  function hydrateCalendarsFromStorage(rawCalendars) {
+    return (rawCalendars || []).map((cal, idx) => ({
+      id: cal.id || `cal_${idx}`,
+      name: cal.name || `Calendrier ${idx + 1}`,
+      classLetter: cal.classLetter || null,
+      colorIndex: typeof cal.colorIndex === 'number' ? cal.colorIndex : (idx * 3) % CALENDAR_PALETTES_DARK.length,
+      enabled: cal.enabled !== false,
+      events: (cal.events || []).map(e => ({
+        ...e,
+        startDate: new Date(e.startDate),
+        endDate: new Date(e.endDate),
+        isAllDay: Boolean(e.isAllDay),
+        isRecurring: Boolean(e.isRecurring),
+        rruleSummary: e.rruleSummary || ''
+      }))
+    }));
+  }
 
   function getIndexedDB() {
     if (!idbPromise) {
@@ -893,47 +959,50 @@
     return idbPromise;
   }
 
-  async function saveToIndexedDB(instanceId, calendars) {
+  async function saveToIndexedDB(instanceId, calendars, updatedAt = Date.now()) {
     try {
       const db = await getIndexedDB();
-      if (!db) return;
-      const tx = db.transaction(IDB_STORE, 'readwrite');
-      const store = tx.objectStore(IDB_STORE);
-      store.put({
-        instanceId,
-        calendars: calendars.map(cal => ({
-          id: cal.id,
-          name: cal.name,
-          classLetter: cal.classLetter,
-          colorIndex: cal.colorIndex,
-          enabled: cal.enabled,
-          events: cal.events.map(e => ({
-            id: e.id,
-            uid: e.uid,
-            calendarId: e.calendarId,
-            summary: e.summary,
-            title: e.title,
-            startDate: (e.startDate instanceof Date && !isNaN(e.startDate.getTime()))
-              ? e.startDate.toISOString()
-              : (typeof e.startDate === 'string' ? e.startDate : new Date().toISOString()),
-            endDate: (e.endDate instanceof Date && !isNaN(e.endDate.getTime()))
-              ? e.endDate.toISOString()
-              : (typeof e.endDate === 'string' ? e.endDate : new Date().toISOString()),
-            isAllDay: Boolean(e.isAllDay),
-            isRecurring: Boolean(e.isRecurring),
-            rruleSummary: e.rruleSummary || '',
-            location: e.location,
-            prof: e.prof,
-            typecours: e.typecours,
-            flagpresentiel: e.flagpresentiel || '',
-            groupe: e.groupe,
-            description: e.description
-          }))
-        })),
-        updatedAt: Date.now()
+      if (!db) return false;
+      const serialized = serializeCalendarsForStorage(calendars);
+      return await new Promise(resolve => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          store.put({
+            instanceId,
+            calendars: serialized,
+            updatedAt
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (err) {
+          console.warn('Erreur transaction IndexedDB save:', err);
+          resolve(false);
+        }
       });
     } catch (e) {
       console.warn('Erreur IndexedDB save:', e);
+      return false;
+    }
+  }
+
+  async function deleteFromIndexedDB(instanceId) {
+    try {
+      const db = await getIndexedDB();
+      if (!db) return false;
+      return await new Promise(resolve => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(instanceId);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (err) {
+          resolve(false);
+        }
+      });
+    } catch (e) {
+      return false;
     }
   }
 
@@ -943,11 +1012,9 @@
       if (!db) return;
 
       // --- AUTO-MIGRATION: localStorage → IndexedDB (runs once per instance, transparent for existing users) ---
-      // For each known instance, if localStorage has data but IndexedDB doesn't, copy it over.
       const migrateInstance = (instanceId) => {
         return new Promise(resolve => {
           try {
-            // Read from localStorage
             let raw = localStorage.getItem(getInstanceCalendarsStorageKey(instanceId));
             if (!raw && instanceId === 'inst_default') {
               raw = localStorage.getItem(STORAGE_KEY);
@@ -956,36 +1023,19 @@
             const parsed = JSON.parse(raw);
             if (!Array.isArray(parsed) || parsed.length === 0) return resolve();
 
-            // Check if IndexedDB already has data for this instance
             const checkTx = db.transaction(IDB_STORE, 'readonly');
             const checkStore = checkTx.objectStore(IDB_STORE);
             const checkReq = checkStore.get(instanceId);
             checkReq.onsuccess = () => {
               const existing = checkReq.result;
-              // Only migrate if IndexedDB is empty/missing for this instance
-              if (!existing || !Array.isArray(existing.calendars) || existing.calendars.length === 0) {
-                // Write to IndexedDB
+              if (!existing || !Array.isArray(existing.calendars)) {
                 const migTx = db.transaction(IDB_STORE, 'readwrite');
                 const migStore = migTx.objectStore(IDB_STORE);
+                const migUpdatedAt = getLocalStorageUpdatedAt(instanceId) || Date.now();
                 migStore.put({
                   instanceId,
-                  calendars: parsed.map(cal => ({
-                    id: cal.id,
-                    name: cal.name,
-                    classLetter: cal.classLetter,
-                    colorIndex: cal.colorIndex,
-                    enabled: cal.enabled !== false,
-                    events: (cal.events || []).map(e => ({
-                      id: e.id, uid: e.uid, calendarId: e.calendarId,
-                      summary: e.summary, title: e.title,
-                      startDate: e.startDate, endDate: e.endDate,
-                      isAllDay: Boolean(e.isAllDay), isRecurring: Boolean(e.isRecurring),
-                      rruleSummary: e.rruleSummary || '',
-                      location: e.location, prof: e.prof,
-                      typecours: e.typecours, flagpresentiel: e.flagpresentiel || '', groupe: e.groupe, description: e.description
-                    }))
-                  })),
-                  updatedAt: Date.now(),
+                  calendars: serializeCalendarsForStorage(parsed),
+                  updatedAt: migUpdatedAt,
                   migratedFromLocalStorage: true
                 });
                 migTx.oncomplete = () => {
@@ -994,7 +1044,7 @@
                 };
                 migTx.onerror = () => resolve();
               } else {
-                resolve(); // Already in IndexedDB
+                resolve();
               }
             };
             checkReq.onerror = () => resolve();
@@ -1004,50 +1054,65 @@
         });
       };
 
-      // Migrate all known instances from localStorage
       const migrationPromises = (state.instances || []).map(inst => migrateInstance(inst.id));
       await Promise.all(migrationPromises);
 
-      // --- Load all IndexedDB entries into in-memory cache ---
+      // --- Reconcile IndexedDB (authoritative source of truth) into memory & active view ---
       await new Promise((resolve) => {
         const tx = db.transaction(IDB_STORE, 'readonly');
         const store = tx.objectStore(IDB_STORE);
         const req = store.getAll();
         req.onsuccess = () => {
           if (Array.isArray(req.result)) {
+            let activeInstanceUpdatedFromIdb = false;
+
             req.result.forEach(item => {
-              if (item.instanceId && Array.isArray(item.calendars) && item.calendars.length > 0) {
-                // Only populate cache if not already in it (localStorage took priority synchronously)
-                if (!instancesCache.has(item.instanceId)) {
-                  const parsed = item.calendars.map((cal, idx) => ({
-                    id: cal.id || `cal_${idx}`,
-                    name: cal.name || `Calendrier ${idx + 1}`,
-                    classLetter: cal.classLetter || null,
-                    colorIndex: typeof cal.colorIndex === 'number' ? cal.colorIndex : (idx * 3) % CALENDAR_PALETTES_DARK.length,
-                    enabled: cal.enabled !== false,
-                    events: (cal.events || []).map(e => ({
-                      ...e,
-                      startDate: new Date(e.startDate),
-                      endDate: new Date(e.endDate),
-                      isAllDay: Boolean(e.isAllDay),
-                      isRecurring: Boolean(e.isRecurring),
-                      rruleSummary: e.rruleSummary || ''
-                    }))
-                  }));
-                  instancesCache.set(item.instanceId, parsed);
+              if (!item || !item.instanceId || !Array.isArray(item.calendars)) return;
+
+              // Si l'utilisateur a déjà modifié cette instance durant la session courante, ne pas écraser
+              if (instancesSessionDirty.has(item.instanceId)) return;
+
+              const idbUpdatedAt = typeof item.updatedAt === 'number' ? item.updatedAt : 0;
+              const lsUpdatedAt = getLocalStorageUpdatedAt(item.instanceId);
+              const memUpdatedAt = instancesUpdatedAt.get(item.instanceId) || 0;
+              const knownUpdatedAt = Math.max(lsUpdatedAt, memUpdatedAt);
+
+              // IndexedDB fait foi dès qu'il est plus récent, ou si localStorage n'a pas de timestamp fiable (ex: ancien cache bloqué par quota)
+              const idbShouldWin = !instancesCache.has(item.instanceId)
+                || idbUpdatedAt > knownUpdatedAt
+                || (lsUpdatedAt === 0 && item.calendars.length > 0);
+
+              if (idbShouldWin) {
+                const parsed = hydrateCalendarsFromStorage(item.calendars);
+                instancesCache.set(item.instanceId, parsed);
+                instancesUpdatedAt.set(item.instanceId, idbUpdatedAt || Date.now());
+
+                // Réaligner ou purger le miroir localStorage pour éliminer tout cache obsolète
+                try {
+                  localStorage.setItem(getInstanceCalendarsStorageKey(item.instanceId), JSON.stringify(item.calendars));
+                  if (idbUpdatedAt > 0) {
+                    localStorage.setItem(getInstanceUpdatedAtStorageKey(item.instanceId), String(idbUpdatedAt));
+                  }
+                } catch (e) {
+                  try {
+                    localStorage.removeItem(getInstanceCalendarsStorageKey(item.instanceId));
+                    localStorage.removeItem(getInstanceUpdatedAtStorageKey(item.instanceId));
+                  } catch (_) {}
+                }
+
+                if (state.activeInstance && state.activeInstance.id === item.instanceId) {
+                  state.calendars = parsed;
+                  activeInstanceUpdatedFromIdb = true;
                 }
               }
             });
+
             if (state.currentView === 'home') {
               renderHomeInstances();
-            } else if (state.activeInstance && (!state.calendars || state.calendars.length === 0)) {
-              const idbCals = instancesCache.get(state.activeInstance.id);
-              if (idbCals && idbCals.length > 0) {
-                state.calendars = idbCals;
-                ensureValidStartingDate();
-                render();
-                if (typeof renderSettingsCalendarsList === 'function') renderSettingsCalendarsList();
-              }
+            } else if (activeInstanceUpdatedFromIdb) {
+              ensureValidStartingDate();
+              render();
+              if (typeof renderSettingsCalendarsList === 'function') renderSettingsCalendarsList();
             }
           }
           resolve();
@@ -1068,24 +1133,10 @@
         const store = tx.objectStore(IDB_STORE);
         const req = store.get(instanceId);
         req.onsuccess = () => {
-          if (req.result && Array.isArray(req.result.calendars) && req.result.calendars.length > 0) {
-            const parsed = req.result.calendars.map((cal, idx) => ({
-              id: cal.id || `cal_${idx}`,
-              name: cal.name || `Calendrier ${idx + 1}`,
-              classLetter: cal.classLetter || null,
-              colorIndex: typeof cal.colorIndex === 'number' ? cal.colorIndex : (idx * 3) % CALENDAR_PALETTES_DARK.length,
-              enabled: cal.enabled !== false,
-              events: (cal.events || []).map(e => ({
-                ...e,
-                startDate: new Date(e.startDate),
-                endDate: new Date(e.endDate),
-                isAllDay: Boolean(e.isAllDay),
-                isRecurring: Boolean(e.isRecurring),
-                rruleSummary: e.rruleSummary || ''
-              }))
-            }));
-            instancesCache.set(instanceId, parsed);
-            resolve(parsed);
+          if (req.result && Array.isArray(req.result.calendars)) {
+            const parsed = hydrateCalendarsFromStorage(req.result.calendars);
+            const updatedAt = typeof req.result.updatedAt === 'number' ? req.result.updatedAt : 0;
+            resolve({ calendars: parsed, updatedAt });
           } else {
             resolve(null);
           }
@@ -1122,56 +1173,47 @@
 
   // --- LocalStorage & Multi-Tier Persistence per Comparison Instance ---
   function saveToLocalStorage() {
-    if (!state.activeInstance) return;
+    if (!state.activeInstance) return Promise.resolve(false);
     try {
       const activeId = state.activeInstance.id;
+      const updatedAt = Date.now();
+
       // 1. Instant Synchronous Cache Update (Guarantees zero data loss during navigation)
       instancesCache.set(activeId, [...state.calendars]);
+      instancesUpdatedAt.set(activeId, updatedAt);
+      instancesSessionDirty.add(activeId);
 
-      // 2. Asynchronous IndexedDB Save (Limitless storage quota on iOS Safari)
-      saveToIndexedDB(activeId, state.calendars);
+      // 2. Authoritative IndexedDB Save (Limitless storage quota on iOS Safari — retourne une Promise attendue par les MAJ URL)
+      const idbPromiseSave = saveToIndexedDB(activeId, state.calendars, updatedAt);
 
-      // 3. LocalStorage persistence (Safe fallback with strict date validation)
-      const data = state.calendars.map(cal => ({
-        id: cal.id,
-        name: cal.name,
-        classLetter: cal.classLetter,
-        colorIndex: cal.colorIndex,
-        enabled: cal.enabled,
-        events: cal.events.map(e => ({
-          id: e.id,
-          uid: e.uid,
-          calendarId: e.calendarId,
-          summary: e.summary,
-          title: e.title,
-          startDate: (e.startDate instanceof Date && !isNaN(e.startDate.getTime()))
-            ? e.startDate.toISOString()
-            : (typeof e.startDate === 'string' ? e.startDate : new Date().toISOString()),
-          endDate: (e.endDate instanceof Date && !isNaN(e.endDate.getTime()))
-            ? e.endDate.toISOString()
-            : (typeof e.endDate === 'string' ? e.endDate : new Date().toISOString()),
-          isAllDay: Boolean(e.isAllDay),
-          isRecurring: Boolean(e.isRecurring),
-          rruleSummary: e.rruleSummary || '',
-          location: e.location,
-          prof: e.prof,
-          typecours: e.typecours,
-          flagpresentiel: e.flagpresentiel || '',
-          groupe: e.groupe,
-          description: e.description
-        }))
-      }));
+      // 3. LocalStorage fast-boot mirror (éviter la double écriture sur STORAGE_KEY et purger en cas de quota dépassé)
+      const data = serializeCalendarsForStorage(state.calendars);
       const serialized = JSON.stringify(data);
-      try {
-        localStorage.setItem(getInstanceCalendarsStorageKey(activeId), serialized);
-        if (activeId === 'inst_default') {
-          localStorage.setItem(STORAGE_KEY, serialized);
-        }
-      } catch (storageErr) {
-        console.warn('LocalStorage plein ou restreint (iOS/Safari) : données protégées via Cache et IndexedDB.', storageErr);
+      const instanceKey = getInstanceCalendarsStorageKey(activeId);
+      const updatedAtKey = getInstanceUpdatedAtStorageKey(activeId);
+
+      // Libérer l'ancienne clé legacy si elle existe encore (évite de doubler l'usage quota sur inst_default)
+      if (activeId === 'inst_default') {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       }
+
+      try {
+        localStorage.setItem(instanceKey, serialized);
+        localStorage.setItem(updatedAtKey, String(updatedAt));
+      } catch (storageErr) {
+        // CRITIQUE : supprimer l'ancienne copie obsolète du localStorage pour ne JAMAIS la recharger au redémarrage !
+        try {
+          localStorage.removeItem(instanceKey);
+          localStorage.removeItem(updatedAtKey);
+          if (activeId === 'inst_default') localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+        console.warn('LocalStorage plein (iOS/Safari) : copie locale purgée, données à jour stockées dans IndexedDB.', storageErr);
+      }
+
+      return idbPromiseSave;
     } catch (e) {
       console.warn('Erreur lors de la sauvegarde locale :', e);
+      return Promise.resolve(false);
     }
   }
 
@@ -1187,7 +1229,7 @@
         }
       }
 
-      // 2. Check LocalStorage
+      // 2. Check LocalStorage fast-boot mirror
       let raw = localStorage.getItem(getInstanceCalendarsStorageKey(activeId));
       if (!raw && activeId === 'inst_default') {
         raw = localStorage.getItem(STORAGE_KEY);
@@ -1196,24 +1238,14 @@
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
 
-      const result = parsed.map((cal, idx) => ({
-        id: cal.id || `cal_${idx}`,
-        name: cal.name || `Calendrier ${idx + 1}`,
-        classLetter: cal.classLetter || null,
-        colorIndex: typeof cal.colorIndex === 'number' ? cal.colorIndex : (idx * 3) % CALENDAR_PALETTES_DARK.length,
-        enabled: cal.enabled !== false,
-        events: (cal.events || []).map(e => ({
-          ...e,
-          startDate: new Date(e.startDate),
-          endDate: new Date(e.endDate),
-          isAllDay: Boolean(e.isAllDay),
-          isRecurring: Boolean(e.isRecurring),
-          rruleSummary: e.rruleSummary || ''
-        }))
-      }));
+      const result = hydrateCalendarsFromStorage(parsed);
 
       // Cache for future instant reads
       instancesCache.set(activeId, result);
+      const lsUpdatedAt = getLocalStorageUpdatedAt(activeId);
+      if (lsUpdatedAt > 0) {
+        instancesUpdatedAt.set(activeId, lsUpdatedAt);
+      }
       return result;
     } catch (e) {
       console.warn('Erreur lors de la lecture du stockage local :', e);
@@ -1228,7 +1260,9 @@
 
     if (viewName === 'home') {
       if (state.activeInstance) {
-        saveToLocalStorage();
+        if (instancesSessionDirty.has(state.activeInstance.id)) {
+          saveToLocalStorage();
+        }
         instancesCache.set(state.activeInstance.id, [...state.calendars]);
       }
       state.currentView = 'home';
@@ -1396,11 +1430,18 @@
     localStorage.setItem(LAST_USED_INSTANCE_STORAGE_KEY, target.id);
     state.calendars = loadFromLocalStorage(target.id);
 
-    // Fallback: If not found in cache/localStorage, check IndexedDB
-    if (!state.calendars || state.calendars.length === 0) {
-      const idbCals = await loadFromIndexedDB(target.id);
-      if (idbCals && idbCals.length > 0 && state.activeInstance && state.activeInstance.id === target.id) {
-        state.calendars = idbCals;
+    // Toujours réconcilier avec IndexedDB (source de vérité) si non modifié dans cette session
+    if (!instancesSessionDirty.has(target.id)) {
+      const idbRecord = await loadFromIndexedDB(target.id);
+      if (idbRecord && Array.isArray(idbRecord.calendars) && state.activeInstance && state.activeInstance.id === target.id) {
+        const knownUpdatedAt = Math.max(getLocalStorageUpdatedAt(target.id), instancesUpdatedAt.get(target.id) || 0);
+        if (!state.calendars || state.calendars.length === 0 || idbRecord.updatedAt > knownUpdatedAt || knownUpdatedAt === 0) {
+          state.calendars = idbRecord.calendars;
+          instancesCache.set(target.id, idbRecord.calendars);
+          if (idbRecord.updatedAt > 0) {
+            instancesUpdatedAt.set(target.id, idbRecord.updatedAt);
+          }
+        }
       }
     }
 
@@ -1581,8 +1622,13 @@
     // Remove calendars from storage and caches
     try {
       localStorage.removeItem(getInstanceCalendarsStorageKey(deleted.id));
+      localStorage.removeItem(getInstanceUpdatedAtStorageKey(deleted.id));
+      if (deleted.id === 'inst_default') localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
     instancesCache.delete(deleted.id);
+    instancesUpdatedAt.delete(deleted.id);
+    instancesSessionDirty.delete(deleted.id);
+    deleteFromIndexedDB(deleted.id);
 
     // Remove from instances list
     state.instances.splice(targetIndex, 1);
@@ -3994,7 +4040,10 @@
 
     let text = null;
     try {
-      const res = await fetch(directUrl);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      const res = await fetch(directUrl, { cache: 'no-store', signal: controller.signal });
+      clearTimeout(timeoutId);
       if (res.ok) {
         text = await res.text();
       }
@@ -4020,7 +4069,10 @@
 
     for (const pUrl of proxyUrls) {
       try {
-        const res = await fetch(pUrl);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        const res = await fetch(pUrl, { cache: 'no-store', signal: controller.signal });
+        clearTimeout(timeoutId);
         if (res.ok) {
           const pText = await res.text();
           if (pText && pText.includes('BEGIN:VCALENDAR')) {
@@ -4378,7 +4430,10 @@
 
     // 1. Direct fetch (supported natively by Google usercontent with CORS Access-Control-Allow-Origin: *)
     try {
-      const res = await fetch(directUrl);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      const res = await fetch(directUrl, { cache: 'no-store', signal: controller.signal });
+      clearTimeout(timeoutId);
       if (res.ok) {
         const text = await res.text();
         if (text && text.includes('BEGIN:VCALENDAR')) {
@@ -4398,7 +4453,10 @@
 
     for (const url of fallbackUrls) {
       try {
-        const res = await fetch(url);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        clearTimeout(timeoutId);
         if (res.ok) {
           const text = await res.text();
           if (text && text.includes('BEGIN:VCALENDAR')) {
@@ -5032,8 +5090,7 @@
         const folderMatch = url.match(/\/folders\/([a-zA-Z0-9_-]+)/i);
         if (folderMatch) {
           const folderId = folderMatch[1];
-          const folderUrl = `https://drive.google.com/drive/folders/${folderId}`;
-          const html = await fetchDriveFolderHtml(folderUrl);
+          const html = await fetchDriveFolderHtml(folderId);
           if (html) {
             const files = extractFilesFromDriveHtml(html);
             for (const f of files) {
@@ -5089,7 +5146,8 @@
         processIcsText(item.icsText, item.filename);
       }
 
-      saveToLocalStorage();
+      // Attendre que la sauvegarde IndexedDB soit bien validée sur disque avant d'afficher le succès
+      await saveToLocalStorage();
       ensureValidStartingDate();
       render();
       renderSettingsCalendarsList();
@@ -5458,19 +5516,18 @@
   let deferredInstallPrompt = null;
 
   function setupPwa() {
-    // 1. Register Service Worker for Offline Caching
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(registration => {
-            console.log('[PWA] Service Worker registered successfully:', registration.scope);
-            // Check for updates
-            registration.update();
-          })
-          .catch(error => {
-            console.warn('[PWA] Service Worker registration failed:', error);
-          });
-      });
+    // 1. Register Service Worker immediately (ne pas attendre window.load qui peut être retardé en Lie-Fi)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then(registration => {
+          console.log('[PWA] Service Worker registered successfully:', registration.scope);
+          if (navigator.onLine) {
+            registration.update().catch(() => {});
+          }
+        })
+        .catch(error => {
+          console.warn('[PWA] Service Worker registration failed:', error);
+        });
     }
 
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;

@@ -897,6 +897,32 @@
       font-weight: 600;
     }
 
+    .modal-section p + p {
+      margin-top: 6px;
+    }
+
+    .modal-section ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: .83rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .modal-section a {
+      color: #38bdf8;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: color .2s ease;
+    }
+
+    .modal-section a:hover {
+      color: #7dd3fc;
+    }
+
     /* ══════════ FORMULAIRE DE CONTACT ══════════ */
     .modal-card-contact {
       max-width: 520px;
@@ -2050,24 +2076,30 @@
       </div>
       <div class="modal-content">
         <div class="modal-section" style="--sec-dot: #38bdf8;">
-          <div class="modal-section-title">Éditeur</div>
-          <p>Site personnel édité par <strong>Juix</strong> à titre non professionnel.</p>
-        </div>
-        <div class="modal-section" style="--sec-dot: #fb923c;">
-          <div class="modal-section-title">Avertissement &amp; Responsabilité</div>
-          <p>Les outils, contenus et révisions mis à disposition sont fournis <strong>à titre purement
-              indicatif</strong>. L'éditeur <strong>décline toute responsabilité</strong> quant à l'exactitude, la
-            complétude ou les éventuelles erreurs présentes dans les réponses ou fiches, ainsi que pour les conséquences
-            directes ou indirectes pouvant résulter de leur utilisation.</p>
+          <div class="modal-section-title">Éditeur et directeur de la publication</div>
+          <p><strong>Leo Hub</strong> est un portail étudiant gratuit et non commercial, édité à titre personnel par <strong>Juix</strong> (particulier). Conformément à l'article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), l'éditeur a choisi de ne pas rendre publiques ses coordonnées personnelles ; ses éléments d'identification ont été communiqués aux hébergeurs.</p>
+          <p>Contact : <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a> · GitHub : <a href="https://github.com/juixcode" target="_blank" rel="noopener noreferrer">github.com/juixcode</a>.</p>
         </div>
         <div class="modal-section" style="--sec-dot: #a78bfa;">
           <div class="modal-section-title">Hébergement</div>
-          <p>Ce site est hébergé par <strong>GitHub Inc.</strong><br>88 Colin P Kelly Jr St, San Francisco, CA 94107,
-            USA (GitHub Pages).</p>
+          <ul>
+            <li><strong>Hébergement web principal, domaine leohub.juix.fr &amp; API de contact</strong> : <strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — <a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>.</li>
+            <li><strong>Code source &amp; déploiement statique</strong> : <strong>GitHub Inc. (GitHub Pages)</strong>, 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis — <a href="https://pages.github.com" target="_blank" rel="noopener noreferrer">pages.github.com</a>.</li>
+          </ul>
         </div>
         <div class="modal-section" style="--sec-dot: #34d399;">
-          <div class="modal-section-title">Données personnelles &amp; Cookies</div>
-          <p>Ce site ne collecte aucune donnée personnelle et n'utilise aucun traceur publicitaire ni cookie tiers.</p>
+          <div class="modal-section-title">Données personnelles, Formulaire de contact &amp; Cookies (RGPD)</div>
+          <p>Ce site n'utilise aucun cookie publicitaire ni traceur d'analyse tiers et ne collecte aucune donnée à des fins commerciales.</p>
+          <p>Lorsque vous utilisez le formulaire « Me contacter », les informations renseignées (application concernée, plateforme, navigateur, moyen de contact, message, nom/prénom et captures d'écran facultatifs) transitent par une API hébergée sur <strong>Vercel</strong> uniquement pour répondre à votre demande ou corriger un bug. Les éventuels transferts hors de l'Union européenne par nos prestataires techniques sont encadrés par leurs clauses contractuelles types.</p>
+          <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement et d'opposition sur vos données en écrivant à <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a> (réponse sous un mois).</p>
+        </div>
+        <div class="modal-section" style="--sec-dot: #c084fc;">
+          <div class="modal-section-title">Propriété intellectuelle &amp; Non-affiliation</div>
+          <p>Le nom <strong>Leo Hub</strong>, son logo, son design et son code source sont la propriété de <strong>Juix</strong>. Ce portail est une initiative étudiante indépendante, non affiliée ni approuvée par le Pôle Léonard de Vinci, De Vinci Higher Education, l'ESILV, l'EMLV ou l'IIM.</p>
+        </div>
+        <div class="modal-section" style="--sec-dot: #fb923c;">
+          <div class="modal-section-title">Avertissement &amp; Responsabilité</div>
+          <p>Les outils, contenus et révisions mis à disposition sont fournis en l'état et <strong>à titre purement indicatif</strong>, sans garantie de disponibilité continue. L'éditeur <strong>décline toute responsabilité</strong> quant à l'exactitude, la complétude ou les éventuelles erreurs présentes dans les réponses ou fiches, ainsi que pour les conséquences directes ou indirectes pouvant résulter de leur utilisation.</p>
         </div>
       </div>
     </div>

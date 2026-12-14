@@ -9,7 +9,8 @@
   const els = {
     list: $('#list'), empty: $('#empty'), count: $('#count'),
     summaryTotal: $('#summaryTotal'), summarySub: $('#summarySub'),
-    entryOverlay: $('#entryOverlay'), entryTitle: $('#entryTitle'), entryDate: $('#entryDate'),
+    entryOverlay: $('#entryOverlay'), entrySheet: $('#entryOverlay .sheet'),
+    entryTitle: $('#entryTitle'), entryDate: $('#entryDate'), typeSwitch: $('#typeSwitch'),
     amount: $('#amountDisplay'), desc: $('#descInput'), chips: $('#chips'),
     keypad: $('#keypad'), save: $('#saveBtn'), del: $('#deleteNoteBtn'),
     exportOverlay: $('#exportOverlay'), preview: $('#exportPreview'),
@@ -36,7 +37,10 @@
 
   /* ══════════ FORMATAGE ══════════ */
   const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
-  const fmt = (cents) => euro.format(cents / 100).replace(/ /g, ' ');
+  const fmt = (cents) => {
+    const abs = euro.format(Math.abs(cents) / 100).replace(/\u202f/g, '\u00a0');
+    return cents < 0 ? `−\u00a0${abs}` : abs;
+  };
   const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
   const dayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const dayYearFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -65,10 +69,20 @@
     const now = new Date();
     const month = notes.filter((n) => { const d = new Date(n.date); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
     const monthTotal = month.reduce((s, n) => s + n.cents, 0);
+    const expCount = month.filter((n) => n.cents > 0).length;
+    const refCount = month.filter((n) => n.cents < 0).length;
     $('#summaryLabel').textContent = cap(monthFmt.format(now));
     els.summaryTotal.textContent = fmt(monthTotal);
-    els.summarySub.textContent = month.length === 0 ? 'Aucune dépense ce mois-ci'
-      : `${month.length} dépense${month.length > 1 ? 's' : ''}`;
+    els.summaryTotal.classList.toggle('is-refund', monthTotal < 0);
+    if (month.length === 0) {
+      els.summarySub.textContent = 'Aucune dépense ce mois-ci';
+    } else if (refCount === 0) {
+      els.summarySub.textContent = `${expCount} dépense${expCount > 1 ? 's' : ''}`;
+    } else if (expCount === 0) {
+      els.summarySub.textContent = `${refCount} remboursement${refCount > 1 ? 's' : ''}`;
+    } else {
+      els.summarySub.textContent = `${expCount} dépense${expCount > 1 ? 's' : ''} · ${refCount} remboursement${refCount > 1 ? 's' : ''}`;
+    }
 
     // Groupes par jour
     const groups = [];
@@ -82,17 +96,22 @@
 
     els.list.innerHTML = groups.map((g) => `
       <div class="group">
-        <div class="group-head"><span>${esc(dayLabel(g.date))}</span><b>${fmt(g.total)}</b></div>
+        <div class="group-head"><span>${esc(dayLabel(g.date))}</span><b${g.total < 0 ? ' class="is-refund"' : ''}>${fmt(g.total)}</b></div>
         <div class="group-card glass">
-          ${g.items.map((n) => `
-            <button class="item" data-id="${n.id}">
-              <span class="item-icon">${esc((n.desc || '€').trim().charAt(0).toUpperCase() || '€')}</span>
+          ${g.items.map((n) => {
+            const isRefund = n.cents < 0;
+            const icon = isRefund && !n.desc ? '↩' : esc((n.desc || '€').trim().charAt(0).toUpperCase() || '€');
+            const fallback = isRefund ? 'Remboursement' : 'Sans description';
+            return `
+            <button class="item${isRefund ? ' is-refund' : ''}" data-id="${n.id}">
+              <span class="item-icon">${icon}</span>
               <span class="item-main">
-                <span class="item-desc${n.desc ? '' : ' none'}">${n.desc ? esc(n.desc) : 'Sans description'}</span>
+                <span class="item-desc${n.desc ? '' : ' none'}">${n.desc ? esc(n.desc) : fallback}</span>
                 <span class="item-time">${timeFmt.format(new Date(n.date))}</span>
               </span>
               <span class="item-amount">${fmt(n.cents)}</span>
-            </button>`).join('')}
+            </button>`;
+          }).join('')}
         </div>
       </div>`).join('');
   }
@@ -125,8 +144,10 @@
   });
 
   /* ══════════ SAISIE ══════════ */
-  let amt = '';        // chaîne brute : "12", "12.", "12.5", "12.50"
+  let amt = '';        // chaîne brute positive : "12", "12.", "12.5", "12.50"
   let editingId = null;
+  let editingDate = null;
+  let entryType = 'expense'; // 'expense' | 'refund'
 
   function centsFromAmt() {
     if (!amt) return 0;
@@ -134,23 +155,60 @@
     return parseInt(i || '0', 10) * 100 + parseInt((f + '00').slice(0, 2), 10);
   }
   function amtFromCents(c) {
-    const i = Math.floor(c / 100), f = c % 100;
+    const abs = Math.abs(c);
+    const i = Math.floor(abs / 100), f = abs % 100;
     return f === 0 ? String(i) : `${i}.${String(f).padStart(2, '0')}`;
   }
 
   function renderAmount() {
     const [i, f] = amt.split('.');
-    const intPart = (i || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const intPart = (i || '0').replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
     const intHtml = amt ? intPart : `<span class="ghost">0</span>`;
     let decHtml;
     if (f === undefined) decHtml = `<span class="ghost">,00</span>`;
     else decHtml = `,${f}<span class="ghost">${'0'.repeat(2 - f.length)}</span>`;
-    els.amount.innerHTML = `${intHtml}${decHtml}<span class="cur">€</span>`;
+    const signHtml = entryType === 'refund' ? `<span class="sign">−</span>` : '';
+    els.amount.innerHTML = `${signHtml}${intHtml}${decHtml}<span class="cur">€</span>`;
     // ajuste la taille si le montant est long
-    const len = intPart.length + 3;
+    const len = intPart.length + 3 + (entryType === 'refund' ? 1 : 0);
     els.amount.style.fontSize = len > 9 ? '44px' : '';
     els.save.disabled = centsFromAmt() === 0;
   }
+
+  function setEntryType(type) {
+    entryType = type === 'refund' ? 'refund' : 'expense';
+    const isRefund = entryType === 'refund';
+    els.entrySheet.classList.toggle('is-refund', isRefund);
+    els.typeSwitch.querySelectorAll('[data-type]').forEach((b) => {
+      const checked = b.dataset.type === entryType;
+      b.setAttribute('aria-checked', String(checked));
+      b.tabIndex = checked ? 0 : -1;
+    });
+    if (editingId) {
+      els.entryTitle.textContent = isRefund ? 'Modifier le remboursement' : 'Modifier la dépense';
+      if (editingDate) {
+        const d = new Date(editingDate);
+        els.entryDate.textContent = `Noté${isRefund ? '' : 'e'} le ${fullFmt.format(d)} à ${timeFmt.format(d)}`;
+      }
+    } else {
+      els.entryTitle.textContent = isRefund ? 'Nouveau remboursement' : 'Nouvelle dépense';
+    }
+    renderChips();
+    renderAmount();
+  }
+
+  els.typeSwitch.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-type]');
+    if (b) setEntryType(b.dataset.type);
+  });
+  els.typeSwitch.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const next = entryType === 'expense' ? 'refund' : 'expense';
+      setEntryType(next);
+      els.typeSwitch.querySelector(`[data-type="${next}"]`)?.focus();
+    }
+  });
 
   function shake() {
     els.amount.classList.remove('shake'); void els.amount.offsetWidth; els.amount.classList.add('shake');
@@ -199,8 +257,13 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
     else if (e.key === '.' || e.key === ',') { press('.'); e.preventDefault(); }
+    else if (e.key === '-') { setEntryType('refund'); e.preventDefault(); }
+    else if (e.key === '+') { setEntryType('expense'); e.preventDefault(); }
     else if (e.key === 'Backspace') { press('back'); e.preventDefault(); }
-    else if (e.key === 'Enter') { save(); e.preventDefault(); }
+    else if (e.key === 'Enter') {
+      if (e.target.closest('#typeSwitch, .chip, .icon-btn, #deleteNoteBtn')) return;
+      save(); e.preventDefault();
+    }
     else if (e.key.length === 1 && /\S/.test(e.key)) { els.desc.focus(); }
   });
 
@@ -209,9 +272,11 @@
   });
 
   function renderChips() {
-    // descriptions les plus fréquentes
+    // descriptions les plus fréquentes pour le type actif
+    const wantRefund = entryType === 'refund';
     const freq = new Map();
     for (const n of notes) {
+      if ((n.cents < 0) !== wantRefund) continue;
       const d = (n.desc || '').trim();
       if (!d) continue;
       const k = d.toLowerCase();
@@ -227,29 +292,30 @@
     if (c) { els.desc.value = c.textContent; }
   });
 
-  function openEntry(id = null) {
+  function openEntry(id = null, initialType = 'expense') {
     editingId = id;
     const n = id ? notes.find((x) => x.id === id) : null;
+    editingDate = n ? n.date : null;
+    const type = n ? (n.cents < 0 ? 'refund' : 'expense') : initialType;
     amt = n ? amtFromCents(n.cents) : '';
     els.desc.value = n ? n.desc : '';
-    els.entryTitle.textContent = n ? 'Modifier la dépense' : 'Nouvelle dépense';
-    els.entryDate.textContent = n ? `Notée le ${fullFmt.format(new Date(n.date))} à ${timeFmt.format(new Date(n.date))}` : '';
+    if (!n) els.entryDate.textContent = '';
     els.del.hidden = !n;
     els.save.textContent = n ? 'Mettre à jour' : 'Enregistrer';
-    renderChips();
-    renderAmount();
+    setEntryType(type);
     openOverlay(els.entryOverlay);
   }
 
   function save() {
-    const cents = centsFromAmt();
-    if (!cents) return shake();
+    const magnitude = centsFromAmt();
+    if (!magnitude) return shake();
+    const cents = entryType === 'refund' ? -magnitude : magnitude;
     const desc = els.desc.value.trim();
     let id = editingId;
     if (editingId) {
       const n = notes.find((x) => x.id === editingId);
       if (n) { n.cents = cents; n.desc = desc; }
-      toast('Dépense mise à jour');
+      toast(cents < 0 ? 'Remboursement mis à jour' : 'Dépense mise à jour');
     } else {
       id = uid();
       notes.push({ id, cents, desc, date: new Date().toISOString() });
@@ -262,7 +328,8 @@
   }
 
   els.save.addEventListener('click', save);
-  $('#addBtn').addEventListener('click', () => openEntry());
+  $('#addBtn').addEventListener('click', () => openEntry(null, 'expense'));
+  $('#refundBtn').addEventListener('click', () => openEntry(null, 'refund'));
 
   els.del.addEventListener('click', () => {
     const idx = notes.findIndex((x) => x.id === editingId);
@@ -270,23 +337,29 @@
     const [removed] = notes.splice(idx, 1);
     persist(); render();
     closeOverlay(els.entryOverlay);
-    toast('Dépense supprimée', () => { notes.push(removed); persist(); render(); });
+    toast(removed.cents < 0 ? 'Remboursement supprimé' : 'Dépense supprimée', () => { notes.push(removed); persist(); render(); });
   });
 
   /* ══════════ EXPORT ══════════ */
   function buildExport() {
     const sorted = [...notes].sort((a, b) => new Date(a.date) - new Date(b.date));
     const total = sorted.reduce((s, n) => s + n.cents, 0);
+    const hasRefunds = sorted.some((n) => n.cents < 0);
     const lines = sorted.map((n) => {
       const d = new Date(n.date);
-      return `• ${fmt(n.cents)} — ${n.desc || 'Sans description'} — ${fullFmt.format(d)} ${timeFmt.format(d)}`;
+      const label = n.desc || (n.cents < 0 ? 'Remboursement' : 'Sans description');
+      return `• ${fmt(n.cents)} — ${label} — ${fullFmt.format(d)} ${timeFmt.format(d)}`;
     });
+    const header = hasRefunds
+      ? `💸 Mes dépenses (${sorted.length} opérations)`
+      : `💸 Mes dépenses (${sorted.length})`;
+    const totalLabel = hasRefunds ? `Total net : ${fmt(total)}` : `Total : ${fmt(total)}`;
     return [
-      `💸 Mes dépenses (${sorted.length})`,
+      header,
       '',
       ...lines,
       '',
-      `Total : ${fmt(total)}`,
+      totalLabel,
     ].join('\n');
   }
 
@@ -326,7 +399,10 @@
   /* ══════════ RESET ══════════ */
   $('#resetBtn').addEventListener('click', () => {
     const total = notes.reduce((s, n) => s + n.cents, 0);
-    els.confirmText.textContent = `Les ${notes.length} dépense${notes.length > 1 ? 's' : ''} (${fmt(total)}) seront supprimées.`;
+    const hasRefunds = notes.some((n) => n.cents < 0);
+    els.confirmText.textContent = hasRefunds
+      ? `Les ${notes.length} opération${notes.length > 1 ? 's' : ''} (total net : ${fmt(total)}) seront supprimées.`
+      : `Les ${notes.length} dépense${notes.length > 1 ? 's' : ''} (${fmt(total)}) seront supprimées.`;
     openOverlay(els.confirmOverlay);
   });
   $('#confirmResetBtn').addEventListener('click', () => {
@@ -370,12 +446,34 @@
   mq.addEventListener?.('change', () => applyTheme(getTheme()));
   applyTheme(getTheme());
 
+  /* ══════════ MENTIONS LÉGALES ══════════ */
+  const yearEl = $('#year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  const legalDialog = $('#legalDialog');
+  const openLegalBtn = $('#openLegalBtn');
+  if (legalDialog && openLegalBtn) {
+    openLegalBtn.addEventListener('click', () => legalDialog.showModal());
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = legalDialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      legalDialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      legalDialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) legalDialog.close(); });
+    }
+  }
+
   /* ══════════ INIT ══════════ */
   render();
   // Rafraîchit les libellés "Aujourd'hui / Hier" quand on revient sur l'app
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        if (navigator.onLine) reg.update().catch(() => {});
+      })
+      .catch(() => {});
   }
 })();

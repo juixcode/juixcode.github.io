@@ -15,7 +15,8 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous" /></noscript>
   <link rel="stylesheet" href="style.css" />
   <script>
     // Applique le thème avant le rendu pour éviter le flash
@@ -63,7 +64,11 @@
     </section>
 
     <section class="actions">
-      <button class="pill glass" id="exportBtn">
+      <button type="button" class="pill pill-refund glass" id="refundBtn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        Remboursement
+      </button>
+      <button type="button" class="pill glass" id="exportBtn">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-5"/></svg>
         Exporter
       </button>
@@ -81,6 +86,12 @@
       </div>
       <button class="reset-link" id="resetBtn">Vider la liste</button>
     </section>
+
+    <footer class="app-footer">
+      <span>© <span id="year">2026</span> Juix</span>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="legal-trigger" id="openLegalBtn">Mentions légales</button>
+    </footer>
   </main>
 
   <!-- Feuille de saisie -->
@@ -94,6 +105,17 @@
         </button>
       </div>
       <p class="entry-date" id="entryDate"></p>
+
+      <div class="type-switch" id="typeSwitch" role="radiogroup" aria-label="Type d'opération">
+        <button type="button" role="radio" data-type="expense" aria-checked="true" tabindex="0">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Dépense
+        </button>
+        <button type="button" role="radio" data-type="refund" aria-checked="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+          Remboursement
+        </button>
+      </div>
 
       <div class="amount" id="amountDisplay" aria-live="polite"></div>
 
@@ -161,6 +183,41 @@
       </div>
     </div>
   </div>
+
+  <!-- Mentions légales -->
+  <dialog class="legal-dialog glass-strong" id="legalDialog" closedby="any" aria-labelledby="legalTitle">
+    <div class="legal-head">
+      <h2 id="legalTitle">Mentions légales</h2>
+      <form method="dialog">
+        <button class="icon-btn" value="close" aria-label="Fermer">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </form>
+    </div>
+    <div class="legal-body">
+      <section class="legal-block">
+        <h3>1. Éditeur et directeur de la publication</h3>
+        <p><strong>Spend</strong> est un service gratuit et non commercial, édité à titre personnel par <strong>Juix</strong> (particulier). Conformément à l'article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), l'éditeur a choisi de ne pas rendre publiques ses coordonnées personnelles ; ses éléments d'identification ont été communiqués aux hébergeurs.</p>
+        <p>Contact : <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a> · GitHub : <a href="https://github.com/juixcode" target="_blank" rel="noopener noreferrer">github.com/juixcode</a>.</p>
+      </section>
+      <section class="legal-block">
+        <h3>2. Hébergement</h3>
+        <ul>
+          <li><strong>Hébergement web principal &amp; domaine spend.juix.fr</strong> : <strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — <a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>.</li>
+          <li><strong>Code source &amp; déploiement statique</strong> : <strong>GitHub Inc. (GitHub Pages)</strong>, 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis — <a href="https://pages.github.com" target="_blank" rel="noopener noreferrer">pages.github.com</a>.</li>
+        </ul>
+      </section>
+      <section class="legal-block">
+        <h3>3. Données personnelles, Stockage local &amp; Cookies (RGPD)</h3>
+        <p><strong>Spend fonctionne 100 % en local sur votre appareil.</strong> Vos dépenses et votre préférence de thème sont enregistrées exclusivement dans le stockage local de votre navigateur (<code>localStorage</code>), et les fichiers de l'application sont mis en cache par un Service Worker pour l'utilisation hors-ligne.</p>
+        <p>Aucune donnée n'est collectée, transmise ou stockée sur un serveur externe, et aucun cookie publicitaire ni traceur d'audience tiers n'est utilisé. Les actions d'export (copie, partage natif ou ouverture de WhatsApp) ne s'effectuent qu'à votre demande explicite. Pour toute question : <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a>.</p>
+      </section>
+      <section class="legal-block">
+        <h3>4. Propriété intellectuelle &amp; Responsabilité</h3>
+        <p>Le nom <strong>Spend</strong>, son design et son code source sont la propriété de <strong>Juix</strong> ; les dépenses que vous notez restent entièrement les vôtres. L'application est fournie en l'état pour un usage personnel, sans valeur comptable officielle ni garantie de conservation en cas d'effacement des données de votre navigateur.</p>
+      </section>
+    </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastText"></span>

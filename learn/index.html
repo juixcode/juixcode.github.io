@@ -1172,6 +1172,28 @@ footer {
   color: #f4f7ff;
   font-weight: 600;
 }
+.modal-section p + p {
+  margin-top: 6px;
+}
+.modal-section ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: .83rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.modal-section a {
+  color: #fb923c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color .2s ease;
+}
+.modal-section a:hover {
+  color: #fdba74;
+}
 
 /* ══════════ ANIMATIONS ══════════ */
 @keyframes drift {
@@ -1406,24 +1428,29 @@ footer {
     </div>
     <div class="modal-content">
       <div class="modal-section" style="--sec-dot: #f97316;">
-        <div class="modal-section-title">Éditeur &amp; Projet</div>
-        <p>Projet étudiant à but éducatif et d'entraide non professionnel.</p>
-      </div>
-      <div class="modal-section" style="--sec-dot: #fb923c;">
-        <div class="modal-section-title">Avertissement &amp; Responsabilité</div>
-        <p>Les contenus (QCM, fiches, synthèses) sont fournis <strong>à titre purement indicatif et pédagogique</strong>, souvent assistés ou générés par IA. L'éditeur <strong>décline toute responsabilité</strong> quant à l'exactitude, l'exhaustivité ou l'actualité des réponses et informations fournies. L'utilisation des ressources se fait sous la seule responsabilité de l'utilisateur, notamment pour ses révisions et examens.</p>
+        <div class="modal-section-title">Éditeur et directeur de la publication</div>
+        <p><strong>Last Minute Learning</strong> est un projet étudiant gratuit, éducatif et non commercial, édité à titre personnel par <strong>Juix</strong> (particulier). Conformément à l'article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), l'éditeur a choisi de ne pas rendre publiques ses coordonnées personnelles ; ses éléments d'identification ont été communiqués aux hébergeurs.</p>
+        <p>Contact : <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a> · GitHub : <a href="https://github.com/juixcode" target="_blank" rel="noopener noreferrer">github.com/juixcode</a>.</p>
       </div>
       <div class="modal-section" style="--sec-dot: #818cf8;">
         <div class="modal-section-title">Hébergement</div>
-        <p>Ce site est hébergé par <strong>GitHub Inc.</strong><br>88 Colin P Kelly Jr St, San Francisco, CA 94107, USA (GitHub Pages).</p>
+        <ul>
+          <li><strong>Hébergement web principal</strong> : <strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — <a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>.</li>
+          <li><strong>Code source &amp; déploiement statique</strong> : <strong>GitHub Inc. (GitHub Pages)</strong>, 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis — <a href="https://pages.github.com" target="_blank" rel="noopener noreferrer">pages.github.com</a>.</li>
+        </ul>
+      </div>
+      <div class="modal-section" style="--sec-dot: #fb923c;">
+        <div class="modal-section-title">Avertissement &amp; Responsabilité</div>
+        <p>Les contenus (QCM, fiches, synthèses) sont fournis <strong>à titre purement indicatif et pédagogique</strong>, souvent assistés ou générés par IA. L'éditeur <strong>décline toute responsabilité</strong> quant à l'exactitude, l'exhaustivité ou l'actualité des réponses et informations fournies. Le site est proposé en l'état, sans garantie de disponibilité continue, et l'utilisation des ressources se fait sous la seule responsabilité de l'utilisateur pour ses révisions et examens.</p>
+      </div>
+      <div class="modal-section" style="--sec-dot: #a78bfa;">
+        <div class="modal-section-title">Propriété intellectuelle &amp; Non-affiliation</div>
+        <p>L'interface, le design et le code source sont la propriété de <strong>Juix</strong>. Ce site est un projet étudiant indépendant d'entraide : il n'est ni affilié, ni approuvé par l'ESILV ou le Pôle Léonard de Vinci. Pour toute demande de retrait ou de correction d'un contenu, écrivez à <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a>.</p>
       </div>
       <div class="modal-section" style="--sec-dot: #34d399;">
-        <div class="modal-section-title">Données personnelles &amp; Cookies</div>
+        <div class="modal-section-title">Données personnelles, Cookies &amp; Stockage local (RGPD)</div>
         <p>Ce site ne collecte aucune donnée personnelle et n'utilise aucun traceur publicitaire ni cookie tiers.</p>
-      </div>
-      <div class="modal-section" style="--sec-dot: #38bdf8;">
-        <div class="modal-section-title">Stockage local &amp; Progression</div>
-        <p>Toutes les données de progression, scores et réponses enregistrées par les sous-sites sont <strong>purement locales</strong> (stockées exclusivement dans le LocalStorage de votre navigateur). <strong>Aucune donnée n'est transmise ni hébergée sur un serveur</strong>, et vous pouvez les réinitialiser à tout moment via les boutons de purge de chaque niveau.</p>
+        <p>Toutes les données de progression, scores et préférences enregistrées par les sous-sites sont <strong>purement locales</strong> (stockées exclusivement dans le <code>localStorage</code> de votre navigateur). <strong>Aucune donnée n'est transmise ni hébergée sur un serveur</strong>, et vous pouvez les réinitialiser à tout moment via les boutons de purge de chaque niveau.</p>
       </div>
     </div>
   </div>

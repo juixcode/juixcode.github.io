@@ -485,3 +485,22 @@ function sendMessage() {
     message.value = '';
     name.value = '';
 };
+
+// --- 6. MODALE MENTIONS LÉGALES ---
+(function () {
+    const legalDialog = document.getElementById('legal-dialog');
+    const openLegalBtn = document.getElementById('open-legal-btn');
+    if (!legalDialog || !openLegalBtn) return;
+
+    openLegalBtn.addEventListener('click', () => legalDialog.showModal());
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e) => {
+            const r = legalDialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        legalDialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+        legalDialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) legalDialog.close(); });
+    }
+})();

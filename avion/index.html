@@ -67,6 +67,29 @@
             transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .copy-popup.show { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+
+        /* --- MODALE MENTIONS LÉGALES --- */
+        dialog.legal-dialog {
+            margin: auto;
+            padding: 0;
+            width: min(calc(100vw - 24px), 640px);
+            max-height: calc(100dvh - 32px);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 1.25rem;
+            background: rgba(255, 255, 255, 0.96);
+            color: #1e293b;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+            overflow: hidden;
+        }
+        dialog.legal-dialog[open] { display: flex; flex-direction: column; }
+        dialog.legal-dialog:modal { overscroll-behavior: contain; }
+        dialog.legal-dialog::backdrop {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased">
@@ -411,7 +434,56 @@
         <span>Copié !</span>
     </div>
 
-    <footer class="bg-transparent mt-12 py-6 text-center text-slate-600"><p>&copy; 2025 AVION Project.</p></footer>
+    <footer class="bg-transparent mt-12 py-6 text-center text-slate-600 text-sm">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+            <span>&copy; 2025 AVION Project · Juix</span>
+            <span aria-hidden="true">·</span>
+            <button type="button" id="open-legal-btn" class="underline underline-offset-4 hover:text-blue-600 transition-colors cursor-pointer">Mentions légales</button>
+        </div>
+    </footer>
+
+    <!-- Modale Mentions Légales -->
+    <dialog id="legal-dialog" class="legal-dialog" closedby="any" aria-labelledby="legal-dialog-title">
+        <div class="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 bg-slate-50/90 shrink-0">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-blue-600">Informations légales</p>
+                <h2 id="legal-dialog-title" class="text-xl font-bold text-slate-900">Mentions légales</h2>
+            </div>
+            <form method="dialog">
+                <button type="submit" aria-label="Fermer" class="w-9 h-9 rounded-full bg-slate-200/70 hover:bg-slate-300/80 text-slate-700 flex items-center justify-center transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </form>
+        </div>
+        <div class="px-6 py-5 overflow-y-auto space-y-4 text-sm text-slate-600 leading-relaxed" style="overscroll-behavior: contain;">
+            <section class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">1. Éditeur et directeur de la publication</h3>
+                <p>Ce site de présentation du projet étudiant <strong>AVION</strong> (maquette puzzle 3D inspirée du Concorde) est un site gratuit et non commercial, édité et mis en ligne à titre personnel par <strong>Juix</strong> (particulier). Conformément à l'article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), l'éditeur a choisi de ne pas rendre publiques ses coordonnées personnelles ; ses éléments d'identification ont été communiqués aux hébergeurs.</p>
+                <p>Contact : <a href="mailto:juixcontact@gmail.com" class="text-blue-600 underline hover:text-blue-700">juixcontact@gmail.com</a> · GitHub : <a href="https://github.com/juixcode" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-700">github.com/juixcode</a>.</p>
+            </section>
+            <section class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">2. Hébergement</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Hébergement web principal &amp; API du formulaire de contact</strong> : <strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-700">vercel.com</a>.</li>
+                    <li><strong>Code source &amp; déploiement statique</strong> : <strong>GitHub Inc. (GitHub Pages)</strong>, 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis — <a href="https://pages.github.com" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-700">pages.github.com</a>.</li>
+                </ul>
+            </section>
+            <section class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">3. Données personnelles, Contact, Droit à l'image &amp; Cookies (RGPD)</h3>
+                <p>Ce site n'utilise <strong>aucun cookie publicitaire ni traceur d'analyse tiers</strong> et ne procède à aucune collecte de données à des fins commerciales.</p>
+                <p>Les informations envoyées via le formulaire de contact (nom, email, message) transitent par une API hébergée sur <strong>Vercel</strong> dans le seul but de répondre à votre demande. Les éventuels transferts hors de l'Union européenne par nos prestataires techniques sont encadrés par leurs clauses contractuelles types.</p>
+                <p>Conformément au RGPD et au droit à l'image, toute personne (y compris tout membre de l'équipe apparaissant sur le site) dispose d'un droit d'accès, de rectification, d'effacement et d'opposition sur ses données ou sa photographie en écrivant à <a href="mailto:juixcontact@gmail.com" class="text-blue-600 underline hover:text-blue-700">juixcontact@gmail.com</a> (réponse sous un mois).</p>
+            </section>
+            <section class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">4. Propriété intellectuelle &amp; Non-affiliation</h3>
+                <p>Les textes, schémas, plans, fichiers G-code, photographies et le manuel d'assemblage sont issus du travail collectif de l'équipe étudiante du projet AVION ; la mise en ligne et le développement du site sont assurés par <strong>Juix</strong>. Ce site académique indépendant et non commercial n'est affilié ni aux ayants droit du Concorde ni à aucun établissement d'enseignement.</p>
+            </section>
+            <section class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">5. Sécurité, Fichiers G-code &amp; Responsabilité</h3>
+                <p>Les plans, instructions et fichiers G-code sont fournis en l'état, à titre purement pédagogique et indicatif, sans garantie de disponibilité continue ni de conformité machine. Toute utilisation des fichiers G-code sur fraiseuse/CNC ou fabrication de la maquette relève de la seule responsabilité de l'utilisateur (vérification préalable des réglages machine ; petites pièces déconseillées aux enfants de moins de 8 ans).</p>
+            </section>
+        </div>
+    </dialog>
     <script src="script.js"></script>
 </body>
 </html>

@@ -21,19 +21,20 @@
   <meta name="theme-color" content="#0a0e16">
   <meta name="mobile-web-app-capable" content="yes">
 
-  <!-- Modern Icons (Phosphor Icons) -->
-  <script src="https://unpkg.com/@phosphor-icons/web@2.0.3"></script>
+  <!-- Modern Icons (Phosphor Icons) — async pour ne jamais bloquer le démarrage hors-ligne/Lie-Fi -->
+  <script async src="https://unpkg.com/@phosphor-icons/web@2.0.3"></script>
 
-  <!-- JSZip (for extracting .zip archives containing .ics files) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- JSZip (for extracting .zip archives containing .ics files) — async -->
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-  <!-- Google Fonts : Inter (unique famille, système DeepSeek) -->
+  <!-- Google Fonts : Inter (chargement non-bloquant + Cache-First via SW) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous"></noscript>
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=7.0">
+  <link rel="stylesheet" href="styles.css?v=7.1">
 
   <!-- Instant State Restoration (Theme, Toolbar & Real Mobile Viewport Height) to eliminate FOUC -->
   <script>
@@ -104,7 +105,7 @@
             <img src="icons/icon-192.png" alt="Co-op Calendar" class="brand-app-logo">
           </div>
           <div class="brand-text">
-            <h1>Co-op Calendar <span class="badge-version" id="appVersionBadgeHome">v7.0</span></h1>
+            <h1>Co-op Calendar <span class="badge-version" id="appVersionBadgeHome">v7.1</span></h1>
             <div class="brand-subtitle">Comparateur d'Emplois du Temps</div>
           </div>
         </div>
@@ -148,7 +149,11 @@
         <!-- Brand Section (Home Navigation & Loaded Instance Title) -->
         <div class="brand-section">
           <button class="brand-icon-wrapper brand-home-btn" id="btnGoHome" title="Retourner à l'accueil (Mes comparaisons)" aria-label="Accueil">
-            <i class="ph-bold ph-house brand-home-icon"></i>
+            <svg class="brand-home-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="1" y="2.5" width="22" height="4.5" rx="1.5" />
+              <rect x="1" y="9.75" width="22" height="4.5" rx="1.5" />
+              <rect x="1" y="17" width="22" height="4.5" rx="1.5" />
+            </svg>
           </button>
           <div class="brand-text">
             <h1 id="mainComparisonTitle">MonCalendrier</h1>
@@ -737,32 +742,44 @@
 
         <div class="legal-modal-body">
           <div class="legal-section">
-            <h4><i class="ph-bold ph-lock-key icon-legal-green"></i> 1. Données Personnelles & Confidentialité (100% Local)</h4>
+            <h4><i class="ph-bold ph-user icon-legal-purple"></i> 1. Éditeur et directeur de la publication</h4>
             <p>
-              <strong>Aucune donnée personnelle n'est collectée, transmise ou stockée sur un serveur externe.</strong><br>
-              Le traitement de vos fichiers .ics et l'extraction des emplois du temps s'effectuent <strong>exclusivement en local</strong> dans votre navigateur Web. Vos préférences (filtres, couleurs, affichage) sont conservées uniquement dans la mémoire locale (<em>LocalStorage</em>) de votre appareil.
+              <strong>Co-op Calendar</strong> est un service gratuit et non commercial, édité à titre personnel par <strong>Juix</strong> (particulier). Conformément à l'article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), l'éditeur a choisi de ne pas rendre publiques ses coordonnées personnelles ; ses éléments d'identification ont été communiqués aux hébergeurs.
+            </p>
+            <p>
+              Contact : <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a> · GitHub : <a href="https://github.com/juixcode" target="_blank" rel="noopener noreferrer">github.com/juixcode</a>.
             </p>
           </div>
 
           <div class="legal-section">
-            <h4><i class="ph-bold ph-cookie icon-legal-amber"></i> 2. Cookies & Traceurs</h4>
+            <h4><i class="ph-bold ph-globe icon-legal-blue"></i> 2. Hébergement</h4>
+            <ul>
+              <li><strong>Hébergement web principal &amp; proxy de synchronisation</strong> : <strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — <a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>.</li>
+              <li><strong>Code source &amp; déploiement statique</strong> : <strong>GitHub Inc. (GitHub Pages)</strong>, 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis — <a href="https://pages.github.com" target="_blank" rel="noopener noreferrer">pages.github.com</a>.</li>
+            </ul>
+          </div>
+
+          <div class="legal-section">
+            <h4><i class="ph-bold ph-lock-key icon-legal-green"></i> 3. Données Personnelles &amp; Confidentialité (RGPD)</h4>
             <p>
-              Ce site web n'utilise <strong>aucun cookie publicitaire ni traceur d'analyse tiers</strong>. Seuls les mécanismes de stockage nécessaires au fonctionnement de la PWA (Service Worker et LocalStorage) sont utilisés pour vous permettre de consulter vos calendriers hors-ligne.
+              <strong>Vos fichiers .ics et .zip sont traités exclusivement en local dans votre navigateur.</strong> Les emplois du temps importés et vos préférences (instances, filtres, couleurs, thème) sont stockés uniquement sur votre appareil (<em>IndexedDB</em> et <em>LocalStorage</em>) et ne sont enregistrés sur aucun serveur externe.
+            </p>
+            <p>
+              Si vous utilisez la synchronisation optionnelle par lien Google Drive ou URL Webcal, la requête transite uniquement par un relais technique sans état hébergé sur <strong>Vercel</strong> afin de contourner les restrictions CORS du navigateur ; aucun calendrier n'est conservé ni stocké côté serveur. Aucune donnée n'est vendue ou utilisée à des fins commerciales. Pour toute question ou demande RGPD, écrivez à <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a> (réponse sous un mois).
             </p>
           </div>
 
           <div class="legal-section">
-            <h4><i class="ph-bold ph-globe icon-legal-blue"></i> 3. Hébergement</h4>
+            <h4><i class="ph-bold ph-cookie icon-legal-amber"></i> 4. Cookies &amp; Traceurs</h4>
             <p>
-              Ce site statique est hébergé par <strong>GitHub Pages</strong> :<br>
-              <em>GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis</em>.
+              Ce site web n'utilise <strong>aucun cookie publicitaire ni traceur d'analyse tiers</strong>. Seuls les mécanismes techniques locaux (<em>IndexedDB</em>, <em>LocalStorage</em> et cache du Service Worker) sont employés pour sauvegarder vos préférences et permettre la consultation hors-ligne.
             </p>
           </div>
 
           <div class="legal-section">
-            <h4><i class="ph-bold ph-info icon-legal-purple"></i> 4. Propriété & Non-Affiliation</h4>
+            <h4><i class="ph-bold ph-info icon-legal-purple"></i> 5. Propriété intellectuelle, Non-Affiliation &amp; Disponibilité</h4>
             <p>
-              <strong>Co-op Calendar</strong> est un outil indépendant et open-source développé à titre bénévole pour faciliter la synchronisation et la comparaison d'emplois du temps étudiants. Il n'est affilié à aucun établissement d'enseignement supérieur.
+              Le nom, l'interface et le code source de <strong>Co-op Calendar</strong> sont la propriété de <strong>Juix</strong>. Cet outil indépendant et bénévole n'est affilié à aucun établissement d'enseignement supérieur (ni à De Vinci Higher Education, MyDevinci, Google, Microsoft ou Apple). Le service est fourni en l'état, sans garantie de disponibilité continue ni d'exactitude des emplois du temps affichés.
             </p>
           </div>
         </div>
@@ -996,6 +1013,6 @@
   </div>
 
   <!-- Core App Logic -->
-  <script src="app.js?v=7.0"></script>
+  <script src="app.js?v=7.1"></script>
 </body>
 </html>

@@ -93,7 +93,49 @@
 
 <footer>
   <p><strong>ToolHub</strong> — Cliquez sur un bloc pour ouvrir l'outil. Étoile pour ajouter aux favoris. Raccourci <kbd>/</kbd> pour chercher, <kbd>Esc</kbd> pour effacer.</p>
+  <div class="footer-legal-row">
+    <span>© <span id="year">2026</span> Juix</span>
+    <span aria-hidden="true">·</span>
+    <button type="button" class="footer-legal-btn" id="open-legal-btn">Mentions légales</button>
+  </div>
 </footer>
+
+<dialog class="legal-dialog" id="legal-dialog" closedby="any" aria-labelledby="legal-title">
+  <div class="legal-dialog-head">
+    <div>
+      <div class="legal-dialog-badge">Informations légales</div>
+      <h2 class="legal-dialog-title" id="legal-title">Mentions légales</h2>
+    </div>
+    <form method="dialog">
+      <button type="submit" class="legal-dialog-close" aria-label="Fermer">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </form>
+  </div>
+  <div class="legal-dialog-body">
+    <section class="legal-block">
+      <h3>1. Éditeur et directeur de la publication</h3>
+      <p><strong>ToolHub</strong> est un annuaire d'outils en ligne gratuit et non commercial, édité à titre personnel par <strong>Juix</strong> (particulier). Conformément à l'article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), l'éditeur a choisi de ne pas rendre publiques ses coordonnées personnelles ; ses éléments d'identification ont été communiqués aux hébergeurs.</p>
+      <p>Contact : <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a> · GitHub : <a href="https://github.com/juixcode" target="_blank" rel="noopener noreferrer">github.com/juixcode</a>.</p>
+    </section>
+    <section class="legal-block">
+      <h3>2. Hébergement</h3>
+      <ul>
+        <li><strong>Hébergement web principal &amp; domaine tools.juix.fr</strong> : <strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — <a href="https://vercel.com" target="_blank" rel="noopener noreferrer">vercel.com</a>.</li>
+        <li><strong>Code source &amp; déploiement statique</strong> : <strong>GitHub Inc. (GitHub Pages)</strong>, 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis — <a href="https://pages.github.com" target="_blank" rel="noopener noreferrer">pages.github.com</a>.</li>
+      </ul>
+    </section>
+    <section class="legal-block">
+      <h3>3. Données personnelles, Stockage local &amp; Cookies (RGPD)</h3>
+      <p>ToolHub ne collecte, ne vend ni ne transmet aucune donnée personnelle à un serveur externe, et n'utilise <strong>aucun cookie publicitaire ni traceur d'audience tiers</strong>.</p>
+      <p>Seuls vos outils favoris (<code>toolhub-favs</code>) et votre préférence de thème (<code>toolhub-theme</code>) sont enregistrés localement dans le <code>localStorage</code> de votre navigateur. Pour toute question : <a href="mailto:juixcontact@gmail.com">juixcontact@gmail.com</a>.</p>
+    </section>
+    <section class="legal-block">
+      <h3>4. Liens externes, Propriété intellectuelle &amp; Responsabilité</h3>
+      <p>L'interface, le design et le code source de <strong>ToolHub</strong> sont la propriété de <strong>Juix</strong>. ToolHub référence des liens vers des outils et sites tiers indépendants : <strong>Juix</strong> n'est affilié à aucun de ces services et décline toute responsabilité quant à leur contenu, leur disponibilité, leurs conditions d'utilisation ou leur politique de confidentialité. Les noms, logos et marques cités appartiennent à leurs propriétaires respectifs.</p>
+    </section>
+  </div>
+</dialog>
 
 <div class="toast-wrap" id="toast-wrap"></div>
 
