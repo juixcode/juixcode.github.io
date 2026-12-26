@@ -60,6 +60,7 @@ const tools = [
   { name: "Lucide", url: "https://lucide.dev/", category: "icons", icon: "fa-solid fa-feather", description: "Icônes open-source élégantes et cohérentes." },
   { name: "Tabler Icons", url: "https://tabler.io/icons", category: "icons", icon: "fa-solid fa-circle", description: "Plus de 4000 icônes SVG gratuites." },
   { name: "Iconify", url: "https://iconify.design/", category: "icons", icon: "fa-solid fa-table-cells", description: "200 000+ icônes de toutes les bibliothèques." },
+  { name: "icons-d2", url: "https://icons.d2studio.dev/icons", category: "icons", icon: "fa-solid fa-icons", description: "Icônes Solar, Pixelarticons, Sticker et Vadivam multi-plateformes." },
 
   // Fonts & Couleurs
   { name: "Font Squirrel", url: "https://www.fontsquirrel.com/", category: "fonts", icon: "fa-solid fa-font", description: "Polices commerciales gratuites, sélection rigoureuse." },
