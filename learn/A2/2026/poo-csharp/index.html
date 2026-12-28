@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>POO en C# · Last Minute Learning</title>
-<meta name="description" content="Cours complet et express de Programmation Orientée Objet en C# (A2) : classes, encapsulation, récursivité, collections, fichiers, héritage. Syntaxes, exemples courts et pièges d'examen." />
+<meta name="description" content="Révision complète pour le partiel final de Programmation Orientée Objet en C# (A2) : UML, encapsulation, enum, matrices, récursivité et dichotomie, collections, fichiers CSV et exceptions, héritage multi-niveaux et polymorphisme, questions de cours, traces de code et sujet blanc 1h30." />
 <meta name="theme-color" content="#04060d" />
 <script>
   /* Thème appliqué avant l'affichage (évite un flash) : choix mémorisé, sinon réglage de l'appareil */
@@ -52,10 +52,11 @@
   --orange-text: #fed7aa;
   --violet-text: #ddd6fe;
   --green-text: #a7f3d0;
-  --bar-bg: rgba(5, 7, 15, .78);
+  --bar-bg: rgba(5, 7, 15, .86);
   --menu-bg: rgba(6, 8, 16, .97);
   --hl: var(--violet);
   --uml-bg: rgba(10, 13, 23, .85);
+  --paper-bg: rgba(14, 19, 34, .88);
 }
 
 /* ══════════ THÈME CLAIR ══════════ */
@@ -76,26 +77,30 @@ html[data-theme="light"] {
   --orange-text: #c2410c;
   --violet-text: #6d28d9;
   --green-text: #047857;
-  --bar-bg: rgba(255, 255, 255, .8);
+  --bar-bg: rgba(255, 255, 255, .88);
   --menu-bg: rgba(255, 255, 255, .98);
   --uml-bg: #ffffff;
+  --paper-bg: #ffffff;
 }
 html[data-theme="light"] .bg .orb { opacity: .55; }
 html[data-theme="light"] .bg .grid-lines { opacity: .7; }
 html[data-theme="light"] .hero h1 {
   background-image: linear-gradient(110deg, #1e1b4b 12%, #7c3aed 42%, #ea580c 72%, #1e1b4b 94%);
 }
-html[data-theme="light"] .search input,
+html[data-theme="light"] .search input { background: rgba(255, 255, 255, .92); }
 html[data-theme="light"] .back-link,
 html[data-theme="light"] .mastery-pill,
 html[data-theme="light"] .theme-btn,
-html[data-theme="light"] .btn-ghost { background: rgba(255, 255, 255, .8); }
+html[data-theme="light"] .btn-ghost { background: rgba(255, 255, 255, .86); }
 html[data-theme="light"] .notion {
-  background: rgba(255, 255, 255, .9);
+  background: rgba(255, 255, 255, .94);
   box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 14px 34px -24px rgba(15, 23, 42, .3);
 }
 html[data-theme="light"] .notion:hover { border-color: rgba(var(--violet), .28); }
 html[data-theme="light"] .uml-class { box-shadow: 0 12px 28px -20px rgba(124, 58, 237, .45); }
+html[data-theme="light"] .quiz-toggle-all { background: rgba(255, 255, 255, .86); }
+html[data-theme="light"] .paper { box-shadow: 0 14px 34px -24px rgba(15, 23, 42, .22); }
+html[data-theme="light"] .todo label { background: rgba(255, 255, 255, .88); }
 html[data-theme="light"] .endcard { background: radial-gradient(120% 120% at 50% 0%, rgba(var(--violet), .1), transparent 60%), rgba(255, 255, 255, .85); }
 
 /* Code en clair : palette « Visual Studio clair » */
@@ -129,11 +134,6 @@ html[data-theme="light"] .token.punctuation { color: #4b5563; }
 html[data-theme="light"] .token.preprocessor,
 html[data-theme="light"] .token.directive { color: #808080; }
 
-/* Transition douce lors du changement de thème */
-html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
-  transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease, fill .35s ease !important;
-}
-
 html {
   color-scheme: dark;
   overflow-x: clip;
@@ -161,11 +161,11 @@ body {
 a { color: rgb(var(--violet)); }
 
 /* ══════════ DÉCOR ══════════ */
-.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.bg .orb { position: absolute; border-radius: 50%; filter: blur(70px); animation: drift 26s ease-in-out infinite; }
-.bg .o1 { width: 620px; height: 620px; top: -220px; left: -160px; background: radial-gradient(circle, rgba(139, 92, 246, .22), transparent 65%); }
-.bg .o2 { width: 520px; height: 520px; top: 30%; right: -200px; background: radial-gradient(circle, rgba(56, 189, 248, .14), transparent 62%); animation-duration: 32s; animation-delay: -12s; }
-.bg .o3 { width: 480px; height: 480px; bottom: -220px; left: 30%; background: radial-gradient(circle, rgba(249, 115, 22, .11), transparent 60%); animation-duration: 28s; animation-delay: -6s; }
+.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
+.bg .orb { position: absolute; border-radius: 50%; will-change: transform; animation: drift 26s ease-in-out infinite; }
+.bg .o1 { width: 760px; height: 760px; top: -290px; left: -230px; background: radial-gradient(circle, rgba(139, 92, 246, .21) 0%, rgba(139, 92, 246, .08) 38%, transparent 70%); }
+.bg .o2 { width: 660px; height: 660px; top: 26%; right: -270px; background: radial-gradient(circle, rgba(56, 189, 248, .14) 0%, rgba(56, 189, 248, .05) 38%, transparent 70%); animation-duration: 32s; animation-delay: -12s; }
+.bg .o3 { width: 620px; height: 620px; bottom: -290px; left: 26%; background: radial-gradient(circle, rgba(249, 115, 22, .11) 0%, rgba(249, 115, 22, .04) 38%, transparent 70%); animation-duration: 28s; animation-delay: -6s; }
 .bg .grid-lines {
   position: absolute; inset: 0;
   background-image:
@@ -183,8 +183,8 @@ a { color: rgb(var(--violet)); }
   display: flex; align-items: center; gap: 14px;
   padding: 0 20px;
   background: var(--bar-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 .back-link {
@@ -247,7 +247,7 @@ html[data-theme="light"] .theme-btn .i-moon { opacity: 1; transform: none; }
 .mastery-ring .value { stroke: rgb(var(--green)); stroke-linecap: round; stroke-dasharray: 62.83; stroke-dashoffset: 62.83; transition: stroke-dashoffset .6s cubic-bezier(.22, .61, .36, 1); }
 .read-progress {
   position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-  transform-origin: left; transform: scaleX(0);
+  transform-origin: left; transform: scaleX(0); will-change: transform;
   background: linear-gradient(90deg, rgb(var(--violet)), rgb(var(--orange)));
   box-shadow: 0 0 12px rgba(var(--violet), .7);
 }
@@ -333,6 +333,7 @@ main { min-width: 0; padding-top: 34px; }
   -webkit-text-fill-color: transparent;
   animation: shimmer 9s ease-in-out infinite;
 }
+.hero.is-offscreen h1 { animation-play-state: paused; }
 .hero-lead { max-width: 680px; margin: 16px 0 0; font-size: clamp(1rem, 2.4vw, 1.12rem); color: var(--text-2); }
 .hero-lead strong { color: var(--heading); }
 
@@ -365,11 +366,10 @@ main { min-width: 0; padding-top: 34px; }
   border-radius: 16px;
   font: 500 .96rem var(--font);
   color: var(--text);
-  background: rgba(var(--ink), .045);
+  background: rgba(14, 19, 34, .82);
   border: 1px solid var(--border);
   outline: none;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  transition: border-color .2s, box-shadow .2s, background .2s;
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
 }
 .search input::placeholder { color: var(--muted); opacity: .7; }
 .search input:focus { border-color: rgba(var(--violet), .55); box-shadow: 0 0 0 4px rgba(var(--violet), .14); background: rgba(var(--ink), .06); }
@@ -450,16 +450,23 @@ main { min-width: 0; padding-top: 34px; }
   margin: 18px 0;
   padding: 24px 26px 22px;
   border-radius: var(--radius);
-  background: linear-gradient(165deg, rgba(var(--ink), .052), rgba(var(--ink), .014) 62%);
+  background: linear-gradient(165deg, rgba(16, 22, 38, .82), rgba(9, 13, 24, .76) 62%);
   border: 1px solid var(--border);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 22px 44px -32px rgba(0, 0, 0, .95);
-  transition: border-color .35s ease, box-shadow .35s ease, opacity .6s ease, transform .6s cubic-bezier(.22, .61, .36, 1);
+  transition: border-color .2s ease, opacity .32s ease, transform .32s cubic-bezier(.22, .61, .36, 1);
+}
+.chapter .notion {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 30rem;
+}
+main > .chapter:nth-of-type(2) > .notion:first-of-type {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
 }
 .notion:hover { border-color: rgba(var(--violet), .22); }
 .notion.is-filtered-out { display: none; }
 .notion:target { border-color: rgba(var(--violet), .55); box-shadow: 0 0 0 4px rgba(var(--violet), .12); }
-html.js-anim .notion:not(.is-visible) { opacity: 0; transform: translateY(22px); }
+html.js-anim .notion:not(.is-visible) { opacity: 0; transform: translateY(12px); }
 
 .notion h3 {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;
@@ -555,6 +562,7 @@ html.js-anim .notion:not(.is-visible) { opacity: 0; transform: translateY(22px);
   tab-size: 4;
   scrollbar-width: thin;
 }
+.code pre:focus-visible { outline: 2px solid rgba(var(--violet), .7); outline-offset: -2px; }
 .code pre code { font-family: inherit; font-size: inherit; color: #d4d4d4; background: none; border: 0; padding: 0; white-space: pre; }
 .code.console { background: #06080f; }
 .code.console pre code { color: #b6f2d6; }
@@ -575,7 +583,7 @@ html.js-anim .notion:not(.is-visible) { opacity: 0; transform: translateY(22px);
   transition: all .2s;
 }
 .tab-btn:hover { color: var(--heading); background: rgba(var(--ink), .05); }
-.tab-btn[aria-selected="true"] { color: var(--heading); background: rgba(var(--violet), .16); border-color: rgba(var(--violet), .38); }
+.tab-btn[aria-selected="true"] { color: var(--heading); background: rgba(var(--violet), .16); border-color: rgba(var(--violet), .38); border-bottom: 2px solid rgb(var(--violet)); }
 .tab-panel[hidden] { display: none; }
 
 /* Coloration C# (inspirée de Visual Studio) */
@@ -661,9 +669,9 @@ td strong { color: var(--heading); }
 
 .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
 .compare > div { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: rgba(var(--ink), .025); font-size: .9rem; color: var(--text-2); }
-.compare h5 { margin: 0 0 6px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
-.compare .bad h5 { color: rgb(var(--red)); }
-.compare .good h5 { color: rgb(var(--green)); }
+.compare h4 { margin: 0 0 6px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.compare .bad h4 { color: rgb(var(--red)); }
+.compare .good h4 { color: rgb(var(--green)); }
 .compare ul { margin: 0; padding-left: 1.1em; }
 
 /* ---- UML (HTML/CSS) ---- */
@@ -721,7 +729,7 @@ td strong { color: var(--heading); }
 /* ---- Pile & File (schéma) ---- */
 .ds-demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
 .ds-box { padding: 14px; border-radius: 14px; background: rgba(var(--ink), .025); border: 1px solid var(--border); text-align: center; }
-.ds-box h5 { margin: 0 0 10px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.ds-box h4 { margin: 0 0 10px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .ds-stack { display: inline-flex; flex-direction: column; gap: 5px; padding: 8px 8px 6px; border: 2px solid rgba(var(--violet), .45); border-top: 0; border-radius: 0 0 10px 10px; }
 .ds-queue { display: inline-flex; gap: 5px; padding: 8px 6px; border-top: 2px solid rgba(var(--cyan), .45); border-bottom: 2px solid rgba(var(--cyan), .45); }
 .ds-cell { min-width: 64px; padding: 6px 10px; border-radius: 8px; font: 600 .78rem var(--mono); color: var(--heading); background: rgba(var(--ink), .07); border: 1px solid var(--border-2); }
@@ -733,7 +741,7 @@ td strong { color: var(--heading); }
 /* ---- Mémoire pile / tas ---- */
 .mem { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1.3fr); align-items: center; margin: 14px 0; }
 .mem-col { padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: rgba(var(--ink), .025); }
-.mem-col h5 { margin: 0 0 8px; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.mem-col h4 { margin: 0 0 8px; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .mem-var { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; margin: 5px 0; border-radius: 8px; font: 500 .78rem var(--mono); background: rgba(var(--ink), .05); border: 1px solid var(--border); color: var(--text-2); }
 .mem-var b { color: rgb(var(--violet)); }
 .mem-obj { padding: 8px 10px; margin: 6px 0; border-radius: 10px; font: 500 .76rem var(--mono); line-height: 1.6; color: var(--text-2); background: rgba(var(--violet), .08); border: 1px solid rgba(var(--violet), .35); }
@@ -751,13 +759,87 @@ td strong { color: var(--heading); }
 .trap-card .line > span:last-child { min-width: 0; }
 .trap-card code { white-space: normal; }
 
-/* ---- Auto-test ---- */
+/* ---- Répartition (barres) ---- */
+.bars { display: grid; gap: 12px; margin: 16px 0; }
+.bar { display: grid; grid-template-columns: minmax(0, 230px) minmax(0, 1fr) 86px; gap: 14px; align-items: center; font-size: .9rem; }
+.bar-lbl { color: var(--heading); font-weight: 600; line-height: 1.3; }
+.bar-lbl small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; }
+.bar-track { position: relative; height: 12px; border-radius: 999px; background: rgba(var(--ink), .07); overflow: hidden; }
+.bar-track i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 1%); border-radius: inherit; background: linear-gradient(90deg, rgb(var(--violet)), rgb(var(--orange))); box-shadow: 0 0 14px rgba(var(--violet), .5); transform-origin: left; }
+.notion.is-visible .bar-track i { animation: barIn 1s cubic-bezier(.22, .61, .36, 1) backwards; }
+.bar-val { font: 700 .84rem var(--mono); color: var(--heading); text-align: right; white-space: nowrap; }
+
+/* ---- Checklist de révision ---- */
+.todo { list-style: none; padding: 0 !important; margin: 12px 0; display: grid; gap: 8px; }
+.todo li { margin: 0; }
+.todo label {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: start;
+  padding: 10px 14px; border-radius: 12px; cursor: pointer;
+  background: rgba(var(--ink), .03); border: 1px solid var(--border);
+  transition: border-color .2s, background .2s;
+}
+.todo label:hover { border-color: rgba(var(--violet), .35); }
+.todo input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 2px 0 0; border-radius: 6px; border: 1.5px solid var(--border-2); display: grid; place-items: center; cursor: pointer; transition: all .2s; }
+.todo input::after { content: ""; width: 10px; height: 6px; border-left: 2.5px solid #03140d; border-bottom: 2.5px solid #03140d; transform: rotate(-45deg) translate(1px, -1px) scale(0); transition: transform .2s cubic-bezier(.34, 1.56, .64, 1); }
+.todo input:checked { background: rgb(var(--green)); border-color: rgb(var(--green)); }
+.todo input:checked::after { transform: rotate(-45deg) translate(1px, -1px) scale(1); }
+.todo input:checked ~ span { opacity: .55; text-decoration: line-through; text-decoration-color: rgba(var(--green), .7); }
+.badge { align-self: center; white-space: nowrap; font: 700 .62rem var(--font); letter-spacing: .1em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
+.badge.p1 { color: var(--orange-text); background: rgba(var(--orange), .14); border: 1px solid rgba(var(--orange), .45); }
+.badge.p2 { color: var(--violet-text); background: rgba(var(--violet), .1); border: 1px solid rgba(var(--violet), .35); }
+.badge.p3 { color: var(--muted); background: rgba(var(--ink), .04); border: 1px solid var(--border-2); }
+.badge.final { color: var(--green-text); background: rgba(var(--green), .12); border: 1px solid rgba(var(--green), .4); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0 4px; font-size: .84rem; color: var(--text-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.todo span small { display: block; color: var(--muted); font-size: .8rem; }
+.todo-progress { font-size: .82rem; color: var(--muted); }
+
+/* ---- Sujet blanc ---- */
+.paper {
+  margin: 16px 0;
+  padding: 26px 28px;
+  border-radius: 16px;
+  background: var(--paper-bg);
+  border: 1px solid var(--border-2);
+  color: var(--text-2);
+}
+.paper-head { text-align: center; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+.paper-head b { display: block; font-size: 1.05rem; color: var(--heading); }
+.paper-head span { font-size: .86rem; color: var(--muted); }
+.ex-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 20px 0 6px; font-weight: 700; color: var(--heading); font-size: 1.02rem; }
+.ex-head .pts { font: 600 .74rem var(--mono); padding: 2px 8px; border-radius: 7px; color: var(--orange-text); background: rgba(var(--orange), .1); border: 1px solid rgba(var(--orange), .3); }
+.paper ol { margin: 6px 0; }
+.timer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+.timer-val { font: 700 1.6rem var(--mono); color: var(--heading); min-width: 104px; font-variant-numeric: tabular-nums; }
+.timer-val.is-low { color: rgb(var(--red)); }
+.timer .btn { padding: 8px 14px; font-size: .84rem; }
+
+/* ---- Auto-test / Corrections / Traces ---- */
+.quiz-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 12px 0 8px; }
+.quiz-bar p { margin: 0; }
+.quiz-toggle-all {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font: 600 .78rem var(--font);
+  color: var(--text-2);
+  background: rgba(var(--ink), .04);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.quiz-toggle-all:hover, .quiz-toggle-all:focus-visible { outline: none; color: var(--violet-text); border-color: rgba(var(--violet), .45); background: rgba(var(--violet), .08); }
 .quiz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 14px 0; }
 .quiz details {
   border-radius: 14px; border: 1px solid var(--border); background: rgba(var(--ink), .025);
   transition: border-color .25s, background .25s;
 }
 .quiz details[open] { border-color: rgba(var(--green), .35); background: rgba(var(--green), .04); }
+.quiz details::details-content { interpolate-size: allow-keywords; overflow: clip; contain: layout; }
+.quiz details:not([open])::details-content { block-size: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .quiz details::details-content { transition: block-size .28s ease, content-visibility .28s ease allow-discrete; }
+}
 .quiz summary {
   list-style: none; cursor: pointer;
   display: flex; gap: 12px; align-items: baseline;
@@ -768,8 +850,15 @@ td strong { color: var(--heading); }
 .quiz summary .qn { flex-shrink: 0; font: 700 .74rem var(--mono); color: rgb(var(--violet)); }
 .quiz summary .chev { margin-left: auto; flex-shrink: 0; color: var(--muted); transition: transform .3s; }
 .quiz details[open] summary .chev { transform: rotate(90deg); color: rgb(var(--green)); }
-.quiz .answer { padding: 0 16px 14px 46px; color: var(--text-2); font-size: .92rem; }
-.quiz .answer p { margin: 4px 0; }
+.quiz .answer { padding: 0 18px 16px 46px; color: var(--text-2); font-size: .92rem; }
+.quiz .answer p { margin: 5px 0; }
+.quiz .answer h4 { margin: 14px 0 4px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--violet)); }
+.pt { display: inline-block; margin-left: 6px; font: 700 .7rem var(--mono); padding: 1px 6px; border-radius: 6px; color: var(--green-text); background: rgba(var(--green), .12); border: 1px solid rgba(var(--green), .3); vertical-align: 1px; }
+.trace-item { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: rgba(var(--ink), .02); }
+.trace-item .trace-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 4px; font-weight: 700; color: var(--heading); font-size: .96rem; }
+.trace-item .trace-head .qn { font: 700 .74rem var(--mono); padding: 2px 7px; border-radius: 7px; color: rgb(var(--violet)); background: rgba(var(--violet), .12); border: 1px solid rgba(var(--violet), .28); }
+.trace-item .code { margin: 10px 0; }
+.trace-item > details { margin: 0; }
 
 /* ---- Fin ---- */
 .endcard {
@@ -791,9 +880,14 @@ td strong { color: var(--heading); }
 }
 @keyframes shimmer { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @keyframes frameIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes barIn { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ══════════ RESPONSIVE ══════════ */
 @media (max-width: 1024px) {
+  .bg .orb { animation: none; will-change: auto; }
+  .hero h1 { animation: none; }
+  .notion { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 10px 24px -18px rgba(0, 0, 0, .7); }
+  html.js-anim .notion:not(.is-visible) { opacity: 1; transform: none; }
   /* z-index auto : le menu (dans .layout) peut passer au-dessus du voile sombre */
   .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 16px 80px; z-index: auto; }
   .menu-btn { display: grid; }
@@ -805,7 +899,6 @@ td strong { color: var(--heading); }
     overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
     margin: 0; padding: 18px 16px 26px;
     background: var(--menu-bg);
-    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--border);
     box-shadow: 0 28px 50px -24px rgba(0, 0, 0, .7);
     opacity: 0; visibility: hidden; transform: translateY(-10px);
@@ -831,9 +924,12 @@ td strong { color: var(--heading); }
   .back-link { padding: 7px 9px; }
   :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
   .notion { padding: 20px 16px 18px; border-radius: 18px; }
+  .paper { padding: 20px 16px; }
   .code { margin-left: -6px; margin-right: -6px; }
   .code pre { padding: 14px 14px 16px; font-size: .78rem; }
   .cheat, .compare, .traps, .callstack, .ds-demo { grid-template-columns: minmax(0, 1fr); }
+  .bar { grid-template-columns: minmax(0, 1fr) 70px; }
+  .bar-track { grid-column: 1 / -1; grid-row: 2; }
   .uml-wrap { grid-template-columns: minmax(0, 1fr); }
   .rel { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .chapter { margin-top: 56px; }
@@ -877,9 +973,10 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
 /* ══════════ IMPRESSION ══════════ */
 @media print {
-  .menu-backdrop, .bg, .topbar, .toc, .search, .search-status, .master-btn, .copy-btn, .hero-actions, .endcard .hero-actions { display: none !important; }
+  .menu-backdrop, .bg, .topbar, .toc, .search, .search-status, .master-btn, .copy-btn, .timer, .quiz-toggle-all, .hero-actions, .endcard .hero-actions { display: none !important; }
   html, body { background: #fff; color: #111; }
   .layout { display: block; padding: 0; }
+  .chapter .notion { content-visibility: visible !important; }
   .notion, .code, .callout, .table-wrap { break-inside: avoid; box-shadow: none; }
   html.js-anim .notion:not(.is-visible) { opacity: 1; transform: none; }
 }
@@ -911,7 +1008,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     </button>
     <span class="mastery-pill" title="Chapitres marqués comme maîtrisés">
       <svg class="mastery-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="track" cx="12" cy="12" r="10"/><circle class="value" id="masteryRing" cx="12" cy="12" r="10"/></svg>
-      <span id="masteryCount">0/9</span><span class="lbl">&nbsp;maîtrisés</span>
+      <span id="masteryCount">0/10</span><span class="lbl">&nbsp;maîtrisés</span>
     </span>
     <button type="button" class="theme-btn menu-btn" id="menuBtn" aria-label="Ouvrir le sommaire" aria-expanded="false" aria-controls="toc" title="Sommaire">
       <svg class="i-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -928,15 +1025,16 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
   <nav class="toc" id="toc" aria-label="Sommaire du cours">
     <p class="toc-head">Sommaire</p>
     <ol>
-      <li><a href="#ch0"><span class="toc-num">00</span>Rappels A1 express<span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
-      <li><a href="#ch1"><span class="toc-num">01</span>Penser objet &amp; UML<span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
-      <li><a href="#ch2"><span class="toc-num">02</span>Anatomie d'une classe<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
-      <li><a href="#ch3"><span class="toc-num">03</span>Objets &amp; surcharges<span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
-      <li><a href="#ch4"><span class="toc-num">04</span>Récursivité<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
-      <li><a href="#ch5"><span class="toc-num">05</span>Collections<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
-      <li><a href="#ch6"><span class="toc-num">06</span>Fichiers &amp; exceptions<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
-      <li><a href="#ch7"><span class="toc-num">07</span>Héritage &amp; polymorphisme<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
-      <li><a href="#ch8"><span class="toc-num">08</span>Sprint final<span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a href="#ch0"><span class="toc-num">00</span>Rappels A1, enum &amp; matrices<span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a href="#ch1"><span class="toc-num">01</span>Penser objet &amp; UML<span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a href="#ch2"><span class="toc-num">02</span>Anatomie d'une classe<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a href="#ch3"><span class="toc-num">03</span>Objets, architecture &amp; surcharges<span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a href="#ch4"><span class="toc-num">04</span>Récursivité &amp; dichotomie<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a href="#ch5"><span class="toc-num">05</span>Collections<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a href="#ch6"><span class="toc-num">06</span>Fichiers CSV &amp; exceptions<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a href="#ch7"><span class="toc-num">07</span>Héritage &amp; polymorphisme<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a href="#ch8"><span class="toc-num">08</span>Pièges, cours &amp; traces<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a href="#ch9"><span class="toc-num">09</span>Partiel : sujet blanc &amp; drills<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
     </ol>
     <p class="toc-foot"><b>★</b> = chapitre prioritaire pour le partiel.<br>Raccourci : <code>/</code> pour chercher.</p>
   </nav>
@@ -947,10 +1045,10 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     <section class="hero" aria-labelledby="titre-cours">
       <div class="hero-chips">
         <span class="chip"><i></i>A2 · 2026-2027</span>
-        <span class="chip orange"><i></i>CC2 &amp; partiel</span>
+        <span class="chip orange"><i></i>Partiel final · 40 % · Code C# sur PC</span>
       </div>
       <h1 id="titre-cours">POO en C#</h1>
-      <p class="hero-lead">Module de révision pour te préparer au <strong>CC n°2</strong> et au <strong>partiel de POO en C#</strong>, en environ <strong>50 minutes</strong> de lecture.</p>
+      <p class="hero-lead">Révision complète et ciblée pour le <strong>partiel final pratique de POO en C# sur ordinateur</strong> (exercices de code en direct) : tout le programme CM1–CM6, les patrons des TD1–14 et du Problème Boogle, la banque de bugs/traces et un <strong>sujet blanc pratique chronométré 1h30</strong>.</p>
 
       <div class="hero-actions">
         <a class="btn btn-primary" href="#ch0">
@@ -959,15 +1057,19 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         </a>
         <a class="btn btn-ghost" href="#ch8">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
-          Pièges &amp; auto-test
+          Pièges &amp; traces
+        </a>
+        <a class="btn btn-ghost" href="#ch9">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Sujet blanc 1h30
         </a>
       </div>
 
-      <div class="search" role="search">
+      <search class="search">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="search" type="search" placeholder="Chercher une notion : StreamReader, override, Stack, terminale…" autocomplete="off" aria-label="Chercher une notion dans le cours" />
+        <input id="search" type="search" placeholder="Chercher : StreamReader, override, enum, NPI, CSV, base, dichotomie…" autocomplete="off" aria-label="Chercher une notion dans le cours" />
         <kbd aria-hidden="true">/</kbd>
-      </div>
+      </search>
       <p class="search-status" id="searchStatus" aria-live="polite"></p>
     </section>
 
@@ -977,9 +1079,9 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     <section class="chapter" id="ch0" data-num="0" aria-labelledby="ch0-t">
       <header class="chapter-head">
         <span class="chapter-num" aria-hidden="true">00</span>
-        <p class="chapter-kicker">Rappels A1 · ce qu'on oublie toujours</p>
-        <h2 id="ch0-t">Rappels A1 express</h2>
-        <p class="chapter-lead">Pas de cours de syntaxe ici : seulement les fondamentaux de l'an dernier qui font perdre des points en A2.</p>
+        <p class="chapter-kicker">Rappels A1 · enum &amp; matrices d'examen</p>
+        <h2 id="ch0-t">Rappels A1, enum &amp; matrices</h2>
+        <p class="chapter-lead">Les fondamentaux de A1 qui font perdre des points en A2, plus les <code>enum</code> et les patrons matrices 2D des annales.</p>
       </header>
 
       <article class="notion">
@@ -1126,6 +1228,92 @@ for (int i = 0; i < grille.GetLength(0); i++)        // lignes
 Compte[] comptes = new Compte[3];   // 3 cases… qui valent toutes null !
 comptes[0] = new Compte(1, 500);    // il faut créer chaque objet avec new
         </script>
+        <h4>Patrons matrices 2D d'examen <span class="tag-mini">annales</span></h4>
+        <div class="code-tabs">
+          <script type="text/x-csharp" data-tab="Diagonales (2015)">
+// 0 sur la diagonale principale et l'anti-diagonale, 1 ailleurs
+static int[,] RemplirMatrice(int n)
+{
+    int[,] m = new int[n, n];
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            m[i, j] = (i == j || i + j == n - 1) ? 0 : 1;
+    return m;
+}
+          </script>
+          <script type="text/x-csharp" data-tab="Sommes & négatifs (2018)">
+// Indice de la ligne de somme maximale (marche même si TOUT est négatif)
+static int IndiceLigneMax(int[,] m)
+{
+    int iMax = 0;
+    int sommeMax = int.MinValue;              // ⚠ JAMAIS 0 si des valeurs négatives !
+    for (int i = 0; i < m.GetLength(0); i++)
+    {
+        int somme = 0;
+        for (int j = 0; j < m.GetLength(1); j++)
+            somme += m[i, j];
+        if (somme > sommeMax) { sommeMax = somme; iMax = i; }
+    }
+    return iMax;
+}
+          </script>
+          <script type="text/x-csharp" data-tab="8 voisins (Boogle)">
+// Parcourir les 8 cases adjacentes à (i, j) sans sortir de la grille
+int n = grille.GetLength(0), m = grille.GetLength(1);
+for (int di = -1; di <= 1; di++)
+{
+    for (int dj = -1; dj <= 1; dj++)
+    {
+        if (di == 0 && dj == 0) continue;     // ignore la case courante
+        int ni = i + di, nj = j + dj;
+        if (ni >= 0 && ni < n && nj >= 0 && nj < m)
+        {
+            // grille[ni, nj] est un voisin valide
+        }
+    }
+}
+          </script>
+          <script type="text/x-csharp" data-tab="Bloc 3×3 (Sudoku 2015)">
+// Coin haut-gauche du bloc 3×3 contenant la case (x, y)
+int debL = (x / 3) * 3;
+int debC = (y / 3) * 3;
+for (int i = debL; i < debL + 3; i++)
+    for (int j = debC; j < debC + 3; j++)
+    {
+        int val = grille[i, j];
+        if (val != 0) interdit[val - 1] = true;
+    }
+          </script>
+        </div>
+        <div class="callout trap"><div><span class="callout-title">Piège annale 17-18</span>Initialiser <code>int max = 0;</code> échoue dès que toutes les sommes sont négatives (ex. <code>{-3, -1, -5}</code> renvoie l'indice <code>0</code> par défaut au lieu du max <code>-1</code>). Initialise toujours avec la <strong>1<sup>re</sup> valeur</strong> (<code>tab[0]</code>) ou <code>int.MinValue</code>.</div></div>
+      </article>
+
+      <article class="notion">
+        <h3>Types énumérés (<code>enum</code>) &amp; <code>struct</code> vs <code>class</code> <span class="tag-mini">annales</span></h3>
+        <p>Un <code>enum</code> définit une liste fermée de constantes nommées (entières sous le capot : <code>0, 1, 2…</code>). Très présent dans les annales : <code>Sigle</code> (cartes 2015), <code>Services</code> / <code>Statuts</code> (hôpital 2016).</p>
+        <script type="text/x-csharp" data-title="enum & cast explicite">
+enum Services { Cardiologie, Chirurgie, Maternite, Geriatrie }   // 0, 1, 2, 3
+
+Services s = Services.Chirurgie;
+int indice = (int)s;                      // 1 — cast explicite obligatoire
+Services s2 = (Services)2;                // Services.Maternite
+// int x = s;                             // ✘ erreur de compilation sans (int)
+
+// Très utile pour indexer un tableau / une matrice :
+int[] nbChambresLibres = new int[4];
+nbChambresLibres[(int)Services.Cardiologie] = 3;
+Console.WriteLine(s);                     // affiche "Chirurgie"
+        </script>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th><code>struct</code> (ex. TD1-2 ex. 1)</th><th><code>class</code> (POO)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Catégorie</strong></td><td>Type <strong>valeur</strong> (pile)</td><td>Type <strong>référence</strong> (tas + référence en pile)</td></tr>
+              <tr><td><strong>Affectation <code>b = a</code></strong></td><td>Copie indépendante de tous les champs</td><td>Deux références vers le <strong>même</strong> objet</td></tr>
+              <tr><td><strong>Héritage</strong></td><td>Impossible</td><td>Supporté (classe mère / filles)</td></tr>
+            </tbody>
+          </table>
+        </div>
       </article>
 
       <article class="notion">
@@ -1192,7 +1380,7 @@ t[j] = tmp;         // 3. restaurer
         <p>En programmation <strong>séquentielle</strong> (A1), les données circulent entre des fonctions. Dès que le programme grossit (gestion de comptes bancaires, de dossiers médicaux…), ça devient ingérable.</p>
         <div class="compare">
           <div class="bad">
-            <h5>Séquentiel : les limites</h5>
+            <h4>Séquentiel : les limites</h4>
             <ul>
               <li>Données du client mélangées à celles du compte</li>
               <li>Débogage difficile : il faut suivre les enchaînements d'appels</li>
@@ -1201,7 +1389,7 @@ t[j] = tmp;         // 3. restaurer
             </ul>
           </div>
           <div class="good">
-            <h5>Objet : la solution</h5>
+            <h4>Objet : la solution</h4>
             <ul>
               <li>Chaque <strong>objet</strong> regroupe <strong>ses données + ses actions</strong></li>
               <li>Les objets <strong>interagissent</strong> entre eux (Client, Compte, Banque)</li>
@@ -1250,6 +1438,7 @@ t[j] = tmp;         // 3. restaurer
             <div><b>:</b><span><code>nom : type</code> ; pour une opération <code>Nom(params) : typeRetour</code></span></div>
           </div>
         </div>
+        <div class="callout info"><div><span class="callout-title">QCM · Vues statique vs dynamique (CM1)</span><ul><li><strong>Vue statique</strong> : diagrammes de <em>classes</em>, d'<em>objets</em>, de <em>cas d'utilisation</em>, de <em>déploiement</em>.</li><li><strong>Vue dynamique</strong> : diagrammes de <em>séquence</em>, de <em>collaboration</em>, d'<em>activités</em>.</li></ul></div></div>
       </article>
 
       <article class="notion">
@@ -1327,6 +1516,7 @@ public class Banque
           <li>Vérifie que <strong>chaque besoin</strong> de l'énoncé est couvert par une méthode.</li>
         </ol>
         <div class="callout exam"><div><span class="callout-title">Barème du Problème</span>Programme fonctionnel 5 pts · <strong>diagramme des classes 3 pts</strong> · <strong>bon choix des conteneurs 2 pts</strong> · questions 10 pts. Un diagramme propre et une bonne collection = 5 points « faciles ».</div></div>
+        <div class="callout tip"><div><span class="callout-title">Déduire une classe depuis un Main imposé (annales)</span><p>En examen, lis chaque ligne du <code>Main</code> fourni comme une spécification exacte :</p><ul><li><code>new Carte("rouge", 11, Sigle.Coeur)</code> → constructeur <code>public Carte(string, int, Sigle)</code>.</li><li><code>c1.Valeur</code> → propriété <code>public int Valeur { get; }</code> (lecture).</li><li><code>Atome.NbAtomes</code> → propriété <code>public static int NbAtomes { get; }</code>.</li><li><code>v1.CalculeTTC()</code> → méthode d'instance sans paramètre.</li></ul></div></div>
       </article>
     </section>
 
@@ -1414,6 +1604,7 @@ public class Article
           <div><code>: this(nom, "", tel)</code><span>Un constructeur peut en <strong>appeler un autre</strong> de la même classe (évite de dupliquer).</span></div>
         </div>
         <div class="callout tip"><div><span class="callout-title">this</span><code>this</code> désigne l'objet courant. Indispensable quand le paramètre a <strong>le même nom</strong> que l'attribut : <code>this.nom = nom;</code> (sinon on s'affecte le paramètre à lui-même).</div></div>
+        <div class="callout exam"><div><span class="callout-title">Vocabulaire exact des QCM (partiel 17-18)</span><ul><li><strong>Attribut d'instance</strong> = <em>variable d'instance</em> = <em>champ</em> (propre à chaque objet).</li><li><strong>Attribut de classe</strong> = <em>variable de classe</em> = <em>membre partagé</em> (<code>static</code>).</li><li>Un constructeur a le <strong>même nom exact</strong> que la classe (sensible à la casse : <code>Test</code> ≠ <code>test</code>) et <strong>aucun type de retour</strong> (ni <code>int</code>, ni <code>void</code>).</li></ul></div></div>
       </article>
 
       <article class="notion">
@@ -1531,8 +1722,8 @@ Console.WriteLine(c.toString());           // il faut l'appeler explicitement
         <h3>Le principe d'encapsulation</h3>
         <p>Les attributs sont <strong>privés</strong> et ne sont accessibles <strong>que</strong> via les propriétés et méthodes que la classe propose. Résultat : l'objet <strong>garantit l'intégrité</strong> de ses données (pas de population négative, pas de solde modifié n'importe comment).</p>
         <div class="compare">
-          <div class="bad"><h5>Sans encapsulation</h5><ul><li><code>public double solde;</code></li><li><code>c.solde = -5000;</code> → incohérent, personne ne l'empêche</li></ul></div>
-          <div class="good"><h5>Avec encapsulation</h5><ul><li><code>private double solde;</code> + méthodes <code>Crediter</code> / <code>Debiter</code></li><li>Le débit vérifie le solde avant d'agir</li></ul></div>
+          <div class="bad"><h4>Sans encapsulation</h4><ul><li><code>public double solde;</code></li><li><code>c.solde = -5000;</code> → incohérent, personne ne l'empêche</li></ul></div>
+          <div class="good"><h4>Avec encapsulation</h4><ul><li><code>private double solde;</code> + méthodes <code>Crediter</code> / <code>Debiter</code></li><li>Le débit vérifie le solde avant d'agir</li></ul></div>
         </div>
       </article>
     </section>
@@ -1541,9 +1732,9 @@ Console.WriteLine(c.toString());           // il faut l'appeler explicitement
     <section class="chapter" id="ch3" data-num="3" aria-labelledby="ch3-t">
       <header class="chapter-head">
         <span class="chapter-num" aria-hidden="true">03</span>
-        <p class="chapter-kicker">CM2 · TD3-4</p>
-        <h2 id="ch3-t">Objets en mémoire &amp; surcharges</h2>
-        <p class="chapter-lead">Ce que fait vraiment <code>new</code>, pourquoi <code>==</code> trompe, tableaux d'objets, surcharge de méthodes et d'opérateurs.</p>
+        <p class="chapter-kicker">CM2 · TD3-4 · TD7-8 · Annales</p>
+        <h2 id="ch3-t">Objets, architecture &amp; surcharges</h2>
+        <p class="chapter-lead">Ce que fait vraiment <code>new</code>, pourquoi <code>==</code> trompe, délégation multi-classes, tableaux d'objets et surcharges.</p>
       </header>
 
       <article class="notion">
@@ -1551,14 +1742,14 @@ Console.WriteLine(c.toString());           // il faut l'appeler explicitement
         <p><code>Client c;</code> déclare une <strong>coquille vide</strong> (référence <code>null</code>). C'est <code>new</code> qui <strong>construit</strong> l'objet dans le <strong>tas</strong> et renvoie sa <strong>référence</strong>, stockée dans la <strong>pile</strong>.</p>
         <div class="mem" aria-label="Schéma : deux variables de la pile pointent vers le même objet du tas, une troisième vers une copie">
           <div class="mem-col">
-            <h5>Pile (variables)</h5>
+            <h4>Pile (variables)</h4>
             <div class="mem-var">c1 <b>→ #1</b></div>
             <div class="mem-var">c2 <b>→ #1</b></div>
             <div class="mem-var">c3 <b class="alt">→ #2</b></div>
           </div>
           <svg class="mem-arrows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
           <div class="mem-col">
-            <h5>Tas (objets)</h5>
+            <h4>Tas (objets)</h4>
             <div class="mem-obj"><span class="t">#1 · Client</span>nom = "Dupont"<br>tel = "0799…"</div>
             <div class="mem-obj alt"><span class="t">#2 · Client (copie)</span>nom = "Dupont"<br>tel = "0601…"</div>
           </div>
@@ -1620,6 +1811,104 @@ public void TrierParIdentifiant()                        // tri par sélection
       </article>
 
       <article class="notion">
+        <h3>Architecture multi-classes : délégation &amp; tableaux parallèles <span class="tag-mini">TD7-8 · annales</span></h3>
+        <p>Dans les gros exercices (TD7-8 Labyrinthe, Annales 2016/2018, Problème Boogle), les objets collaborent : un objet en <strong>possède</strong> d'autres et leur <strong>délègue</strong> les vérifications.</p>
+        <div class="code-tabs">
+          <script type="text/x-csharp" data-tab="Labyrinthe (TD7-8)">
+class Position
+{
+    public int Ligne { get; }
+    public int Colonne { get; }
+    public Position(int ligne, int colonne) { Ligne = ligne; Colonne = colonne; }
+    public bool EstEgale(Position p) { return p != null && Ligne == p.Ligne && Colonne == p.Colonne; }
+}
+
+class Labyrinthe
+{
+    private int[,] matrice;                    // 0 vide, 1 mur, 2 départ, 3 arrivée, 4 passage
+    public Position Depart { get; private set; }
+    public Position Arrivee { get; private set; }
+
+    public bool EstUnMur(Position p)    { return matrice[p.Ligne, p.Colonne] == 1; }
+    public bool EstOccupee(Position p)  { return matrice[p.Ligne, p.Colonne] == 4; }
+    public bool MarquerPassage(Position p)
+    {
+        if (EstUnMur(p) || EstOccupee(p)) return false;
+        matrice[p.Ligne, p.Colonne] = 4;
+        return true;
+    }
+}
+
+class Personnage
+{
+    private Labyrinthe laby;                   // agrégation : le personnage connaît le labyrinthe
+    private Position courante;
+    public Personnage(Labyrinthe laby) { this.laby = laby; courante = laby.Depart; }
+    public bool EstArrivee() { return courante.EstEgale(laby.Arrivee); }
+}
+          </script>
+          <script type="text/x-csharp" data-tab="Atome / Molecule (2018)">
+class Atome
+{
+    private string nom, symbole;
+    private int masse;
+    private static int nbAtomes = 0;
+
+    public Atome(string nom, string symbole, int masse)
+    {
+        this.nom = nom; this.symbole = symbole; this.masse = masse;
+        nbAtomes++;
+    }
+    public int Masse { get { return masse; } }
+    public static int NbAtomes { get { return nbAtomes; } }
+    public bool Equals(Atome a) { return a != null && nom == a.nom; }
+    public override string ToString() { return $"{nom} ({symbole}, {masse})"; }
+}
+
+class Molecule
+{
+    private string nom;
+    private Atome[] atomes;                    // tableaux parallèles : même indice i
+    private int[] quantites;
+
+    public Molecule(string nom, Atome[] atomes, int[] quantites)
+    {
+        this.nom = nom;
+        if (atomes.Length == quantites.Length) { this.atomes = atomes; this.quantites = quantites; }
+    }
+    public int MasseMolecule()
+    {
+        int masse = 0;
+        for (int i = 0; i < atomes.Length; i++)
+            masse += atomes[i].Masse * quantites[i];
+        return masse;
+    }
+}
+          </script>
+          <script type="text/x-csharp" data-tab="Hopital / Medecin (2016)">
+// Références croisées : Hopital contient Patient[,] ; Medecin connaît son Hopital
+public bool Entree(Patient p)
+{
+    Services s = p.Service;
+    if (nbChambresLibres[(int)s] <= 0) return false;
+    for (int j = 0; j < nbChambres; j++)
+    {
+        if (patients[(int)s, j] == null)       // ⚠ tester null AVANT d'appeler une méthode !
+        {
+            patients[(int)s, j] = p;
+            nbChambresLibres[(int)s]--;
+            p.Hospitalise = true;
+            return true;
+        }
+        if (patients[(int)s, j].Equals(p)) return false;
+    }
+    return false;
+}
+          </script>
+        </div>
+      </article>
+
+      <article class="notion">
         <h3>Surcharge de méthodes</h3>
         <p>Plusieurs méthodes peuvent porter le <strong>même nom</strong> si leurs <strong>paramètres diffèrent</strong> (nombre ou types). C# choisit la bonne selon les arguments. Marche aussi pour les constructeurs et les méthodes <code>static</code>.</p>
         <script type="text/x-csharp" data-title="Surcharge">
@@ -1639,6 +1928,8 @@ forme.Aire(2.0, 5.0);  // 2e version
         <script type="text/x-csharp" data-title="Opérateurs">
 public static bool operator ==(Compte a, Compte b)
 {
+    if (ReferenceEquals(a, b)) return true;             // même référence ou tous deux null
+    if (a is null || b is null) return false;           // évite NullReferenceException
     return a.numero == b.numero;
 }
 public static bool operator !=(Compte a, Compte b)     // OBLIGATOIRE si on définit ==
@@ -1662,9 +1953,9 @@ Point somme = pA + pB;
     <section class="chapter" id="ch4" data-num="4" aria-labelledby="ch4-t">
       <header class="chapter-head">
         <span class="chapter-num" aria-hidden="true">04</span>
-        <p class="chapter-kicker">CM3 · TD5-6 <span class="prio">★ Priorité examen</span></p>
-        <h2 id="ch4-t">La récursivité</h2>
-        <p class="chapter-lead">Une fonction qui s'appelle elle-même sur un problème plus petit. Classique vs terminale, pile d'appels, mémoïsation, diviser pour régner.</p>
+        <p class="chapter-kicker">CM3 · TD5-6 · Problème Boogle <span class="prio">★ Priorité examen</span></p>
+        <h2 id="ch4-t">Récursivité &amp; dichotomie</h2>
+        <p class="chapter-lead">Classique vs terminale, pile d'appels, mémoïsation, diviser pour régner, recherche dichotomique récursive et backtracking sur grille.</p>
       </header>
 
       <article class="notion">
@@ -1921,6 +2212,47 @@ static void Fusion(int[] t, int deb, int milieu, int fin)
       </article>
 
       <article class="notion">
+        <h3>Recherche dichotomique &amp; backtracking sur grille <span class="tag-mini">Boogle · examen</span></h3>
+        <p>Deux méthodes récursives phares du Problème Boogle 2026-2027 et des partiels : chercher un mot dans un tableau <strong>trié</strong> en <code>O(log n)</code>, et explorer les 8 voisins d'une grille sans réutiliser deux fois la même case.</p>
+        <div class="code-tabs">
+          <script type="text/x-csharp" data-tab="RechDichoRecursif">
+// Précondition : tab est TRIÉ par ordre alphabétique !
+// Appel initial : RechDichoRecursif(mots, "CHIEN", 0, mots.Length - 1)
+static bool RechDichoRecursif(string[] tab, string mot, int deb, int fin)
+{
+    if (deb > fin) return false;                    // intervalle vide : absent
+    int milieu = (deb + fin) / 2;
+    int cmp = string.Compare(mot, tab[milieu], StringComparison.OrdinalIgnoreCase);
+    if (cmp == 0) return true;                      // trouvé !
+    if (cmp < 0)  return RechDichoRecursif(tab, mot, deb, milieu - 1);
+    return RechDichoRecursif(tab, mot, milieu + 1, fin);
+}
+// Complexité : O(log n) — divise l'intervalle par 2 à chaque appel (terminale)
+          </script>
+          <script type="text/x-csharp" data-tab="Backtracking 2D">
+// Teste si 'mot' à partir de l'indice 'k' peut être formé depuis (i, j)
+static bool Cherche(char[,] grille, bool[,] visite, string mot, int k, int i, int j)
+{
+    int n = grille.GetLength(0), m = grille.GetLength(1);
+    if (i < 0 || i >= n || j < 0 || j >= m) return false;  // hors grille
+    if (visite[i, j] || grille[i, j] != mot[k]) return false;
+    if (k == mot.Length - 1) return true;                  // dernière lettre trouvée !
+
+    visite[i, j] = true;                                   // 1. marquer la case utilisée
+    for (int di = -1; di <= 1; di++)
+        for (int dj = -1; dj <= 1; dj++)
+            if ((di != 0 || dj != 0) &&
+                Cherche(grille, visite, mot, k + 1, i + di, j + dj))
+                return true;
+    visite[i, j] = false;                                  // 2. DÉMARQUER en revenant !
+    return false;
+}
+          </script>
+        </div>
+        <div class="callout trap"><div><span class="callout-title">Deux pièges classiques</span><ul><li>Dichotomie : passer <code>tab.Length</code> au lieu de <code>tab.Length - 1</code> provoque un <code>IndexOutOfRangeException</code> si le mot est plus grand que le dernier élément.</li><li>Backtracking : oublier <code>visite[i, j] = false;</code> bloque la case pour les autres chemins possibles !</li></ul></div></div>
+      </article>
+
+      <article class="notion">
         <h3>Méthode pour écrire n'importe quelle fonction récursive</h3>
         <ol>
           <li><strong>Cas d'arrêt</strong> : quel est le cas trivial ? (tableau parcouru, <code>n == 0</code>, <code>deb &gt;= fin</code>…)</li>
@@ -1937,7 +2269,7 @@ static void Fusion(int[] t, int deb, int milieu, int fin)
     <section class="chapter" id="ch5" data-num="5" aria-labelledby="ch5-t">
       <header class="chapter-head">
         <span class="chapter-num" aria-hidden="true">05</span>
-        <p class="chapter-kicker">CM « Collections » · TD9-10 <span class="prio">★ Priorité examen</span></p>
+        <p class="chapter-kicker">CM « Collections » (Cours_4) · TD11-12 <span class="prio">★ Priorité examen</span></p>
         <h2 id="ch5-t">Les collections</h2>
         <p class="chapter-lead">Des conteneurs dont la taille varie : <code>ArrayList</code>, <code>Stack</code>, <code>Queue</code>, <code>List&lt;T&gt;</code>, <code>Dictionary</code>… et comment choisir le bon.</p>
       </header>
@@ -1999,7 +2331,7 @@ foreach (object o in liste)            // parcours d'une liste hétérogène
         <h3>Pile (<code>Stack</code>, LIFO) &amp; file (<code>Queue</code>, FIFO)</h3>
         <div class="ds-demo">
           <div class="ds-box">
-            <h5>Stack · dernier entré, premier sorti</h5>
+            <h4>Stack · dernier entré, premier sorti</h4>
             <div class="ds-stack">
               <span class="ds-cell top">3 ← sommet</span>
               <span class="ds-cell">2</span>
@@ -2008,7 +2340,7 @@ foreach (object o in liste)            // parcours d'une liste hétérogène
             <div class="ds-ops"><b>Push</b>(x) empile · <b>Pop</b>() dépile et renvoie<br><b>Peek</b>() regarde le sommet sans retirer</div>
           </div>
           <div class="ds-box">
-            <h5>Queue · premier entré, premier sorti</h5>
+            <h4>Queue · premier entré, premier sorti</h4>
             <div class="ds-queue">
               <span class="ds-cell head">Alice</span>
               <span class="ds-cell">Bob</span>
@@ -2036,6 +2368,71 @@ p.Push(42);
 int y = (int)p.Pop();
         </script>
         <div class="callout trap"><div><span class="callout-title">Piège</span><code>Pop()</code>, <code>Dequeue()</code> ou <code>Peek()</code> sur une collection <strong>vide</strong> → <strong>InvalidOperationException</strong>. Vérifie <code>Count &gt; 0</code> avant.</div></div>
+      </article>
+
+      <article class="notion">
+        <h3>Patrons classiques sur <code>Stack</code> &amp; <code>Queue</code> <span class="tag-mini">TD11-12</span></h3>
+        <p>Trois exercices récurrents en TD et en partiel pour tester si tu maîtrises LIFO et FIFO.</p>
+        <div class="code-tabs">
+          <script type="text/x-csharp" data-tab="NPI (ex. 4)">
+// Notation Polonaise Inversée : chaque opérateur dépile 2 valeurs !
+// "3,3,+,3,+,4,*,2,/" → ((3 + 3 + 3) * 4) / 2 = 18
+// ⚠ "3,3,3,+,4,*,2,/" (typo fréquente d'énoncé) vaut ((3+3)*4)/2 = 12 (le 1er 3 reste sur la pile) !
+static double EvaluerNPI(string expr)
+{
+    Stack<double> pile = new Stack<double>();
+    foreach (string brut in expr.Split(','))
+    {
+        string tok = brut.Trim();
+        if (double.TryParse(tok, out double n))
+        {
+            pile.Push(n);
+        }
+        else if (pile.Count >= 2)
+        {
+            double b = pile.Pop();        // ⚠ 1er Pop = opérande de DROITE !
+            double a = pile.Pop();        // 2e Pop = opérande de GAUCHE !
+            switch (tok)
+            {
+                case "+": pile.Push(a + b); break;
+                case "-": pile.Push(a - b); break;
+                case "*": pile.Push(a * b); break;
+                case "/":
+                    if (b == 0) throw new DivideByZeroException();
+                    pile.Push(a / b); break;
+            }
+        }
+    }
+    return pile.Pop();
+}
+          </script>
+          <script type="text/x-csharp" data-tab="Mélanger 2 piles (ex. 3)">
+static Stack<int> Melange(Stack<int> p1, Stack<int> p2, Random rnd)
+{
+    Stack<int> res = new Stack<int>();
+    while (p1.Count > 0 || p2.Count > 0)
+    {
+        if (p1.Count == 0)      res.Push(p2.Pop());
+        else if (p2.Count == 0) res.Push(p1.Pop());
+        else if (rnd.Next(2) == 0) res.Push(p1.Pop());
+        else                       res.Push(p2.Pop());
+    }
+    return res;                           // p1 et p2 sont vides à la fin
+}
+          </script>
+          <script type="text/x-csharp" data-tab="Guichet Queue (ex. 5)">
+Queue<CompteBancaire> file = new Queue<CompteBancaire>();
+file.Enqueue(new CompteBancaire("Dupont", 500));   // arrivée en fin de file
+file.Enqueue(new CompteBancaire("Martin", 800));
+
+while (file.Count > 0)
+{
+    CompteBancaire client = file.Dequeue();        // 1er arrivé, 1er servi
+    banque.AjouterCompte(client);
+}
+          </script>
+        </div>
+        <div class="callout trap"><div><span class="callout-title">Piège NPI</span>Pour <code>"10,3,-"</code>, le premier <code>Pop()</code> donne <code>3</code> (<code>b</code>), le second donne <code>10</code> (<code>a</code>). Écrire <code>pile.Pop() - pile.Pop()</code> renvoie <code>3 - 10 = -7</code> au lieu de <code>7</code> !</div></div>
       </article>
 
       <article class="notion">
@@ -2090,9 +2487,9 @@ for (int i = numeros.Count - 1; i >= 0; i--)       // À L'ENVERS
         <script type="text/x-csharp" data-title="Annuaire (TD9-10 ex. 2)">
 Dictionary<string, string> annuaire = new Dictionary<string, string>();   // numéro → nom
 
-if (!annuaire.ContainsKey("0601020304"))          // Add plante si la clé existe déjà
+if (!annuaire.ContainsKey("0601020304"))          // Add lève ArgumentException si la clé existe déjà
     annuaire.Add("0601020304", "Dupont");
-annuaire["0699887766"] = "Martin";                // ajoute OU remplace
+annuaire["0699887766"] = "Martin";                // ajoute OU remplace si la clé existe
 
 string nom = annuaire["0601020304"];              // nom à partir du numéro (KeyNotFoundException si absent)
 if (annuaire.TryGetValue("0700000000", out string trouve))
@@ -2118,6 +2515,7 @@ int taille = annuaire.Count;
               <tr><td>Traiter dans l'<strong>ordre d'arrivée</strong> : guichet, file d'attente, impressions</td><td><code>Queue&lt;T&gt;</code></td></tr>
               <tr><td>Retrouver vite un élément par une <strong>clé unique</strong> (numéro, identifiant)</td><td><code>Dictionary&lt;K, V&gt;</code></td></tr>
               <tr><td>Objets de types différents d'une même famille</td><td><code>List&lt;ClasseMère&gt;</code> (héritage, ch. 7) plutôt qu'<code>ArrayList</code></td></tr>
+              <tr><td>Mesurer le temps d'une structure (rapport Boogle)</td><td><code>Stopwatch sw = Stopwatch.StartNew();</code> (<code>System.Diagnostics</code>)</td></tr>
             </tbody>
           </table>
         </div>
@@ -2151,9 +2549,9 @@ nombre.Display();      // Stored value: 25
     <section class="chapter" id="ch6" data-num="6" aria-labelledby="ch6-t">
       <header class="chapter-head">
         <span class="chapter-num" aria-hidden="true">06</span>
-        <p class="chapter-kicker">CM « Fichiers » · TD11-12 <span class="prio">★ Priorité examen</span></p>
-        <h2 id="ch6-t">Fichiers &amp; exceptions</h2>
-        <p class="chapter-lead">Lire et écrire des fichiers texte / CSV, sécuriser le code avec <code>try</code> / <code>catch</code>, obtenir des infos sur un fichier.</p>
+        <p class="chapter-kicker">CM « Fichiers » (Cours_5) · TD13-14 <span class="prio">★ Priorité examen</span></p>
+        <h2 id="ch6-t">Fichiers CSV &amp; exceptions</h2>
+        <p class="chapter-lead">Lire et écrire des fichiers texte / CSV, parser vers des objets, sécuriser le code avec <code>try</code> / <code>catch</code>.</p>
       </header>
 
       <article class="notion">
@@ -2296,10 +2694,112 @@ if (montant < 0) throw new ArgumentException("Le montant doit être positif");
               <tr><td><code>NullReferenceException</code></td><td>méthode appelée sur un objet <code>null</code></td></tr>
               <tr><td><code>DivideByZeroException</code></td><td>division <strong>entière</strong> par 0</td></tr>
               <tr><td><code>InvalidOperationException</code></td><td><code>Pop()</code> sur pile vide, collection modifiée dans un <code>foreach</code></td></tr>
+              <tr><td><code>ArgumentException</code></td><td>paramètre invalide, clé déjà existante dans <code>Dictionary.Add</code></td></tr>
+              <tr><td><code>OverflowException</code></td><td><code>int.Parse</code> sur un nombre trop grand pour un <code>int</code></td></tr>
             </tbody>
           </table>
         </div>
         <div class="callout trap"><div><span class="callout-title">Ordre des catch</span>Un <code>catch (Exception)</code> placé <strong>avant</strong> un <code>catch</code> plus précis attrape tout → erreur de compilation. Le plus précis d'abord.</div></div>
+      </article>
+
+      <article class="notion">
+        <h3>Lire et écrire un CSV en objets (<code>ReadFile</code> / <code>WriteFile</code>) <span class="tag-mini">TD13-14 · tombe souvent</span></h3>
+        <p>Le grand classique des partiels et du TD13-14 (<code>Clients.csv</code>, <code>mots.txt</code>, <code>CCP.txt</code>) : lire chaque ligne, la découper avec <code>Split(';')</code>, valider, instancier les objets et gérer proprement toutes les exceptions.</p>
+        <div class="code-tabs">
+          <script type="text/x-csharp" data-tab="ReadFile (CSV → List)">
+// Clients.csv : "Durand;10000;t"
+public void ReadFile(string filename)
+{
+    try
+    {
+        using (StreamReader sr = new StreamReader(filename))
+        {
+            while (!sr.EndOfStream)
+            {
+                string ligne = sr.ReadLine();
+                if (string.IsNullOrWhiteSpace(ligne)) continue;
+                string[] items = ligne.Split(';');
+                if (items.Length < 3) continue;          // évite IndexOutOfRangeException
+                string nom = items[0].Trim();
+                double solde = double.Parse(items[1].Trim());
+                bool bloque = items[2].Trim() == "t";
+                comptes.Add(new CompteBancaire(nom, solde, bloque));
+            }
+        }
+    }
+    catch (FileNotFoundException)
+    {
+        Console.WriteLine("Fichier introuvable : " + filename);
+    }
+    catch (FormatException)
+    {
+        Console.WriteLine("Nombre invalide dans le fichier CSV.");
+    }
+    catch (IOException e)
+    {
+        Console.WriteLine("Erreur d'entrée/sortie : " + e.Message);
+    }
+    catch (Exception e)
+    {
+        Console.WriteLine("Erreur inattendue : " + e.Message);
+    }
+}
+          </script>
+          <script type="text/x-csharp" data-tab="Augmente & WriteFile">
+public void Augmente(float pourcentage)
+{
+    foreach (CompteBancaire c in comptes)
+        if (!c.Bloque)
+            c.Solde *= 1 + pourcentage / 100.0;
+}
+
+public void WriteFile(string filename)
+{
+    try
+    {
+        using (StreamWriter sw = new StreamWriter(filename))  // false : écrase
+        {
+            foreach (CompteBancaire c in comptes)
+                sw.WriteLine($"{c.Nom};{c.Solde};{(c.Bloque ? "t" : "f")}");
+        }
+    }
+    catch (IOException e)
+    {
+        Console.WriteLine("Écriture impossible : " + e.Message);
+    }
+}
+          </script>
+          <script type="text/x-csharp" data-tab="mots.txt & CCP.txt">
+// TD13-14 ex. 2 : nb mots, nb palindromes, longueur moyenne
+static void AnalyserMots(string chemin)
+{
+    int nb = 0, nbPal = 0, sommeLen = 0;
+    foreach (string ligne in File.ReadAllLines(chemin))
+    {
+        string mot = ligne.Trim();
+        if (mot.Length == 0) continue;
+        nb++; sommeLen += mot.Length;
+        bool pal = true;
+        for (int i = 0; i < mot.Length / 2; i++)
+            if (mot[i] != mot[mot.Length - 1 - i]) pal = false;
+        if (pal) nbPal++;
+    }
+    double moy = nb > 0 ? (double)sommeLen / nb : 0;
+    Console.WriteLine($"{nb} mots, {nbPal} palindromes, moy. = {moy:F2}");
+}
+
+// TD13-14 ex. 4 : CCP valide si (compte % 97 != 0) && (compte % 97 == cle)
+static bool EstCcpValide(string ligne)
+{
+    string[] p = ligne.Trim().Split('-');
+    if (p.Length != 2) return false;
+    if (!long.TryParse(p[0], out long compte) || !int.TryParse(p[1], out int cle))
+        return false;
+    long reste = compte % 97;
+    return reste != 0 && reste == cle;
+}
+          </script>
+        </div>
       </article>
 
       <article class="notion">
@@ -2322,9 +2822,9 @@ File.SetAttributes("liste.txt", FileAttributes.ReadOnly);   // passer en lecture
     <section class="chapter" id="ch7" data-num="7" aria-labelledby="ch7-t">
       <header class="chapter-head">
         <span class="chapter-num" aria-hidden="true">07</span>
-        <p class="chapter-kicker">CM « Héritage et polymorphisme » <span class="prio">★ Priorité examen</span></p>
+        <p class="chapter-kicker">CM « Héritage » (Cours_6) · TD9-10 <span class="prio">★ Priorité examen</span></p>
         <h2 id="ch7-t">Héritage &amp; polymorphisme</h2>
-        <p class="chapter-lead">Classes mères et filles, <code>protected</code>, <code>: base(…)</code>, <code>virtual</code> / <code>override</code>, sur-classement et listes polymorphes.</p>
+        <p class="chapter-lead">Classes mères et filles, héritage multi-niveaux, <code>protected</code>, <code>: base(…)</code>, <code>virtual</code> / <code>override</code>, surcharge vs redéfinition et listes polymorphes.</p>
       </header>
 
       <article class="notion">
@@ -2345,7 +2845,7 @@ File.SetAttributes("liste.txt", FileAttributes.ReadOnly);   // passer en lecture
             </div>
           </div>
           <div class="tree-link" aria-hidden="true">
-            <svg class="tri" viewBox="0 0 18 14"><polygon points="9,1 17,13 1,13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            <svg class="tri" viewBox="0 0 18 14" aria-hidden="true"><polygon points="9,1 17,13 1,13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
           </div>
           <div class="tree-children">
             <div class="uml-class">
@@ -2534,19 +3034,132 @@ foreach (Compte c in comptes)
         </script>
       </article>
 
+      <article class="notion">
+        <h3>Héritage multi-niveaux &amp; cumul avec <code>base</code> <span class="tag-mini">TD9-10 ex. 2 &amp; 3</span></h3>
+        <p>Une classe fille peut elle-même être mère d'une autre classe : chaque niveau <strong>ajoute</strong> ses attributs, <strong>chaîne</strong> son constructeur avec <code>: base(…)</code> et <strong>cumule</strong> la logique métier avec <code>base.Methode()</code>.</p>
+        <div class="code-tabs">
+          <script type="text/x-csharp" data-tab="Restaurants (3 niveaux)">
+class Restaurant
+{
+    protected string nom, adresse;
+    protected int nbOuvriers;                  // 70 €/jour
+
+    public Restaurant(string nom, string adresse, int nbOuvriers)
+    {
+        this.nom = nom; this.adresse = adresse; this.nbOuvriers = nbOuvriers;
+    }
+    public virtual double ChargeSalariale() { return nbOuvriers * 70; }
+    public override string ToString() { return $"{nom} ({adresse}) — {nbOuvriers} ouvriers"; }
+}
+
+class RestaurantChef : Restaurant
+{
+    protected int nbChefs;                     // 110 €/jour
+    public RestaurantChef(string nom, string adresse, int nbOuvriers, int nbChefs)
+        : base(nom, adresse, nbOuvriers)
+    {
+        this.nbChefs = nbChefs;
+    }
+    public override double ChargeSalariale() { return base.ChargeSalariale() + nbChefs * 110; }
+    public override string ToString() { return base.ToString() + $", {nbChefs} chefs"; }
+}
+
+class RestaurantComplet : RestaurantChef
+{
+    private int nbServeurs;                    // 85 €/jour
+    public RestaurantComplet(string nom, string adresse, int nbOuvriers, int nbChefs, int nbServeurs)
+        : base(nom, adresse, nbOuvriers, nbChefs)
+    {
+        this.nbServeurs = nbServeurs;
+    }
+    public override double ChargeSalariale() { return base.ChargeSalariale() + nbServeurs * 85; }
+    public override string ToString() { return base.ToString() + $", {nbServeurs} serveurs"; }
+}
+          </script>
+          <script type="text/x-csharp" data-tab="Bibliothèque (ex. 2)">
+// Hiérarchie : Document ← Livre ← Roman / Manuel ; Document ← Revue / Dictionnaire
+class Etagere
+{
+    private int capaciteMax;
+    private List<Document> documents = new List<Document>();
+
+    public Etagere(int capaciteMax) { this.capaciteMax = capaciteMax; }
+
+    public bool Ajouter(Document d)
+    {
+        if (documents.Count >= capaciteMax) return false;
+        documents.Add(d);                      // accepte Roman, Manuel, Revue, Dictionnaire
+        return true;
+    }
+
+    public List<Livre> ListerLivres()
+    {
+        List<Livre> res = new List<Livre>();
+        foreach (Document d in documents)
+            if (d is Livre l) res.Add(l);      // inclut Livre, Roman ET Manuel !
+        return res;
+    }
+}
+          </script>
+        </div>
+      </article>
+
+      <article class="notion">
+        <h3>Polymorphisme métier, surcharge vs redéfinition &amp; <code>abstract</code> <span class="tag-mini">TD9-10 ex. 4</span></h3>
+        <p>Dans l'exercice Aéroport, <code>Vol</code> n'a <strong>aucun <code>if</code> sur le type d'avion</strong> : il appelle simplement <code>avion.EtatVol()</code> et la bonne règle métier s'exécute automatiquement selon le type réel de l'avion.</p>
+        <script type="text/x-csharp" data-title="Aéroport : polymorphisme pur (TD9-10 ex. 4)">
+class Avion
+{
+    protected string type;
+    public Avion(string type) { this.type = type; }
+    public virtual string EtatVol() { return "À l'heure"; }
+}
+class GrandAvion : Avion
+{
+    private int scoreTest;                     // en %
+    public GrandAvion(string type, int scoreTest) : base(type) { this.scoreTest = scoreTest; }
+    public override string EtatVol() { return scoreTest > 50 ? "À l'heure" : "Annulé"; }
+}
+class MoyenAvion : Avion
+{
+    private int equipageDispo, equipageMin;
+    public MoyenAvion(string type, int dispo, int min) : base(type) { equipageDispo = dispo; equipageMin = min; }
+    public override string EtatVol() { return equipageDispo >= equipageMin ? "À l'heure" : "Retard"; }
+}
+class PetitAvion : Avion
+{
+    private Pilote pilote;
+    public PetitAvion(string type, Pilote pilote) : base(type) { this.pilote = pilote; }
+    public override string EtatVol() { return pilote.AnneesExp > 5 ? "À l'heure" : "Reporté"; }
+}
+        </script>
+        <h4>Surcharge vs Redéfinition vs Masquage (incontournable en QCM)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mécanisme</th><th>Où ?</th><th>Signature</th><th>Choix de la version</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Surcharge</strong> (<em>overload</em>)</td><td>Même classe (ou fille)</td><td><strong>Paramètres différents</strong></td><td>Compilation (type statique + arguments)</td></tr>
+              <tr><td><strong>Redéfinition</strong> (<code>virtual</code> + <code>override</code>)</td><td>Mère → fille</td><td><strong>Identique</strong></td><td>Exécution (type <strong>réel</strong> — polymorphisme)</td></tr>
+              <tr><td><strong>Masquage</strong> (<code>new</code> ou oubli d'<code>override</code>)</td><td>Mère → fille</td><td><strong>Identique</strong></td><td>Compilation (type <strong>déclaré</strong> de la variable)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout info"><div><span class="callout-title">Pour info : <code>abstract</code> vs <code>virtual</code></span>Une méthode <code>virtual</code> propose une implémentation par défaut que la fille <em>peut</em> redéfinir. Une méthode <code>abstract</code> n'a <strong>pas de corps</strong> : sa classe est obligatoirement <code>abstract</code> (impossible de faire <code>new</code> dessus) et chaque fille concrète <em>doit</em> l'implémenter avec <code>override</code>.</div></div>
+      </article>
+
     </section>
 
     <!-- ══════════════════════ CHAPITRE 8 ══════════════════════ -->
     <section class="chapter" id="ch8" data-num="8" aria-labelledby="ch8-t">
       <header class="chapter-head">
         <span class="chapter-num" aria-hidden="true">08</span>
-        <p class="chapter-kicker">Révision de la veille</p>
-        <h2 id="ch8-t">Sprint final : pièges &amp; auto-test</h2>
-        <p class="chapter-lead">Les erreurs qui coûtent des points, puis 14 questions pour vérifier que c'est acquis.</p>
+        <p class="chapter-kicker">Consolidation · réflexes live coding &amp; débogage <span class="prio">★ Priorité examen</span></p>
+        <h2 id="ch8-t">Pièges, questions de cours &amp; traces</h2>
+        <p class="chapter-lead">Les 26 bugs et pièges qui coûtent des points en C#, 14 questions de cours/QCM issues des notions CM1–CM6 et 8 traces de code vérifiées.</p>
       </header>
 
       <article class="notion">
-        <h3>Les 22 pièges qui coûtent des points</h3>
+        <h3>Les 26 bugs &amp; pièges C# qui coûtent des points</h3>
         <div class="traps">
           <div class="trap-card"><span class="t">ToString</span><div class="line"><span class="ko">✘</span><span><code>public string toString()</code> puis <code>Console.WriteLine(obj)</code></span></div><div class="line"><span class="ok">✔</span><span><code>public override string ToString()</code></span></div></div>
           <div class="trap-card"><span class="t">this</span><div class="line"><span class="ko">✘</span><span><code>nom = nom;</code> dans le constructeur</span></div><div class="line"><span class="ok">✔</span><span><code>this.nom = nom;</code></span></div></div>
@@ -2555,7 +3168,7 @@ foreach (Compte c in comptes)
           <div class="trap-card"><span class="t">Collection jamais créée</span><div class="line"><span class="ko">✘</span><span><code>private List&lt;Compte&gt; l;</code> puis <code>l.Add(c)</code> → NullReferenceException</span></div><div class="line"><span class="ok">✔</span><span><code>l = new List&lt;Compte&gt;();</code> dans le constructeur</span></div></div>
           <div class="trap-card"><span class="t">Tableau d'objets</span><div class="line"><span class="ko">✘</span><span><code>new Compte[3]</code> puis <code>tab[0].Afficher()</code></span></div><div class="line"><span class="ok">✔</span><span><code>tab[0] = new Compte(…)</code> d'abord (cases à <code>null</code>)</span></div></div>
           <div class="trap-card"><span class="t">ArrayList</span><div class="line"><span class="ko">✘</span><span><code>Compte c = liste[0];</code></span></div><div class="line"><span class="ok">✔</span><span><code>Compte c = (Compte)liste[0];</code></span></div></div>
-          <div class="trap-card"><span class="t">Supprimer en parcourant</span><div class="line"><span class="ko">✘</span><span><code>Remove</code> dans un <code>foreach</code></span></div><div class="line"><span class="ok">✔</span><span><code>for</code> à l'envers + <code>RemoveAt(i)</code></span></div></div>
+          <div class="trap-card"><span class="t">Supprimer en parcourant</span><div class="line"><span class="ko">✘</span><span><code>Remove</code> dans un <code>foreach</code> (ou <code>for</code> croissant)</span></div><div class="line"><span class="ok">✔</span><span><code>for</code> à l'envers + <code>RemoveAt(i)</code></span></div></div>
           <div class="trap-card"><span class="t">Pile / file vide</span><div class="line"><span class="ko">✘</span><span><code>pile.Pop()</code> sans vérifier</span></div><div class="line"><span class="ok">✔</span><span><code>if (pile.Count &gt; 0)</code> avant <code>Pop</code> / <code>Dequeue</code> / <code>Peek</code></span></div></div>
           <div class="trap-card"><span class="t">Fermer le flux</span><div class="line"><span class="ko">✘</span><span>pas de <code>Close()</code> → fichier vide</span></div><div class="line"><span class="ok">✔</span><span><code>sw.Close();</code> ou bloc <code>using</code></span></div></div>
           <div class="trap-card"><span class="t">Mode ajout</span><div class="line"><span class="ko">✘</span><span><code>new StreamWriter(f)</code> pour compléter un fichier</span></div><div class="line"><span class="ok">✔</span><span><code>new StreamWriter(f, true)</code></span></div></div>
@@ -2570,37 +3183,626 @@ foreach (Compte c in comptes)
           <div class="trap-card"><span class="t">Comparer deux objets</span><div class="line"><span class="ko">✘</span><span><code>c1 == c2</code> pour comparer le contenu</span></div><div class="line"><span class="ok">✔</span><span><code>c1.Equals(c2)</code> sur l'attribut clé</span></div></div>
           <div class="trap-card"><span class="t">string immuable</span><div class="line"><span class="ko">✘</span><span><code>s.ToUpper();</code></span></div><div class="line"><span class="ok">✔</span><span><code>s = s.ToUpper();</code></span></div></div>
           <div class="trap-card"><span class="t">float</span><div class="line"><span class="ko">✘</span><span><code>float ttc = prix * 1.2;</code></span></div><div class="line"><span class="ok">✔</span><span><code>prix * 1.2f</code></span></div></div>
+          <div class="trap-card"><span class="t">Surcharge vs redéfinition</span><div class="line"><span class="ko">✘</span><span><code>override</code> en changeant les paramètres</span></div><div class="line"><span class="ok">✔</span><span><code>override</code> exige la <strong>même signature</strong> exacte</span></div></div>
+          <div class="trap-card"><span class="t">Max sur tableau négatif</span><div class="line"><span class="ko">✘</span><span><code>int max = 0;</code> (faux si tout est négatif)</span></div><div class="line"><span class="ok">✔</span><span><code>int max = tab[0];</code> ou <code>int.MinValue</code></span></div></div>
+          <div class="trap-card"><span class="t">Ordre Pop() en NPI</span><div class="line"><span class="ko">✘</span><span><code>pile.Pop() - pile.Pop()</code> (inverse <code>a</code> et <code>b</code>)</span></div><div class="line"><span class="ok">✔</span><span><code>double b = p.Pop(); double a = p.Pop(); p.Push(a - b);</code></span></div></div>
+          <div class="trap-card"><span class="t">enum &amp; cast</span><div class="line"><span class="ko">✘</span><span><code>int x = Services.Cardiologie;</code></span></div><div class="line"><span class="ok">✔</span><span><code>int x = (int)Services.Cardiologie;</code></span></div></div>
         </div>
       </article>
 
       <article class="notion">
-        <h3>Auto-test express</h3>
-        <p>Réponds dans ta tête, puis clique pour vérifier. Si tu bloques, le numéro du chapitre est indiqué.</p>
-        <div class="quiz">
-          <details><summary><span class="qn">Q1</span>Différence entre <code>private</code> et <code>protected</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>private</code> : accessible <strong>uniquement</strong> dans la classe. <code>protected</code> : dans la classe <strong>et ses classes filles</strong> (<code>#</code> en UML). → ch. 2 et 7</p></div></details>
-          <details><summary><span class="qn">Q2</span>Que valent <code>7 / 2</code> et <code>(double)7 / 2</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>3</code> (division entière) et <code>3.5</code>. → ch. 0</p></div></details>
-          <details><summary><span class="qn">Q3</span><code>Console.WriteLine(c)</code> affiche « MonProjet.Client ». Pourquoi ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>ToString()</code> n'est pas redéfinie (ou écrite <code>toString</code>). Il faut <code>public override string ToString()</code>. → ch. 2</p></div></details>
-          <details><summary><span class="qn">Q4</span>Que fait <code>new StreamWriter("f.txt", true)</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Ouvre <code>f.txt</code> en <strong>mode ajout</strong> : on écrit à la fin sans effacer (le fichier est créé s'il n'existe pas). Sans <code>true</code> : le contenu est écrasé. → ch. 6</p></div></details>
-          <details><summary><span class="qn">Q5</span>Récursivité terminale vs classique ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Terminale</strong> : l'appel récursif est la dernière action, seul (<code>return F(n - 1, acc * n);</code>), le résultat voyage dans un accumulateur. <strong>Classique</strong> : l'appel fait partie d'un calcul (<code>n * F(n - 1)</code>), le résultat se construit au dépilement. → ch. 4</p></div></details>
-          <details><summary><span class="qn">Q6</span>Quelle collection pour un guichet ? pour « annuler la dernière action » ? pour un annuaire numéro → nom ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>Queue&lt;T&gt;</code> (FIFO) · <code>Stack&lt;T&gt;</code> (LIFO) · <code>Dictionary&lt;string, string&gt;</code> (clé unique). → ch. 5</p></div></details>
-          <details><summary><span class="qn">Q7</span>Après <code>Push(1); Push(2); Push(3); Pop();</code>, que renvoie <code>Peek()</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>2</code> : <code>Pop</code> a retiré le 3 (sommet), <code>Peek</code> lit le nouveau sommet sans le retirer. → ch. 5</p></div></details>
-          <details><summary><span class="qn">Q8</span>Pourquoi faut-il caster quand on lit un <code>ArrayList</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Il stocke des <code>object</code> : le programme ne connaît plus le type réel de l'élément. <code>(Compte)liste[0]</code>. Les collections génériques (<code>List&lt;T&gt;</code>) évitent ce cast. → ch. 5</p></div></details>
-          <details><summary><span class="qn">Q9</span>Comment appeler le constructeur de la classe mère ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Avec <code>: base(paramètres)</code> après la signature du constructeur de la fille, paramètres dans l'ordre de la mère : <code>public Cercle(string couleur, double rayon) : base(couleur)</code>. → ch. 7</p></div></details>
-          <details><summary><span class="qn">Q10</span><code>Point p = new PointColore(1, 2, "bleu"); Console.WriteLine(p);</code> — quel <code>ToString</code> est appelé ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Celui de <strong>PointColore</strong> (type réel), à condition qu'il soit en <code>override</code>. C'est le polymorphisme / sur-classement. → ch. 7</p></div></details>
-          <details><summary><span class="qn">Q11</span>Qu'est-ce que la mémoïsation ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Stocker dans un tableau les résultats déjà calculés d'une fonction récursive multiple pour ne pas les recalculer (Fibonacci : 2,7 millions d'appels → 59). → ch. 4</p></div></details>
-          <details><summary><span class="qn">Q12</span>Dans quel ordre écrire plusieurs <code>catch</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Du plus <strong>précis</strong> (<code>FileNotFoundException</code>, <code>FormatException</code>) au plus <strong>général</strong> (<code>Exception</code>, toujours en dernier). → ch. 6</p></div></details>
-          <details><summary><span class="qn">Q13</span>Agrégation ou composition : une Maison et ses Pièces ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Composition</strong> (losange plein) : une pièce appartient à une seule maison et disparaît avec elle. Entreprise / Employé = <strong>agrégation</strong> (losange vide). → ch. 1</p></div></details>
-          <details><summary><span class="qn">Q14</span>Complexité du tri fusion en temps et en mémoire ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>O(n log n)</strong> dans tous les cas (log n niveaux × n opérations de fusion) et <strong>O(n)</strong> de mémoire supplémentaire (tableau temporaire). → ch. 4</p></div></details>
+        <h3>Banque de questions de cours &amp; QCM (14 questions)</h3>
+        <div class="quiz-bar">
+          <p>Teste tes réflexes avant de déplier (notions CM1–CM6 et bases des QCM).</p>
+          <button type="button" class="quiz-toggle-all" data-target="quizCours" aria-expanded="false">Tout déplier</button>
+        </div>
+        <div class="quiz" id="quizCours">
+          <details><summary><span class="qn">Q1</span>QCM (partiel 17-18) : un attribut d'instance est aussi appelé… (<code>variable d'instance</code> / <code>variable de classe</code> / <code>membre partagé</code> / <code>champ</code>)<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Variable d'instance</strong> et <strong>champ</strong>. Les deux autres (<em>variable de classe</em>, <em>membre partagé</em>) désignent un attribut <code>static</code>. → ch. 2</p></div></details>
+          <details><summary><span class="qn">Q2</span>QCM (partiel 17-18) : quelle écriture est un constructeur valide pour <code>class Test</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Uniquement <code>public Test() { attr1 = 0; }</code>. Ni type de retour (<code>int</code> ou <code>void</code>), ni différence de casse (<code>test</code> ≠ <code>Test</code>). → ch. 2</p></div></details>
+          <details><summary><span class="qn">Q3</span>Quels concepts POO sont mis en jeu dans <code>Console.WriteLine(tab.Length);</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>Console.WriteLine(...)</code> appelle une <strong>méthode statique</strong> (de classe) sur la classe <code>Console</code>. <code>tab.Length</code> accède à une <strong>propriété d'instance</strong> (en lecture seule) de l'objet tableau <code>tab</code>. → ch. 2</p></div></details>
+          <details><summary><span class="qn">Q4</span>UML : vues statique vs dynamique, et différence agrégation vs composition ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Vue statique</strong> : classes, objets, cas d'utilisation, déploiement. <strong>Vue dynamique</strong> : séquence, collaboration, activités. <strong>Agrégation</strong> (losange vide) : la partie survit sans le tout (Entreprise / Employé). <strong>Composition</strong> (losange plein) : la partie appartient à un seul tout et meurt avec lui (Maison / Pièce). → ch. 1</p></div></details>
+          <details><summary><span class="qn">Q5</span>Différence entre <code>private</code> et <code>protected</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>private</code> (<code>-</code> en UML) : visible <strong>uniquement</strong> dans la classe. <code>protected</code> (<code>#</code>) : dans la classe <strong>et ses classes filles</strong>. → ch. 2 et 7</p></div></details>
+          <details><summary><span class="qn">Q6</span><code>Console.WriteLine(c)</code> affiche « MonProjet.Client ». Pourquoi ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>ToString()</code> n'est pas redéfinie (ou écrite <code>toString()</code> avec un <code>t</code> minuscule). Il faut <code>public override string ToString()</code>. → ch. 2</p></div></details>
+          <details><summary><span class="qn">Q7</span>Récursivité terminale vs classique ? Quel est le rôle de la mémoïsation ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Terminale</strong> : l'appel récursif est la dernière instruction, seul (<code>return F(n - 1, acc * n);</code>), le résultat voyage dans un accumulateur. <strong>Classique</strong> : l'appel participe à un calcul (<code>n * F(n - 1)</code>), construit au dépilement. La <strong>mémoïsation</strong> stocke les résultats déjà calculés dans un tableau pour éviter les recalculs exponentiels (Fibonacci : 2,7 M → 59 appels). → ch. 4</p></div></details>
+          <details><summary><span class="qn">Q8</span>Complexités du tri fusion et de la recherche dichotomique récursive ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Tri fusion</strong> : temps <code>O(n log n)</code> dans tous les cas, mémoire supplémentaire <code>O(n)</code>. <strong>Dichotomie</strong> : temps <code>O(log n)</code> (précondition : tableau <strong>trié</strong> !). → ch. 4</p></div></details>
+          <details><summary><span class="qn">Q9</span>Quelle collection pour un guichet ? « annuler » ? annuaire numéro → nom ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>Queue&lt;T&gt;</code> (FIFO) · <code>Stack&lt;T&gt;</code> (LIFO) · <code>Dictionary&lt;string, string&gt;</code> (clé unique). → ch. 5</p></div></details>
+          <details><summary><span class="qn">Q10</span>Pourquoi faut-il caster quand on lit un <code>ArrayList</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Il stocke des <code>object</code> : le compilateur ne connaît plus le type réel. Les collections génériques (<code>List&lt;T&gt;</code>) fixent le type et suppriment le cast. → ch. 5</p></div></details>
+          <details><summary><span class="qn">Q11</span>Que fait <code>new StreamWriter("f.txt", true)</code> et pourquoi fermer le flux ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Le <code>true</code> active le <strong>mode ajout</strong> (écrit à la fin sans effacer). Sans <code>Close()</code> ou bloc <code>using</code>, le tampon mémoire peut ne pas être vidé → fichier vide ou incomplet. → ch. 6</p></div></details>
+          <details><summary><span class="qn">Q12</span>Dans quel ordre écrire plusieurs blocs <code>catch</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Du plus <strong>précis</strong> (<code>FileNotFoundException</code>, <code>FormatException</code>) au plus <strong>général</strong> (<code>Exception</code>, toujours en dernier). → ch. 6</p></div></details>
+          <details><summary><span class="qn">Q13</span>Comment appeler le constructeur de la classe mère ? Et que se passe-t-il sans <code>: base(...)</code> ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p>Avec <code>: base(params)</code> dans l'ordre du constructeur de la mère. Sans lui, C# tente d'appeler un constructeur sans paramètre de la mère → erreur de compilation s'il n'existe pas. → ch. 7</p></div></details>
+          <details><summary><span class="qn">Q14</span>Différence entre surcharge (<em>overload</em>), redéfinition (<code>override</code>) et masquage (<code>new</code>) ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Surcharge</strong> : même nom, <em>paramètres différents</em> (choix à la compilation). <strong>Redéfinition</strong> (<code>virtual</code>/<code>override</code>) : <em>même signature</em> (choix à l'exécution selon le type réel). <strong>Masquage</strong> (<code>new</code> ou oubli d'<code>override</code>) : <em>même signature</em> mais choix selon le type <em>déclaré</em> de la variable. → ch. 7</p></div></details>
+        </div>
+      </article>
+
+      <article class="notion">
+        <h3>« Compile, plante ou affiche ? » — 8 traces de code C#</h3>
+        <div class="quiz-bar">
+          <p>Lis chaque extrait, prédis ce qu'il compile, affiche ou plante avant de lancer Visual Studio, puis vérifie la trace.</p>
+          <button type="button" class="quiz-toggle-all" data-target="quizTraces" aria-expanded="false">Tout déplier</button>
+        </div>
+        <div class="quiz" id="quizTraces">
+          <div class="trace-item">
+            <div class="trace-head"><span class="qn">T1</span>Référence partagée &amp; constructeur par copie</div>
+            <script type="text/x-csharp" data-title="Trace T1">
+Client c1 = new Client("0601");
+Client c2 = c1;
+Client c3 = new Client(c1);   // constructeur par copie
+c2.Tel = "0799";
+Console.WriteLine($"{c1.Tel} | {c2.Tel} | {c3.Tel} | {c1 == c2} | {c1 == c3}");
+            </script>
+            <details><summary>Voir la réponse &amp; l'explication<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Affiche :</strong> <code>0799 | 0799 | 0601 | True | False</code></p><p><code>c1</code> et <code>c2</code> pointent vers le même objet en mémoire (<code>==</code> compare les références → <code>True</code>). <code>c3</code> est une copie distincte qui conserve <code>0601</code>.</p></div></details>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-head"><span class="qn">T2</span>Division entière &amp; <code>string</code> immuable</div>
+            <script type="text/x-csharp" data-title="Trace T2">
+string s = "poo";
+s.ToUpper();
+Console.WriteLine($"{(double)(7 / 2)} | {(double)7 / 2} | {s}");
+            </script>
+            <details><summary>Voir la réponse &amp; l'explication<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Affiche :</strong> <code>3 | 3,5 | poo</code> (<code>3.5</code> selon la locale système)</p><p><code>7 / 2</code> est évalué en entier (<code>3</code>) <em>avant</em> le cast. Et <code>s.ToUpper()</code> crée une nouvelle chaîne sans modifier <code>s</code>.</p></div></details>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-head"><span class="qn">T3</span>Constructeur de classe fille sans <code>: base(...)</code></div>
+            <script type="text/x-csharp" data-title="Trace T3">
+class Vehicule {
+    protected string immat;
+    public Vehicule(string immat) { this.immat = immat; }
+}
+class Moto : Vehicule {
+    public Moto(string immat) { }
+}
+            </script>
+            <details><summary>Voir la réponse &amp; l'explication<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Ne compile pas !</strong> <code>Vehicule</code> n'a pas de constructeur sans paramètre : il faut écrire <code>public Moto(string immat) : base(immat) { }</code>.</p></div></details>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-head"><span class="qn">T4</span><code>virtual</code> / <code>override</code> vs masquage (<code>new</code>)</div>
+            <script type="text/x-csharp" data-title="Trace T4">
+class Forme {
+    public virtual string Nom() { return "Forme"; }
+    public string Type() { return "F"; }
+}
+class Cercle : Forme {
+    public override string Nom() { return "Cercle"; }
+    public new string Type() { return "C"; }
+}
+Forme f = new Cercle();
+Console.WriteLine($"{f.Nom()} | {f.Type()} | {((Cercle)f).Type()}");
+            </script>
+            <details><summary>Voir la réponse &amp; l'explication<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Affiche :</strong> <code>Cercle | F | C</code></p><p><code>Nom()</code> est polymorphe (<code>virtual</code> + <code>override</code> → type réel <code>Cercle</code>). <code>Type()</code> est masquée (<code>new</code> → type déclaré <code>Forme</code> pour <code>f</code>, mais <code>Cercle</code> après le cast).</p></div></details>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-head"><span class="qn">T5</span>Récursivité terminale &amp; accumulateur</div>
+            <script type="text/x-csharp" data-title="Trace T5">
+static int Mystere(int n, int acc) {
+    if (n <= 1) return acc;
+    return Mystere(n - 1, acc * n);
+}
+Console.WriteLine(Mystere(4, 1));
+            </script>
+            <details><summary>Voir la réponse &amp; l'explication<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Affiche :</strong> <code>24</code></p><p>Pile d'appels : <code>Mystere(4, 1)</code> → <code>Mystere(3, 4)</code> → <code>Mystere(2, 12)</code> → <code>Mystere(1, 24)</code> → retourne <code>24</code> (c'est <code>4!</code>).</p></div></details>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-head"><span class="qn">T6</span>Combinaison <code>Stack&lt;int&gt;</code> &amp; <code>Queue&lt;int&gt;</code></div>
+            <script type="text/x-csharp" data-title="Trace T6">
+Stack<int> st = new Stack<int>();
+Queue<int> qu = new Queue<int>();
+st.Push(1); st.Push(2); st.Push(3);
+qu.Enqueue(st.Pop()); qu.Enqueue(st.Peek());
+st.Push(4);
+Console.WriteLine($"{qu.Dequeue()} {qu.Dequeue()} {st.Pop()} {st.Count}");
+            </script>
+            <details><summary>Voir la réponse &amp; l'explication<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Affiche :</strong> <code>3 2 4 2</code></p><p><code>st.Pop()</code> retire <code>3</code> (<code>qu=[3]</code>, <code>st=[1,2]</code>) · <code>st.Peek()</code> lit <code>2</code> sans retirer (<code>qu=[3,2]</code>) · <code>st.Push(4)</code> (<code>st=[1,2,4]</code>) · <code>qu</code> sort <code>3</code> puis <code>2</code> · <code>st.Pop()</code> sort <code>4</code> → il reste <code>2</code> éléments dans <code>st</code>.</p></div></details>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-head"><span class="qn">T7</span>Suppression dans un <code>for</code> croissant</div>
+            <script type="text/x-csharp" data-title="Trace T7">
+List<int> ls = new List<int> { 2, 2, 5, 2, 7 };
+for (int i = 0; i < ls.Count; i++)
+    if (ls[i] == 2) ls.RemoveAt(i);
+Console.WriteLine(string.Join(", ", ls));
+            </script>
+            <details><summary>Voir la réponse &amp; l'explication<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Affiche :</strong> <code>2, 5, 7</code> (bug !)</p><p>À <code>i = 0</code>, supprimer le premier <code>2</code> décale le second <code>2</code> à l'indice <code>0</code>. Puis <code>i++</code> passe à <code>1</code> (<code>5</code>) et le saute ! Correction : parcourir à l'envers (<code>for (int i = ls.Count - 1; i &gt;= 0; i--)</code>).</p></div></details>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-head"><span class="qn">T8</span>Blocs <code>try / catch / finally</code></div>
+            <script type="text/x-csharp" data-title="Trace T8">
+try {
+    int x = int.Parse("abc");
+    Console.WriteLine("A");
+}
+catch (FormatException) { Console.WriteLine("B"); }
+catch (Exception)       { Console.WriteLine("C"); }
+finally                 { Console.WriteLine("D"); }
+            </script>
+            <details><summary>Voir la réponse &amp; l'explication<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><strong>Affiche :</strong> <code>B</code> puis <code>D</code></p><p><code>int.Parse("abc")</code> lève une <code>FormatException</code> (donc <code>A</code> est sauté). Le premier <code>catch</code> correspondant s'exécute (<code>B</code>, pas <code>C</code>). Le <code>finally</code> s'exécute <strong>toujours</strong> (<code>D</code>).</p></div></details>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ══════════════════════ CHAPITRE 9 ══════════════════════ -->
+    <section class="chapter" id="ch9" data-num="9" aria-labelledby="ch9-t">
+      <header class="chapter-head">
+        <span class="chapter-num" aria-hidden="true">09</span>
+        <p class="chapter-kicker">Simulation finale · code C# sur PC · 20 pts <span class="prio">★ Priorité examen</span></p>
+        <h2 id="ch9-t">Partiel : stratégie, sujet blanc &amp; drills</h2>
+        <p class="chapter-lead">Prépare l'épreuve pratique sur ordinateur : répartition type, checklist interactive, sujet blanc C# chronométré + corrigé barémé, et 8 drills express.</p>
+      </header>
+
+      <article class="notion">
+        <h3>Format du partiel &amp; stratégie en live coding</h3>
+        <p>D'après les consignes du module (CM1 p. 3), le <strong>partiel final pèse 40 %</strong> de la note (complété par le Problème Boogle à 20 %, le CC1 à 30 % et les QCM à 10 %). Contrairement aux anciennes annales d'archive, l'épreuve s'effectue <strong>sur ordinateur en codant du C# en direct</strong>.</p>
+        <div class="bars" aria-label="Répartition indicative des points du partiel pratique de POO C#">
+          <div class="bar"><span class="bar-lbl">Conception POO, classes &amp; héritage<small>encapsulation, virtual/override, base</small></span><span class="bar-track"><i style="--p:40"></i></span><span class="bar-val">~8 pts</span></div>
+          <div class="bar"><span class="bar-lbl">Collections, CSV &amp; exceptions<small>List, Dictionary, StreamReader/Writer</small></span><span class="bar-track"><i style="--p:25"></i></span><span class="bar-val">~5 pts</span></div>
+          <div class="bar"><span class="bar-lbl">Algo, matrices 2D &amp; récursivité<small>terminale, pile, dichotomie</small></span><span class="bar-track"><i style="--p:25"></i></span><span class="bar-val">~5 pts</span></div>
+          <div class="bar"><span class="bar-lbl">Tests, débogage &amp; notions de cours<small>cas limites, mémoire, sorties exactes</small></span><span class="bar-track"><i style="--p:10"></i></span><span class="bar-val">~2 pts</span></div>
+        </div>
+        <div class="callout exam"><div><span class="callout-title">5 réflexes d'or en live coding (Visual Studio / plateforme)</span><ol style="margin:4px 0;padding-left:1.2em"><li>Respecte les <strong>signatures exactes</strong> (noms, ordre des paramètres, types de retour) et évite les <code>Console.Write</code> parasites sur les tests automatiques.</li><li><strong>Compile et teste tôt</strong> par petits incréments depuis <code>Main</code> plutôt que d'écrire tout le projet avant d'exécuter.</li><li><strong>Ne rends jamais un code qui ne compile pas</strong> : si un bloc te bloque, isole-le ou commente-le pour préserver le reste des points.</li><li>Utilise le <strong>débogueur</strong> (points d'arrêt, fenêtre <em>Pile des appels</em>) et teste les cas limites : <code>null</code>/vide, nombres négatifs, doublons, pile vide, fichier absent, <code>CultureInfo.InvariantCulture</code>.</li><li>Place tes fichiers de test dans le dossier d'exécution (<code>bin/Debug/netX.0/</code>) et protège chaque accès par <code>using</code> + <code>try / catch</code> ordonnés.</li></ol></div></div>
+
+        <h4>Checklist de révision — <span class="todo-progress" id="todoCount">0/14 faits</span></h4>
+        <div class="legend">
+          <span><span class="badge p1">P1</span> Indispensable</span>
+          <span><span class="badge p2">P2</span> À consolider</span>
+          <span><span class="badge final">Final</span> Jour J-1</span>
+        </div>
+        <ul class="todo">
+          <li><label><input type="checkbox" data-todo="t1" /><span>Tracer un diagramme UML complet (<code>+</code>, <code>-</code>, <code>#</code>, <code>static</code> souligné, cardinalités, agrégation vs composition)<small>ch. 1 · TD1-2</small></span><span class="badge p1">P1</span></label></li>
+          <li><label><input type="checkbox" data-todo="t2" /><span>Écrire une classe encapsulée : attributs <code>private</code>, 2 constructeurs (+ copie), propriétés <code>get</code>/<code>set</code>, <code>override ToString()</code>, <code>Equals</code><small>ch. 2 · TD3-4</small></span><span class="badge p1">P1</span></label></li>
+          <li><label><input type="checkbox" data-todo="t3" /><span>Distinguer pile/tas, type valeur/référence, <code>enum</code> (cast <code>(int)</code>) et <code>static</code><small>ch. 0 &amp; 3 · Annales 2015–2018</small></span><span class="badge p2">P2</span></label></li>
+          <li><label><input type="checkbox" data-todo="t4" /><span>Maîtriser les matrices 2D : diagonales, sommes lignes/colonnes avec <strong>négatifs</strong>, 8 voisins<small>ch. 0 · Annales 2015 &amp; 2018</small></span><span class="badge p2">P2</span></label></li>
+          <li><label><input type="checkbox" data-todo="t5" /><span>Convertir une fonction récursive classique en terminale et <strong>dessiner la pile d'appels</strong><small>ch. 4 · TD5-6</small></span><span class="badge p1">P1</span></label></li>
+          <li><label><input type="checkbox" data-todo="t6" /><span>Écrire <code>RechDichoRecursif</code> et connaître les complexités du tri fusion (<code>O(n log n)</code> / <code>O(n)</code>)<small>ch. 4 · Boogle</small></span><span class="badge p1">P1</span></label></li>
+          <li><label><input type="checkbox" data-todo="t7" /><span>Choisir et manipuler <code>List&lt;T&gt;</code>, <code>Stack&lt;T&gt;</code>, <code>Queue&lt;T&gt;</code> et <code>Dictionary&lt;K, V&gt;</code> sans erreur<small>ch. 5 · TD11-12</small></span><span class="badge p1">P1</span></label></li>
+          <li><label><input type="checkbox" data-todo="t8" /><span>Savoir écrire la calculatrice NPI (piège <code>b = Pop(); a = Pop();</code>) et la suppression à l'envers<small>ch. 5 · TD11-12 ex. 1 &amp; 4</small></span><span class="badge p2">P2</span></label></li>
+          <li><label><input type="checkbox" data-todo="t9" /><span>Lire un CSV vers une <code>List&lt;Objet&gt;</code> et réécrire avec <code>StreamWriter</code> + <code>try/catch</code> ordonnés<small>ch. 6 · TD13-14 ex. 5</small></span><span class="badge p1">P1</span></label></li>
+          <li><label><input type="checkbox" data-todo="t10" /><span>Coder un héritage multi-niveaux (<code>protected</code>, <code>: base(...)</code>, <code>virtual</code>/<code>override</code>, <code>base.Methode()</code>)<small>ch. 7 · TD9-10</small></span><span class="badge p1">P1</span></label></li>
+          <li><label><input type="checkbox" data-todo="t11" /><span>Expliquer surcharge vs redéfinition vs masquage et utiliser <code>is</code> / <code>as</code> sur liste polymorphe<small>ch. 7 · Cours_6</small></span><span class="badge p1">P1</span></label></li>
+          <li><label><input type="checkbox" data-todo="t12" /><span>Réussir les 14 questions de cours &amp; QCM sans hésitation<small>ch. 8.2</small></span><span class="badge p2">P2</span></label></li>
+          <li><label><input type="checkbox" data-todo="t13" /><span>Trouver les 8/8 sorties exactes de « Compile, plante ou affiche ? »<small>ch. 8.3</small></span><span class="badge final">Final</span></label></li>
+          <li><label><input type="checkbox" data-todo="t14" /><span>Coder le sujet blanc en 1h30 chronométré dans Visual Studio, lancer les tests dans <code>Main</code> et corriger au barème<small>ch. 9.2</small></span><span class="badge final">Final</span></label></li>
+        </ul>
+      </article>
+
+      <article class="notion">
+        <h3>Sujet blanc calibré — Partiel POO C# (1h30 · 20 pts)</h3>
+        <div class="timer" aria-label="Chronomètre du sujet blanc">
+          <span class="timer-val" id="timerVal">90:00</span>
+          <button type="button" class="btn btn-primary" id="timerBtn">Démarrer</button>
+          <button type="button" class="btn btn-ghost" id="timerReset">Réinitialiser</button>
+        </div>
+
+        <div class="paper">
+          <div class="paper-head">
+            <b>Partiel blanc pratique — Algorithmique &amp; POO en C# (A2)</b>
+            <span>Durée : 1h30 · Sur ordinateur (Visual Studio / C#) · Barème sur 20 points</span>
+          </div>
+          <p><em>Consigne :</em> crée un projet Console C#, implémente toutes les classes et méthodes demandées et exécute tes tests depuis <code>Main</code>. Un projet qui ne compile pas ne peut pas être évalué.</p>
+
+          <div class="ex-head"><span>Exercice 1 — Diagnostic rapide, concepts &amp; débogage</span><span class="pts">4 pts</span></div>
+          <ol>
+            <li><strong>(1 pt)</strong> Parmi les affirmations suivantes, entoure la ou les vraies :<br>
+              a) Un constructeur peut avoir le type de retour <code>void</code>.<br>
+              b) Une méthode <code>static</code> ne peut pas utiliser <code>this</code>.<br>
+              c) Un membre <code>protected</code> est accessible depuis les classes filles.<br>
+              d) En C#, une classe peut hériter de deux classes mères simultanément.</li>
+            <li><strong>(1 pt)</strong> Quels concepts POO sont mis en jeu dans <code>Console.WriteLine(Vehicule.NbVehicules);</code> puis <code>Console.WriteLine(v);</code> ?</li>
+            <li><strong>(2 pts)</strong> Donne l'affichage exact produit par le code suivant et justifie chaque ligne :
+              <script type="text/x-csharp" data-title="Extrait Ex 1 Q3">
+class Animal {
+    public string Nom;
+    public Animal(string nom) { Nom = nom; }
+    public virtual string Crier() { return Nom + " : ..."; }
+    public string Decrire() { return "Animal(" + Nom + ")"; }
+}
+class Chien : Animal {
+    public Chien(string nom) : base(nom) { }
+    public override string Crier() { return Nom + " : Ouaf"; }
+    public new string Decrire() { return "Chien(" + Nom + ")"; }
+}
+// Dans Main :
+Animal a1 = new Chien("Rex");
+Animal a2 = a1;
+a2.Nom = "Max";
+Console.WriteLine(a1.Crier());
+Console.WriteLine(a1.Decrire());
+Console.WriteLine(((Chien)a1).Decrire());
+              </script>
+            </li>
+          </ol>
+
+          <div class="ex-head"><span>Exercice 2 — Récursivité &amp; matrice 2D</span><span class="pts">4 pts</span></div>
+          <ol>
+            <li><strong>(2 pts)</strong> Écris la fonction récursive <strong>terminale</strong> <code>static bool EstTrieCroissant(int[] t, int i)</code> qui teste si un tableau d'entiers est trié dans l'ordre croissant (tableau vide ou à 1 élément → <code>true</code>). Précise l'appel initial, le rôle de chaque paramètre, et dessine la pile d'appels pour <code>{ 2, 5, 4, 9 }</code>.</li>
+            <li><strong>(2 pts)</strong> Écris <code>static int SommeMaxLigne(int[,] m)</code> qui retourne l'<strong>indice</strong> de la ligne dont la somme des éléments est maximale. Attention : la matrice peut contenir uniquement des nombres <strong>négatifs</strong>.</li>
+          </ol>
+
+          <div class="ex-head"><span>Exercice 3 — UML, héritage, polymorphisme &amp; <code>enum</code></span><span class="pts">7 pts</span></div>
+          <p>Une agence de location gère son parc de véhicules avec <code>enum Statut { Disponible, Loue, Maintenance }</code> :</p>
+          <ul>
+            <li>Tout <code>Vehicule</code> possède une immatriculation (<code>string</code>), un tarif journalier (<code>double</code>) et un <code>Statut</code> (<code>Disponible</code> par défaut), plus un compteur partagé du nombre de véhicules créés.</li>
+            <li>Un <code>Utilitaire</code> est un véhicule avec un volume utile en m³ (<code>double</code>). Son tarif pour <code>j</code> jours vaut <code>tarifJour * j + volumeM3 * 2.0 * j</code>.</li>
+            <li>Un <code>VehiculeElectrique</code> est un véhicule avec une autonomie en km (<code>int</code>). Si l'autonomie est <strong>&ge; 300 km</strong>, il bénéficie d'un bonus écologique de <strong>&minus;15 %</strong> sur le tarif de base.</li>
+            <li>Une <code>Agence</code> possède un nom et une collection polymorphe de véhicules.</li>
+          </ul>
+          <ol>
+            <li><strong>(1,5 pt)</strong> Trace le diagramme de classes UML complet (attributs, visibilités <code>-</code>/<code>#</code>/<code>+</code>, membre <code>static</code> souligné, <code>virtual</code>/<code>override</code>, relations et cardinalités).</li>
+            <li><strong>(2 pts)</strong> Écris la classe <code>Vehicule</code> (constructeur, propriétés, <code>virtual double CalculerTarif(int jours)</code>, <code>Equals(Vehicule)</code> sur l'immatriculation, <code>override ToString()</code>).</li>
+            <li><strong>(2 pts)</strong> Écris les classes <code>Utilitaire</code> et <code>VehiculeElectrique</code> en réutilisant <code>base</code>.</li>
+            <li><strong>(1,5 pt)</strong> Écris dans <code>Agence</code> : <code>AjouterVehicule(Vehicule v)</code> (sans doublon), <code>RecetteJournalierePotentielle()</code> (somme des tarifs sur 1 jour des véhicules <code>Disponibles</code>, sans tester le type !) et <code>CompterElectriquesDisponibles()</code> (à l'aide de <code>is</code>). Vérifie dans <code>Main</code> que pour le parc CSV ci-dessous (avec <code>EE-333-FF</code> passé à <code>Loue</code>), tu obtiens <code>NbVehicules=3</code>, <code>Recette=103</code> et <code>ElecDispo=1</code>.</li>
+          </ol>
+
+          <div class="ex-head"><span>Exercice 4 — Fichiers CSV, exceptions &amp; collections</span><span class="pts">5 pts</span></div>
+          <p>Le parc est stocké dans un fichier <code>parc.csv</code> au format <code>U;AA-111-BB;45;12</code> (Utilitaire : tarif, volume) ou <code>E;CC-222-DD;40;350</code> (Électrique : tarif, autonomie).</p>
+          <ol>
+            <li><strong>(2,5 pts)</strong> Écris <code>public void ChargerParc(string chemin)</code> dans <code>Agence</code> : lecture ligne par ligne avec <code>StreamReader</code>, <code>Split(';')</code>, instanciation du bon type fille, gestion des erreurs avec des blocs <code>catch</code> <strong>ordonnés</strong> (<code>FileNotFoundException</code>, <code>FormatException</code>, <code>IndexOutOfRangeException</code>, <code>Exception</code>). Teste aussi dans <code>Main</code> l'appel sur un fichier inexistant pour vérifier que l'exception est interceptée sans crash.</li>
+            <li><strong>(1,5 pt)</strong> Écris <code>public void ExporterDisponibles(string chemin)</code> avec <code>StreamWriter</code> et <code>using</code> pour enregistrer la description (<code>ToString()</code>) de chaque véhicule disponible, avec gestion d'<code>IOException</code>.</li>
+            <li><strong>(1 pt)</strong> Ajoute un <code>Dictionary&lt;string, Vehicule&gt;</code> dans <code>Agence</code> (indexé par immatriculation) et écris <code>RechercherParImmat(string immat)</code> en utilisant <code>TryGetValue</code>.</li>
+          </ol>
+        </div>
+
+        <div class="quiz-bar">
+          <p><strong>Corrigé intégral barémé (20 pts)</strong> — vérifié par compilation &amp; exécution <code>dotnet</code>.</p>
+          <button type="button" class="quiz-toggle-all" data-target="quizSujet" aria-expanded="false">Tout déplier</button>
+        </div>
+        <div class="quiz" id="quizSujet">
+          <details>
+            <summary><span class="qn">Ex 1</span>Corrigé — Questions de cours &amp; trace<span class="pt">4 pts</span><span class="chev" aria-hidden="true">›</span></summary>
+            <div class="answer">
+              <h4>1. QCM <span class="pt">1 pt</span></h4>
+              <p>Réponses vraies : <strong>b)</strong> et <strong>c)</strong>. (a) est faux : un constructeur n'a aucun type de retour. (d) est faux : pas d'héritage multiple en C#.</p>
+              <h4>2. Concepts POO <span class="pt">1 pt</span></h4>
+              <p><code>Console.WriteLine</code> : méthode <code>static</code>. <code>Vehicule.NbVehicules</code> : propriété <code>static</code> (de classe). <code>Console.WriteLine(v)</code> : appelle implicitement la méthode d'instance polymorphe <code>override ToString()</code> héritée d'<code>Object</code>.</p>
+              <h4>3. Sortie exacte <span class="pt">2 pts</span></h4>
+              <script type="text/x-console" data-title="Sortie vérifiée (Ex 1 Q3)">
+Max : Ouaf
+Animal(Max)
+Chien(Max)
+              </script>
+              <p><code>a2 = a1</code> copie la référence : modifier <code>a2.Nom</code> modifie aussi <code>a1.Nom</code>. <code>Crier()</code> est <code>virtual</code>/<code>override</code> (type réel <code>Chien</code>). <code>Decrire()</code> est masquée par <code>new</code> (type déclaré <code>Animal</code> pour <code>a1</code>, puis <code>Chien</code> après le cast).</p>
+            </div>
+          </details>
+
+          <details>
+            <summary><span class="qn">Ex 2</span>Corrigé — Récursivité &amp; matrice 2D<span class="pt">4 pts</span><span class="chev" aria-hidden="true">›</span></summary>
+            <div class="answer">
+              <h4>1. <code>EstTrieCroissant</code> <span class="pt">2 pts</span></h4>
+              <script type="text/x-csharp" data-title="Récursivité terminale (Ex 2 Q1)">
+// Appel initial : EstTrieCroissant(tab, 0)
+// t : tableau à tester ; i : indice courant comparé à i + 1
+static bool EstTrieCroissant(int[] t, int i)
+{
+    if (t == null || t.Length <= 1 || i >= t.Length - 1) return true;
+    if (t[i] > t[i + 1]) return false;
+    return EstTrieCroissant(t, i + 1);       // appel terminal (aucun calcul après)
+}
+              </script>
+              <p><strong>Pile d'appels sur <code>{ 2, 5, 4, 9 }</code> :</strong> <code>EstTrieCroissant(t, 0)</code> (<code>2 &lt;= 5</code>) → <code>EstTrieCroissant(t, 1)</code> (<code>5 &gt; 4</code> → arrêt) → retourne <code>false</code>.</p>
+              <h4>2. <code>SommeMaxLigne</code> <span class="pt">2 pts</span></h4>
+              <script type="text/x-csharp" data-title="Matrice avec négatifs (Ex 2 Q2)">
+static int SommeMaxLigne(int[,] m)
+{
+    int iMax = 0;
+    int sommeMax = int.MinValue;             // évite le piège du max = 0 !
+    for (int i = 0; i < m.GetLength(0); i++)
+    {
+        int somme = 0;
+        for (int j = 0; j < m.GetLength(1); j++)
+            somme += m[i, j];
+        if (somme > sommeMax) { sommeMax = somme; iMax = i; }
+    }
+    return iMax;
+}
+              </script>
+            </div>
+          </details>
+
+          <details>
+            <summary><span class="qn">Ex 3</span>Corrigé — UML, héritage &amp; polymorphisme<span class="pt">7 pts</span><span class="chev" aria-hidden="true">›</span></summary>
+            <div class="answer">
+              <h4>1. Diagramme UML <span class="pt">1,5 pt</span></h4>
+              <p><strong>Agence</strong> ◇—— (agrégation, losange vide) <code>1 —— 0..*</code> <strong>Vehicule</strong>, et hiérarchie d'héritage :</p>
+              <div class="tree" aria-label="Hiérarchie UML : Utilitaire et VehiculeElectrique héritent de Vehicule">
+                <div class="uml-class">
+                  <div>Vehicule</div>
+                  <div>
+                    <span class="row"># immat : string</span>
+                    <span class="row"># tarifJour : double</span>
+                    <span class="row"># statut : Statut</span>
+                    <span class="row u">- nbVehicules : int</span>
+                  </div>
+                  <div>
+                    <span class="row">+ virtual CalculerTarif(int) : double</span>
+                    <span class="row">+ Equals(Vehicule) : bool</span>
+                    <span class="row">+ override ToString() : string</span>
+                  </div>
+                </div>
+                <div class="tree-link" aria-hidden="true">
+                  <svg class="tri" viewBox="0 0 18 14" aria-hidden="true"><polygon points="9,1 17,13 1,13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                </div>
+                <div class="tree-children">
+                  <div class="uml-class">
+                    <div>Utilitaire</div>
+                    <div><span class="row">- volumeM3 : double</span></div>
+                    <div>
+                      <span class="row">+ override CalculerTarif(int) : double</span>
+                      <span class="row">+ override ToString() : string</span>
+                    </div>
+                  </div>
+                  <div class="uml-class">
+                    <div>VehiculeElectrique</div>
+                    <div><span class="row">- autonomieKm : int</span></div>
+                    <div>
+                      <span class="row">+ override CalculerTarif(int) : double</span>
+                      <span class="row">+ override ToString() : string</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <h4>2 &amp; 3. <code>Vehicule</code>, <code>Utilitaire</code> &amp; <code>VehiculeElectrique</code> <span class="pt">4 pts</span></h4>
+              <script type="text/x-csharp" data-title="Vehicule.cs & classes filles">
+public enum Statut { Disponible, Loue, Maintenance }
+
+public class Vehicule
+{
+    protected string immat;
+    protected double tarifJour;
+    protected Statut statut;
+    private static int nbVehicules = 0;
+
+    public Vehicule(string immat, double tarifJour)
+    {
+        this.immat = immat;
+        this.tarifJour = tarifJour >= 0 ? tarifJour : 0;
+        this.statut = Statut.Disponible;
+        nbVehicules++;
+    }
+    public string Immat { get { return immat; } }
+    public double TarifJour { get { return tarifJour; } }
+    public Statut Statut { get { return statut; } set { statut = value; } }
+    public static int NbVehicules { get { return nbVehicules; } }
+
+    public virtual double CalculerTarif(int jours)
+    {
+        return jours > 0 ? tarifJour * jours : 0;
+    }
+    public bool Equals(Vehicule autre) { return autre != null && immat == autre.immat; }
+    public override string ToString() { return $"{immat} ({statut}) - {tarifJour:0.##} €/j"; }
+}
+
+public class Utilitaire : Vehicule
+{
+    private double volumeM3;
+    public Utilitaire(string immat, double tarifJour, double volumeM3)
+        : base(immat, tarifJour) { this.volumeM3 = volumeM3 > 0 ? volumeM3 : 0; }
+    public override double CalculerTarif(int jours)
+    {
+        return jours > 0 ? base.CalculerTarif(jours) + volumeM3 * 2.0 * jours : 0;
+    }
+    public override string ToString() { return "Utilitaire " + base.ToString() + $" - {volumeM3:0.##} m3"; }
+}
+
+public class VehiculeElectrique : Vehicule
+{
+    private int autonomieKm;
+    public VehiculeElectrique(string immat, double tarifJour, int autonomieKm)
+        : base(immat, tarifJour) { this.autonomieKm = autonomieKm > 0 ? autonomieKm : 0; }
+    public override double CalculerTarif(int jours)
+    {
+        double baseTarif = base.CalculerTarif(jours);
+        return autonomieKm >= 300 ? baseTarif * 0.85 : baseTarif;
+    }
+    public override string ToString() { return "Electrique " + base.ToString() + $" - {autonomieKm} km"; }
+}
+              </script>
+              <h4>4. <code>Agence</code> <span class="pt">1,5 pt</span></h4>
+              <script type="text/x-csharp" data-title="Agence.cs (méthodes Ex 3)">
+public bool AjouterVehicule(Vehicule v)
+{
+    if (v == null) return false;
+    foreach (Vehicule existant in parc)
+        if (existant.Equals(v)) return false;
+    parc.Add(v);
+    index[v.Immat] = v;
+    return true;
+}
+
+public double RecetteJournalierePotentielle()
+{
+    double total = 0;
+    foreach (Vehicule v in parc)
+        if (v.Statut == Statut.Disponible)
+            total += v.CalculerTarif(1);     // polymorphisme : pas de if sur le type !
+    return total;
+}
+
+public int CompterElectriquesDisponibles()
+{
+    int nb = 0;
+    foreach (Vehicule v in parc)
+        if (v is VehiculeElectrique && v.Statut == Statut.Disponible) nb++;
+    return nb;
+}
+              </script>
+            </div>
+          </details>
+
+          <details>
+            <summary><span class="qn">Ex 4</span>Corrigé — CSV, exceptions &amp; Dictionary<span class="pt">5 pts</span><span class="chev" aria-hidden="true">›</span></summary>
+            <div class="answer">
+              <script type="text/x-csharp" data-title="Agence.cs (Ex 4 : CSV & Dictionary)">
+// Attributs ajoutés : private List<Vehicule> parc; private Dictionary<string, Vehicule> index;
+public void ChargerParc(string chemin)
+{
+    try
+    {
+        using (StreamReader sr = new StreamReader(chemin))
+        {
+            while (!sr.EndOfStream)
+            {
+                string ligne = sr.ReadLine();
+                if (string.IsNullOrWhiteSpace(ligne)) continue;
+                string[] items = ligne.Split(';');
+                if (items.Length < 4) continue;
+                string type = items[0].Trim();
+                string immat = items[1].Trim();
+                double tarif = double.Parse(items[2].Trim(), System.Globalization.CultureInfo.InvariantCulture);
+                if (type == "U")
+                    AjouterVehicule(new Utilitaire(immat, tarif, double.Parse(items[3].Trim(), System.Globalization.CultureInfo.InvariantCulture)));
+                else if (type == "E")
+                    AjouterVehicule(new VehiculeElectrique(immat, tarif, int.Parse(items[3].Trim())));
+            }
+        }
+    }
+    catch (FileNotFoundException) { Console.WriteLine("Fichier introuvable : " + chemin); }
+    catch (FormatException)       { Console.WriteLine("Erreur de format numérique."); }
+    catch (IndexOutOfRangeException) { Console.WriteLine("Ligne CSV incomplète."); }
+    catch (Exception e)           { Console.WriteLine("Erreur : " + e.Message); }
+}
+
+public void ExporterDisponibles(string chemin)
+{
+    try
+    {
+        using (StreamWriter sw = new StreamWriter(chemin))
+            foreach (Vehicule v in parc)
+                if (v.Statut == Statut.Disponible) sw.WriteLine(v.ToString());
+    }
+    catch (IOException e) { Console.WriteLine("Erreur d'écriture : " + e.Message); }
+}
+
+public Vehicule RechercherParImmat(string immat)
+{
+    if (index.TryGetValue(immat, out Vehicule v)) return v;
+    return null;
+}
+              </script>
+              <script type="text/x-console" data-title="Sortie vérifiée (Ex 3 & 4 avec EE-333-FF loué)">
+Fichier introuvable : inexistant.csv
+NbVehicules=3
+Recette=103
+ElecDispo=1
+Utilitaire AA-111-BB (Disponible) - 45 €/j - 12 m3
+Electrique CC-222-DD (Disponible) - 40 €/j - 350 km
+              </script>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="notion">
+        <h3>Entraînement ciblé — 8 drills express (5–10 min chacun)</h3>
+        <div class="quiz-bar">
+          <p>Un drill = un automatisme à coder et exécuter en 5–10 min dans Visual Studio. Teste les cas limites avant de déplier.</p>
+          <button type="button" class="quiz-toggle-all" data-target="quizDrills" aria-expanded="false">Tout déplier</button>
+        </div>
+        <div class="quiz" id="quizDrills">
+          <details><summary><span class="qn">D1</span>Saisie sécurisée d'une note entre 0 et 20 + conversion <code>enum</code><span class="chev" aria-hidden="true">›</span></summary><div class="answer">
+            <script type="text/x-csharp" data-title="Drill D1">
+double note;
+while (!double.TryParse(Console.ReadLine(), out note) || note < 0 || note > 20)
+    Console.Write("Saisie invalide [0..20] : ");
+Services s = (Services)1;   // cast explicite vers enum
+            </script>
+          </div></details>
+
+          <details><summary><span class="qn">D2</span>Matrice 2D : intersection <code>ligne_Max</code> / <code>colonne_Max</code> (annale 17-18 corrigée)<span class="chev" aria-hidden="true">›</span></summary><div class="answer">
+            <script type="text/x-csharp" data-title="Drill D2 — sans le bug max = 0">
+static int IntersectionMax(int[,] m)
+{
+    int nl = m.GetLength(0), nc = m.GetLength(1);
+    int[] somCols = new int[nc];
+    int iMax = 0, sLMax = int.MinValue;
+    for (int i = 0; i < nl; i++)
+    {
+        int sL = 0;
+        for (int j = 0; j < nc; j++) { sL += m[i, j]; somCols[j] += m[i, j]; }
+        if (sL > sLMax) { sLMax = sL; iMax = i; }
+    }
+    int jMax = 0, sCMax = somCols[0];
+    for (int j = 1; j < nc; j++)
+        if (somCols[j] > sCMax) { sCMax = somCols[j]; jMax = j; }
+    return m[iMax, jMax];
+}
+// Sur {{-2,1,-2},{1,2,3},{-2,-2,-2}} → 2 · Sur {{-5,-1},{-2,-3}} → -3
+            </script>
+          </div></details>
+
+          <details><summary><span class="qn">D3</span>Récursivité terminale : somme des entiers pairs d'un tableau<span class="chev" aria-hidden="true">›</span></summary><div class="answer">
+            <script type="text/x-csharp" data-title="Drill D3">
+// Appel initial : SommePairsT(tab, 0, 0)
+static int SommePairsT(int[] t, int i, int acc)
+{
+    if (i == t.Length) return acc;
+    if (t[i] % 2 == 0) acc += t[i];
+    return SommePairsT(t, i + 1, acc);
+}
+// Sur { 3, 4, 7, 2, 8 } → 14
+            </script>
+          </div></details>
+
+          <details><summary><span class="qn">D4</span>Recherche dichotomique récursive dans un dictionnaire trié (Boogle)<span class="chev" aria-hidden="true">›</span></summary><div class="answer">
+            <script type="text/x-csharp" data-title="Drill D4">
+static bool RechDichoRecursif(string[] tab, string mot, int deb, int fin)
+{
+    if (deb > fin) return false;
+    int m = (deb + fin) / 2;
+    int cmp = string.Compare(mot, tab[m], StringComparison.OrdinalIgnoreCase);
+    if (cmp == 0) return true;
+    return cmp < 0 ? RechDichoRecursif(tab, mot, deb, m - 1)
+                   : RechDichoRecursif(tab, mot, m + 1, fin);
+}
+// Appel : RechDichoRecursif(dico, "CERISE", 0, dico.Length - 1) → True
+            </script>
+          </div></details>
+
+          <details><summary><span class="qn">D5</span>Calculatrice NPI : que vaut <code>"10,3,-"</code> et pourquoi ?<span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>7</code> : on dépile d'abord l'opérande de droite (<code>b = 3</code>), puis celui de gauche (<code>a = 10</code>), puis on empile <code>a - b = 7</code>. Code complet au chapitre 5.</p></div></details>
+
+          <details><summary><span class="qn">D6</span><code>Dictionary</code> : rechercher la clé (numéro) à partir de la valeur (nom)<span class="chev" aria-hidden="true">›</span></summary><div class="answer">
+            <script type="text/x-csharp" data-title="Drill D6">
+static List<string> NumerosDe(Dictionary<string, string> annuaire, string nom)
+{
+    List<string> res = new List<string>();
+    foreach (KeyValuePair<string, string> e in annuaire)
+        if (e.Value == nom) res.Add(e.Key);
+    return res;
+}
+            </script>
+          </div></details>
+
+          <details><summary><span class="qn">D7</span>Valider un numéro CCP <code>"15742-28"</code> (TD13-14 ex. 4)<span class="chev" aria-hidden="true">›</span></summary><div class="answer">
+            <script type="text/x-csharp" data-title="Drill D7">
+static bool EstCcpValide(string ligne)
+{
+    string[] p = ligne.Trim().Split('-');
+    if (p.Length != 2) return false;
+    if (!long.TryParse(p[0], out long compte) || !int.TryParse(p[1], out int cle)) return false;
+    long reste = compte % 97;
+    return reste != 0 && reste == cle;
+}
+// 15742-28 → True · 72270-5 → True · 22610-10 → False (reste = 9)
+            </script>
+          </div></details>
+
+          <details><summary><span class="qn">D8</span>Héritage 3 niveaux : <code>new RestaurantComplet("Bistro", "Paris", 2, 1, 3).ChargeSalariale()</code><span class="chev" aria-hidden="true">›</span></summary><div class="answer"><p><code>2 × 70 + 1 × 110 + 3 × 85 = 140 + 110 + 255 = <strong>505 €</strong></code>. Chaque classe appelle <code>base.ChargeSalariale()</code> et ajoute son propre poste salarial (voir ch. 7).</p></div></details>
         </div>
       </article>
     </section>
 
     <section class="endcard">
-      <h3>Tu as tout lu. Prêt pour le 20/20 ?</h3>
-      <p>Relis la fiche pièges la veille.</p>
+      <h3>Prêt pour le partiel de POO en C# !</h3>
+      <p>Si tu codes et fais tourner le sujet blanc en 1h30 avec plus de 14/20 et zéro bug sur les cas limites, tu es armé pour le jour J.</p>
       <div class="hero-actions">
-        <a class="btn btn-ghost" href="#ch8">Revoir les pièges</a>
-        <a class="btn btn-primary" href="../../../index.html">Retour aux cours</a>
+        <a class="btn btn-primary" href="#ch9">Refaire le sujet blanc</a>
+        <a class="btn btn-ghost" href="#ch8">Pièges &amp; traces</a>
+        <a class="btn btn-ghost" href="../../../index.html">Retour aux cours</a>
       </div>
     </section>
     <p class="foot">Last Minute Learning · Contenu pédagogique indicatif, assisté par IA · Vérifie toujours avec tes supports de cours</p>
@@ -2613,7 +3815,8 @@ foreach (Compte c in comptes)
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-csharp.min.js"></script>
 <script>
 (() => {
-  const STORAGE_KEY = 'poo_csharp_progress_v1';
+  const STORAGE_KEY = 'poo_csharp_progress_v2';
+  const TODO_KEY = 'poo_csharp_todo_v2';
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ── 0. Thème clair / sombre ── */
@@ -2635,10 +3838,6 @@ foreach (Compte c in comptes)
 
   themeBtn?.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    if (!prefersReduced) {
-      root.classList.add('theme-anim');
-      setTimeout(() => root.classList.remove('theme-anim'), 450);
-    }
     applyTheme(next);
     try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
   });
@@ -2685,8 +3884,11 @@ foreach (Compte c in comptes)
     return head;
   }
 
-  function makePre(src, isConsole) {
+  function makePre(src, isConsole, label) {
     const pre = document.createElement('pre');
+    pre.tabIndex = 0;
+    pre.setAttribute('role', 'region');
+    pre.setAttribute('aria-label', label || (isConsole ? 'Sortie console' : 'Code C#'));
     const code = document.createElement('code');
     if (!isConsole) code.className = 'language-csharp';
     code.textContent = dedent(src);
@@ -2703,8 +3905,10 @@ foreach (Compte c in comptes)
     const bar = document.createElement('div');
     bar.className = 'tabbar';
     bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Exemples de code');
     head.insertBefore(bar, head.querySelector('.code-lang'));
     fig.appendChild(head);
+    const btns = [];
     scripts.forEach((s, i) => {
       const id = `tab-${gi}-${i}`;
       const btn = document.createElement('button');
@@ -2714,22 +3918,42 @@ foreach (Compte c in comptes)
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-controls', id);
       btn.setAttribute('aria-selected', String(i === 0));
+      btn.tabIndex = i === 0 ? 0 : -1;
       btn.textContent = s.dataset.tab || `Exemple ${i + 1}`;
       bar.appendChild(btn);
+      btns.push(btn);
       const panel = document.createElement('div');
       panel.className = 'tab-panel';
       panel.id = id;
       panel.setAttribute('role', 'tabpanel');
       panel.setAttribute('aria-labelledby', btn.id);
       if (i !== 0) panel.hidden = true;
-      panel.appendChild(makePre(s.textContent, false));
+      panel.appendChild(makePre(s.textContent, false, btn.textContent));
       fig.appendChild(panel);
     });
+    function selectTab(btn, moveFocus) {
+      btns.forEach(b => {
+        const active = b === btn;
+        b.setAttribute('aria-selected', String(active));
+        b.tabIndex = active ? 0 : -1;
+      });
+      fig.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== btn.getAttribute('aria-controls'); });
+      btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (moveFocus) btn.focus();
+    }
     bar.addEventListener('click', e => {
       const btn = e.target.closest('.tab-btn');
-      if (!btn) return;
-      bar.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
-      fig.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== btn.getAttribute('aria-controls'); });
+      if (btn) selectTab(btn, false);
+    });
+    bar.addEventListener('keydown', e => {
+      const idx = btns.indexOf(e.target.closest('.tab-btn'));
+      if (idx === -1) return;
+      let next = -1;
+      if (e.key === 'ArrowRight') next = (idx + 1) % btns.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + btns.length) % btns.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = btns.length - 1;
+      if (next !== -1) { e.preventDefault(); selectTab(btns[next], true); }
     });
     group.replaceWith(fig);
   });
@@ -2737,10 +3961,11 @@ foreach (Compte c in comptes)
   // Blocs simples
   document.querySelectorAll('script[type="text/x-csharp"], script[type="text/x-console"]').forEach(s => {
     const isConsole = s.type === 'text/x-console';
+    const title = s.dataset.title || (isConsole ? 'Sortie' : null);
     const fig = document.createElement('figure');
     fig.className = 'code' + (isConsole ? ' console' : '');
-    fig.appendChild(makeHead(s.dataset.title || (isConsole ? 'Sortie' : null), isConsole));
-    fig.appendChild(makePre(s.textContent, isConsole));
+    fig.appendChild(makeHead(title, isConsole));
+    fig.appendChild(makePre(s.textContent, isConsole, title));
     s.replaceWith(fig);
   });
 
@@ -2800,15 +4025,21 @@ foreach (Compte c in comptes)
     });
   });
 
-  /* ── 3. Apparition au défilement ── */
+  /* ── 3. Apparition au défilement + pause shimmer hero hors écran ── */
   const notions = [...document.querySelectorAll('.notion')];
+  const heroEl = document.querySelector('.hero');
   if ('IntersectionObserver' in window && !prefersReduced) {
+    if (heroEl) {
+      new IntersectionObserver(entries => {
+        heroEl.classList.toggle('is-offscreen', !entries[0].isIntersecting);
+      }).observe(heroEl);
+    }
     document.documentElement.classList.add('js-anim');
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => {
         if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+    }, { rootMargin: '80px 0px', threshold: 0 });
     notions.forEach(n => io.observe(n));
   } else {
     notions.forEach(n => n.classList.add('is-visible'));
@@ -2823,33 +4054,44 @@ foreach (Compte c in comptes)
 
   function onScroll() {
     ticking = false;
+    // Toutes les lectures DOM avant les écritures (évite les reflows forcés)
     const doc = document.documentElement;
-    const max = doc.scrollHeight - window.innerHeight;
+    const vh = window.innerHeight;
+    const max = doc.scrollHeight - vh;
     const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    if (readProgress) readProgress.style.transform = `scaleX(${ratio})`;
-
-    const probe = window.innerHeight * 0.3;
+    const probe = vh * 0.3;
     let current = null;
-    chapters.forEach(ch => {
-      if (ch.classList.contains('is-filtered-out')) return;
+    for (let i = 0; i < chapters.length; i++) {
+      const ch = chapters[i];
+      if (ch.classList.contains('is-filtered-out')) continue;
       if (ch.getBoundingClientRect().top - probe <= 0) current = ch.id;
-    });
+    }
+    let scrollTarget = null;
+    if (current !== lastActive && toc && toc.scrollWidth > toc.clientWidth) {
+      for (let i = 0; i < tocLinks.length; i++) {
+        const a = tocLinks[i];
+        if (a.getAttribute('href') === '#' + current) {
+          scrollTarget = a.offsetLeft - toc.clientWidth / 2 + a.offsetWidth / 2;
+          break;
+        }
+      }
+    }
+
+    // Écritures DOM groupées
+    if (readProgress) readProgress.style.transform = `scaleX(${ratio})`;
     if (current !== lastActive) {
       lastActive = current;
-      tocLinks.forEach(a => {
-        const on = a.getAttribute('href') === '#' + current;
-        a.classList.toggle('is-active', on);
-        if (on && toc && toc.scrollWidth > toc.clientWidth) {
-          const left = a.offsetLeft - toc.clientWidth / 2 + a.offsetWidth / 2;
-          toc.scrollTo({ left, behavior: prefersReduced ? 'auto' : 'smooth' });
-        }
-      });
+      tocLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + current));
+      if (scrollTarget !== null) toc.scrollTo({ left: scrollTarget, behavior: prefersReduced ? 'auto' : 'smooth' });
     }
   }
   window.addEventListener('scroll', () => {
     if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
   }, { passive: true });
-  window.addEventListener('resize', onScroll);
+  let scrollResizeRaf = 0;
+  window.addEventListener('resize', () => {
+    if (!scrollResizeRaf) scrollResizeRaf = requestAnimationFrame(() => { scrollResizeRaf = 0; onScroll(); });
+  });
 
   /* ── 5. Chapitres maîtrisés (LocalStorage, purgeable depuis le hub) ── */
   let mastered = new Set();
@@ -2894,6 +4136,81 @@ foreach (Compte c in comptes)
   });
   renderMastery();
 
+  /* ── 5b. Checklist de révision (LocalStorage) ── */
+  const todoBoxes = [...document.querySelectorAll('.todo input[data-todo]')];
+  const todoCount = document.getElementById('todoCount');
+  let todoDone = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(TODO_KEY) || '[]');
+    if (Array.isArray(saved)) todoDone = new Set(saved);
+  } catch (e) {}
+  function renderTodo() {
+    todoBoxes.forEach(b => { b.checked = todoDone.has(b.dataset.todo); });
+    const doneN = todoBoxes.filter(b => b.checked).length;
+    if (todoCount) todoCount.textContent = `${doneN}/${todoBoxes.length} fait${doneN > 1 ? 's' : ''}`;
+  }
+  todoBoxes.forEach(b => b.addEventListener('change', () => {
+    if (b.checked) todoDone.add(b.dataset.todo); else todoDone.delete(b.dataset.todo);
+    try { localStorage.setItem(TODO_KEY, JSON.stringify([...todoDone])); } catch (e) {}
+    renderTodo();
+  }));
+  renderTodo();
+
+  /* ── 5c. Chrono du sujet blanc (1h30) ── */
+  const timerVal = document.getElementById('timerVal');
+  const timerBtn = document.getElementById('timerBtn');
+  const timerReset = document.getElementById('timerReset');
+  const DURATION = 90 * 60;
+  let remaining = DURATION, timerId = null;
+  function renderTimer() {
+    if (!timerVal) return;
+    const m = Math.floor(remaining / 60), s = remaining % 60;
+    timerVal.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    timerVal.classList.toggle('is-low', remaining <= 600);
+  }
+  function stopTimer() { clearInterval(timerId); timerId = null; if (timerBtn) timerBtn.textContent = remaining > 0 ? 'Reprendre' : 'Terminé'; }
+  timerBtn?.addEventListener('click', () => {
+    if (timerId) { stopTimer(); return; }
+    if (remaining <= 0) return;
+    timerBtn.textContent = 'Pause';
+    timerId = setInterval(() => {
+      remaining--;
+      renderTimer();
+      if (remaining <= 0) stopTimer();
+    }, 1000);
+  });
+  timerReset?.addEventListener('click', () => {
+    clearInterval(timerId); timerId = null;
+    remaining = DURATION; renderTimer();
+    if (timerBtn) timerBtn.textContent = 'Démarrer';
+  });
+  renderTimer();
+
+  /* ── 5d. Boutons Tout déplier / Tout replier (cours, traces, corrigés & drills) ── */
+  function syncToggleAll(quiz) {
+    if (!quiz || !quiz.id) return;
+    const btn = document.querySelector(`.quiz-toggle-all[data-target="${quiz.id}"]`);
+    if (!btn) return;
+    const items = [...quiz.querySelectorAll('details')];
+    const allOpen = items.length > 0 && items.every(d => d.open);
+    btn.setAttribute('aria-expanded', String(allOpen));
+    btn.textContent = allOpen ? 'Tout replier' : 'Tout déplier';
+  }
+  document.querySelectorAll('.quiz-toggle-all').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const quiz = document.getElementById(btn.dataset.target);
+      if (!quiz) return;
+      const expand = btn.getAttribute('aria-expanded') !== 'true';
+      quiz.querySelectorAll('details').forEach(d => { d.open = expand; });
+      syncToggleAll(quiz);
+      if (expand) requestAnimationFrame(() => fitScope(quiz));
+    });
+  });
+  document.addEventListener('toggle', e => {
+    const quiz = e.target?.closest?.('.quiz');
+    if (quiz) syncToggleAll(quiz);
+  }, { capture: true });
+
   /* ── 6. Recherche (insensible aux accents et à la casse) ── */
   const search = document.getElementById('search');
   const status = document.getElementById('searchStatus');
@@ -2915,6 +4232,7 @@ foreach (Compte c in comptes)
     });
     if (status) status.textContent = words.length ? `${shown} notion${shown > 1 ? 's' : ''} trouvée${shown > 1 ? 's' : ''}` : '';
     if (noResult) noResult.classList.toggle('is-shown', !!words.length && shown === 0);
+    requestAnimationFrame(() => fitVisible(false));
     onScroll();
   }
   search?.addEventListener('input', runSearch);
@@ -2941,18 +4259,6 @@ foreach (Compte c in comptes)
   }
   menuBtn?.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
   menuBackdrop?.addEventListener('click', () => setMenu(false));
-  document.getElementById('toc')?.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a || !root.classList.contains('menu-open')) return;
-    // Le défilement est bloqué tant que le menu est ouvert : on ferme d'abord, puis on va à l'ancre
-    e.preventDefault();
-    setMenu(false);
-    const target = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
-    requestAnimationFrame(() => {
-      if (target) target.scrollIntoView({ block: 'start', behavior: prefersReduced ? 'auto' : 'smooth' });
-      history.replaceState(null, '', a.getAttribute('href'));
-    });
-  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('menu-open')) setMenu(false); });
   window.matchMedia('(min-width: 1025px)').addEventListener?.('change', e => { if (e.matches) setMenu(false); });
 
@@ -2974,35 +4280,191 @@ foreach (Compte c in comptes)
     });
   });
 
-  /* ── Schémas : réduits à l'échelle au lieu de se réorganiser ── */
+  /* ── Schémas : batching 3 passes + ajustement paresseux ── */
   const FIT = { '.tree': 540, '.mem': 520, '.ds-queue': 0 };
-  const fitTargets = [];
-  Object.entries(FIT).forEach(([sel, w]) => document.querySelectorAll(sel).forEach(el => fitTargets.push([el, w])));
-  function fitDiagrams() {
-    fitTargets.forEach(([el, w]) => {
-      el.style.zoom = ''; el.style.width = '';
+  function fitDiagrams(scope = document) {
+    const items = [];
+    Object.entries(FIT).forEach(([sel, w]) => {
+      scope.querySelectorAll(sel).forEach(el => items.push([el, w]));
+    });
+    if (!items.length) return;
+    // Passe 1 : écritures (reset zoom + largeur naturelle)
+    items.forEach(([el, w]) => {
+      el.style.zoom = '';
+      el.style.width = w ? w + 'px' : 'max-content';
+    });
+    // Passe 2 : lectures
+    const measures = items.map(([el]) => {
       const parent = el.parentElement;
       const cs = getComputedStyle(parent);
       const avail = parent.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      el.style.width = w ? w + 'px' : 'max-content';
-      const need = el.offsetWidth;
+      return [el, avail, el.offsetWidth];
+    });
+    // Passe 3 : écritures
+    measures.forEach(([el, avail, need]) => {
       if (!avail || need <= avail) { el.style.width = ''; return; }
       el.style.zoom = String(Math.floor(avail / need * 1000) / 1000);
     });
   }
-  function fitAll() { fitDiagrams(); }
-  let fitRaf = 0;
-  window.addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitAll); });
-  document.fonts?.ready?.then(fitAll);
-  fitAll();
+  function fitScope(scope) { fitDiagrams(scope); }
+  let layoutEpoch = 1;
+  function fitNotion(n) {
+    if (!n || n.classList.contains('is-filtered-out') || Number(n.dataset.fitEpoch) === layoutEpoch || n.clientWidth === 0) return;
+    n.dataset.fitEpoch = String(layoutEpoch);
+    fitScope(n);
+  }
+  function fitVisible(force = false) {
+    if (force) layoutEpoch++;
+    const vh = window.innerHeight;
+    const rects = notions.map(n => [n, n.classList.contains('is-filtered-out') ? null : n.getBoundingClientRect()]);
+    rects.forEach(([n, r]) => {
+      if (r && r.bottom >= -400 && r.top <= vh + 400) fitNotion(n);
+    });
+  }
+  notions.forEach(n => {
+    n.addEventListener('contentvisibilityautostatechange', e => {
+      if (!e.skipped) { fitNotion(n); notifyJumpLayout(); }
+    });
+  });
+  if ('IntersectionObserver' in window) {
+    const fitIo = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) fitNotion(en.target); });
+    }, { rootMargin: '400px 0px' });
+    notions.forEach(n => fitIo.observe(n));
+  }
+  // Ignore les resize purement verticaux sur mobile (barre d'adresse qui se masque au scroll)
+  let lastWidth = window.innerWidth, fitTimer = 0;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(() => fitVisible(true), 120);
+  });
+  document.fonts?.ready?.then(() => fitVisible(true));
+  document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { if (d.open) fitScope(d); }));
+  fitVisible(false);
 
-  /* ── 7. Ancre initiale (les id des notions sont créés par le script) ── */
-  if (location.hash) {
-    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (target) {
-      target.classList.add('is-visible');
-      setTimeout(() => target.scrollIntoView({ block: 'start' }), 60);
+  /* ── 7. Navigation interne fiable (saut instantané + stabilisation content-visibility) ── */
+  let jumpState = null;
+  function cancelJump() {
+    if (jumpState?.raf) cancelAnimationFrame(jumpState.raf);
+    jumpState = null;
+  }
+  function notifyJumpLayout() {
+    if (jumpState) jumpState.stable = 0;
+  }
+  ['wheel', 'touchstart', 'pointerdown'].forEach(ev => {
+    window.addEventListener(ev, cancelJump, { passive: true });
+  });
+  window.addEventListener('keydown', e => {
+    if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) cancelJump();
+  });
+
+  function scrollInstantTo(y) {
+    const prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, Math.max(0, y));
+    root.style.scrollBehavior = prev;
+  }
+
+  function jumpToTarget(target, pushHash) {
+    if (!target) return;
+    cancelJump();
+
+    // Si la recherche masque la cible, on l'efface d'abord
+    if (target.classList.contains('is-filtered-out') || target.closest('.is-filtered-out')) {
+      if (search && search.value) { search.value = ''; runSearch(); }
     }
+
+    // Ouvre les éventuels <details> ancêtres fermés
+    let anc = target.closest('details');
+    while (anc) {
+      anc.open = true;
+      anc = anc.parentElement?.closest('details') || null;
+    }
+
+    // Rend immédiatement visible la cible (et les premières cartes d'un chapitre)
+    if (target.classList.contains('notion')) target.classList.add('is-visible');
+    const ownNotion = target.closest('.notion');
+    if (ownNotion) ownNotion.classList.add('is-visible');
+    if (target.classList.contains('chapter')) {
+      target.querySelectorAll('.notion').forEach((n, i) => { if (i < 3) n.classList.add('is-visible'); });
+    }
+
+    if (pushHash && target.id) {
+      const hash = '#' + encodeURIComponent(target.id);
+      if (location.hash !== hash) history.pushState(null, '', hash);
+    }
+
+    const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 86;
+    const align = () => {
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const rectTop = target.getBoundingClientRect().top;
+      const desired = Math.min(maxY, Math.max(0, window.scrollY + rectTop - pad));
+      const atTop = window.scrollY <= 1 && desired <= 1;
+      const atBottom = window.scrollY >= maxY - 1 && desired >= maxY - 1;
+      if (!atTop && !atBottom && Math.abs(desired - window.scrollY) > 4) {
+        scrollInstantTo(desired);
+        return true;
+      }
+      return false;
+    };
+
+    // Saut instantané puis courte stabilisation (absorbe le dépliement de content-visibility)
+    scrollInstantTo(window.scrollY + target.getBoundingClientRect().top - pad);
+    fitVisible(false);
+    onScroll();
+
+    const state = { stable: 0, deadline: performance.now() + 700, raf: 0 };
+    jumpState = state;
+    function step() {
+      if (jumpState !== state) return;
+      fitVisible(false);
+      const moved = align();
+      onScroll();
+      state.stable = moved ? 0 : state.stable + 1;
+      if (state.stable >= 4 || performance.now() >= state.deadline) {
+        cancelJump();
+        return;
+      }
+      state.raf = requestAnimationFrame(step);
+    }
+    state.raf = requestAnimationFrame(step);
+  }
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const raw = a.getAttribute('href').slice(1);
+    if (!raw) return;
+    let id = raw;
+    try { id = decodeURIComponent(raw); } catch (err) {}
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    if (root.classList.contains('menu-open')) {
+      setMenu(false);
+      requestAnimationFrame(() => jumpToTarget(target, true));
+    } else {
+      jumpToTarget(target, true);
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    const raw = location.hash.slice(1);
+    if (!raw) return;
+    let id = raw;
+    try { id = decodeURIComponent(raw); } catch (err) {}
+    const target = document.getElementById(id);
+    if (target) jumpToTarget(target, false);
+  });
+
+  if (location.hash) {
+    const raw = location.hash.slice(1);
+    let id = raw;
+    try { id = decodeURIComponent(raw); } catch (err) {}
+    const target = document.getElementById(id);
+    if (target) requestAnimationFrame(() => jumpToTarget(target, false));
   }
   onScroll();
 })();

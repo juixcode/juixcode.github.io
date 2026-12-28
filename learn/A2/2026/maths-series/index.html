@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Séries · CC2 · Last Minute Learning</title>
-<meta name="description" content="Révisions express du CC2 de Séries (A2) : récap des théorèmes, méthodologie par situation d'examen (séries numériques, suites et séries de fonctions) et sujet blanc corrigé." />
+<title>Séries · Partiel S1 · Last Minute Learning</title>
+<meta name="description" content="Révisions express du partiel final de Séries (A2, 1h30) : récap des 4 chapitres (séries numériques, suites et séries de fonctions, séries de Fourier), méthodologie par situation d'examen, analyse des annales 2020-2026 et sujet blanc 1h30 corrigé." />
 <meta name="theme-color" content="#04060d" />
 <script>
   /* Thème appliqué avant l'affichage (évite un flash) : choix mémorisé, sinon réglage de l'appareil */
@@ -53,7 +53,7 @@
   --accent-text: #bae6fd;
   --violet-text: #ddd6fe;
   --green-text: #a7f3d0;
-  --bar-bg: rgba(5, 7, 15, .78);
+  --bar-bg: rgba(5, 7, 15, .86);
   --menu-bg: rgba(6, 8, 16, .97);
   --hl: var(--accent);
   --paper-bg: rgba(10, 13, 23, .7);
@@ -78,7 +78,7 @@ html[data-theme="light"] {
   --accent-text: #0369a1;
   --violet-text: #6d28d9;
   --green-text: #047857;
-  --bar-bg: rgba(255, 255, 255, .8);
+  --bar-bg: rgba(255, 255, 255, .88);
   --menu-bg: rgba(255, 255, 255, .98);
   --paper-bg: #ffffff;
 }
@@ -87,22 +87,18 @@ html[data-theme="light"] .bg .grid-lines { opacity: .7; }
 html[data-theme="light"] .hero h1 {
   background-image: linear-gradient(110deg, #0c1e3a 12%, #0284c7 42%, #ea580c 72%, #0c1e3a 94%);
 }
-html[data-theme="light"] .search input,
+html[data-theme="light"] .search input { background: rgba(255, 255, 255, .92); }
 html[data-theme="light"] .back-link,
 html[data-theme="light"] .mastery-pill,
 html[data-theme="light"] .theme-btn,
-html[data-theme="light"] .btn-ghost { background: rgba(255, 255, 255, .8); }
+html[data-theme="light"] .btn-ghost { background: rgba(255, 255, 255, .86); }
 html[data-theme="light"] .notion {
-  background: rgba(255, 255, 255, .9);
+  background: rgba(255, 255, 255, .94);
   box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 14px 34px -24px rgba(15, 23, 42, .3);
 }
 html[data-theme="light"] .notion:hover { border-color: rgba(var(--accent), .3); }
 html[data-theme="light"] .endcard { background: radial-gradient(120% 120% at 50% 0%, rgba(var(--accent), .1), transparent 60%), rgba(255, 255, 255, .85); }
 html[data-theme="light"] .paper { box-shadow: 0 14px 34px -24px rgba(15, 23, 42, .35); }
-
-html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
-  transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease, fill .35s ease !important;
-}
 
 html {
   color-scheme: dark;
@@ -128,11 +124,11 @@ body {
 a { color: rgb(var(--accent)); }
 
 /* ══════════ DÉCOR ══════════ */
-.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.bg .orb { position: absolute; border-radius: 50%; filter: blur(70px); animation: drift 26s ease-in-out infinite; }
-.bg .o1 { width: 620px; height: 620px; top: -220px; left: -160px; background: radial-gradient(circle, rgba(56, 189, 248, .2), transparent 65%); }
-.bg .o2 { width: 520px; height: 520px; top: 30%; right: -200px; background: radial-gradient(circle, rgba(139, 92, 246, .13), transparent 62%); animation-duration: 32s; animation-delay: -12s; }
-.bg .o3 { width: 480px; height: 480px; bottom: -220px; left: 30%; background: radial-gradient(circle, rgba(249, 115, 22, .1), transparent 60%); animation-duration: 28s; animation-delay: -6s; }
+.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
+.bg .orb { position: absolute; border-radius: 50%; will-change: transform; animation: drift 26s ease-in-out infinite; }
+.bg .o1 { width: 760px; height: 760px; top: -290px; left: -230px; background: radial-gradient(circle, rgba(56, 189, 248, .19) 0%, rgba(56, 189, 248, .07) 38%, transparent 70%); }
+.bg .o2 { width: 660px; height: 660px; top: 26%; right: -270px; background: radial-gradient(circle, rgba(139, 92, 246, .13) 0%, rgba(139, 92, 246, .045) 38%, transparent 70%); animation-duration: 32s; animation-delay: -12s; }
+.bg .o3 { width: 620px; height: 620px; bottom: -290px; left: 26%; background: radial-gradient(circle, rgba(249, 115, 22, .1) 0%, rgba(249, 115, 22, .035) 38%, transparent 70%); animation-duration: 28s; animation-delay: -6s; }
 .bg .grid-lines {
   position: absolute; inset: 0;
   background-image:
@@ -150,8 +146,8 @@ a { color: rgb(var(--accent)); }
   display: flex; align-items: center; gap: 14px;
   padding: 0 20px;
   background: var(--bar-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 .back-link {
@@ -211,7 +207,7 @@ html[data-theme="light"] .theme-btn .i-moon { opacity: 1; transform: none; }
 .mastery-ring .value { stroke: rgb(var(--green)); stroke-linecap: round; stroke-dasharray: 62.83; stroke-dashoffset: 62.83; transition: stroke-dashoffset .6s cubic-bezier(.22, .61, .36, 1); }
 .read-progress {
   position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-  transform-origin: left; transform: scaleX(0);
+  transform-origin: left; transform: scaleX(0); will-change: transform;
   background: linear-gradient(90deg, rgb(var(--accent)), rgb(var(--orange)));
   box-shadow: 0 0 12px rgba(var(--accent), .7);
 }
@@ -300,6 +296,7 @@ main { min-width: 0; padding-top: 34px; }
   -webkit-text-fill-color: transparent;
   animation: shimmer 9s ease-in-out infinite;
 }
+.hero.is-offscreen h1 { animation-play-state: paused; }
 .hero-lead { max-width: 680px; margin: 16px 0 0; font-size: clamp(1rem, 2.4vw, 1.12rem); color: var(--text-2); }
 .hero-lead strong { color: var(--heading); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
@@ -319,7 +316,7 @@ main { min-width: 0; padding-top: 34px; }
 .btn svg { width: 16px; height: 16px; }
 
 /* ---- Recherche ---- */
-.search { position: relative; margin: 30px 0 0; }
+.search { display: block; position: relative; margin: 30px 0 0; }
 .search svg { position: absolute; z-index: 1; left: 16px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search input {
   width: 100%;
@@ -327,11 +324,10 @@ main { min-width: 0; padding-top: 34px; }
   border-radius: 16px;
   font: 500 .96rem var(--font);
   color: var(--text);
-  background: rgba(var(--ink), .045);
+  background: rgba(14, 19, 34, .82);
   border: 1px solid var(--border);
   outline: none;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  transition: border-color .2s, box-shadow .2s, background .2s;
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
 }
 .search input::placeholder { color: var(--muted); opacity: .7; }
 .search input:focus { border-color: rgba(var(--accent), .55); box-shadow: 0 0 0 4px rgba(var(--accent), .14); background: rgba(var(--ink), .06); }
@@ -426,16 +422,23 @@ main { min-width: 0; padding-top: 34px; }
   margin: 18px 0;
   padding: 24px 26px 22px;
   border-radius: var(--radius);
-  background: linear-gradient(165deg, rgba(var(--ink), .052), rgba(var(--ink), .014) 62%);
+  background: linear-gradient(165deg, rgba(16, 22, 38, .82), rgba(9, 13, 24, .76) 62%);
   border: 1px solid var(--border);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 22px 44px -32px rgba(0, 0, 0, .95);
-  transition: border-color .35s ease, box-shadow .35s ease, opacity .6s ease, transform .6s cubic-bezier(.22, .61, .36, 1);
+  transition: border-color .2s ease, opacity .32s ease, transform .32s cubic-bezier(.22, .61, .36, 1);
+}
+.chapter .notion {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 22rem;
+}
+main > .chapter:nth-of-type(2) > .notion:first-of-type {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
 }
 .notion:hover { border-color: rgba(var(--accent), .22); }
 .notion.is-filtered-out { display: none; }
 .notion:target { border-color: rgba(var(--accent), .55); box-shadow: 0 0 0 4px rgba(var(--accent), .12); }
-html.js-anim .notion:not(.is-visible) { opacity: 0; transform: translateY(22px); }
+html.js-anim .notion:not(.is-visible) { opacity: 0; transform: translateY(12px); }
 
 .notion h3 {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;
@@ -548,6 +551,20 @@ td.rowh { font-weight: 600; color: var(--heading); white-space: nowrap; }
 .cheat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
 .cheat > div { padding: 11px 13px; border-radius: 12px; background: rgba(var(--ink), .03); border: 1px solid var(--border); font-size: .9rem; color: var(--text-2); }
 .cheat > div > b:first-child { display: block; margin-bottom: 2px; }
+.cheat > div.span-2 { grid-column: 1 / -1; }
+
+/* ---- Figures SVG pédagogiques ---- */
+.fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.fig-card {
+  margin: 0;
+  padding: 12px 14px 10px;
+  border-radius: 14px;
+  background: rgba(var(--ink), .025);
+  border: 1px solid var(--border);
+}
+.fig-card svg { display: block; width: 100%; height: auto; color: var(--text-2); }
+.fig-cap { margin-top: 8px; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+.fig-cap strong { color: var(--heading); }
 
 /* ---- Schéma des implications ---- */
 .impl { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 8px 10px; margin: 16px 0; }
@@ -651,9 +668,28 @@ ol.steps > li::before {
 .timer .btn { padding: 8px 14px; font-size: .84rem; }
 
 /* ---- Corrections dépliables ---- */
+.quiz-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 12px 0 8px; }
+.quiz-bar p { margin: 0; }
+.quiz-toggle-all {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font: 600 .78rem var(--font);
+  color: var(--text-2);
+  background: rgba(var(--ink), .04);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.quiz-toggle-all:hover, .quiz-toggle-all:focus-visible { outline: none; color: var(--accent-text); border-color: rgba(var(--accent), .45); background: rgba(var(--accent), .08); }
 .quiz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 14px 0; }
 .quiz details { border-radius: 14px; border: 1px solid var(--border); background: rgba(var(--ink), .025); transition: border-color .25s, background .25s; }
 .quiz details[open] { border-color: rgba(var(--green), .35); background: rgba(var(--green), .035); }
+.quiz details::details-content { interpolate-size: allow-keywords; overflow: clip; contain: layout; }
+.quiz details:not([open])::details-content { block-size: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .quiz details::details-content { transition: block-size .28s ease, content-visibility .28s ease allow-discrete; }
+}
 .quiz summary {
   list-style: none; cursor: pointer;
   display: flex; gap: 12px; align-items: baseline;
@@ -666,7 +702,7 @@ ol.steps > li::before {
 .quiz details[open] summary .chev { transform: rotate(90deg); color: rgb(var(--green)); }
 .quiz .answer { padding: 0 18px 16px 46px; color: var(--text-2); font-size: .94rem; }
 .quiz .answer p { margin: 6px 0; }
-.quiz .answer h5 { margin: 14px 0 4px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--accent)); }
+.quiz .answer h4 { margin: 14px 0 4px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--accent)); }
 .pt { display: inline-block; margin-left: 6px; font: 700 .7rem var(--mono); padding: 1px 6px; border-radius: 6px; color: var(--green-text); background: rgba(var(--green), .12); border: 1px solid rgba(var(--green), .3); vertical-align: 1px; }
 
 /* ---- Fin ---- */
@@ -692,6 +728,10 @@ ol.steps > li::before {
 
 /* ══════════ RESPONSIVE ══════════ */
 @media (max-width: 1024px) {
+  .bg .orb { animation: none; will-change: auto; }
+  .hero h1 { animation: none; }
+  .notion { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 10px 24px -18px rgba(0, 0, 0, .7); }
+  html.js-anim .notion:not(.is-visible) { opacity: 1; transform: none; }
   /* z-index auto : le menu (dans .layout) peut passer au-dessus du voile sombre */
   .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 16px 80px; z-index: auto; }
   .menu-btn { display: grid; }
@@ -703,7 +743,6 @@ ol.steps > li::before {
     overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
     margin: 0; padding: 18px 16px 26px;
     background: var(--menu-bg);
-    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--border);
     box-shadow: 0 28px 50px -24px rgba(0, 0, 0, .7);
     opacity: 0; visibility: hidden; transform: translateY(-10px);
@@ -729,7 +768,7 @@ ol.steps > li::before {
   .back-link { padding: 7px 9px; }
   .notion { padding: 20px 16px 18px; border-radius: 18px; }
   .paper { padding: 20px 16px; }
-  .cheat, .traps { grid-template-columns: minmax(0, 1fr); }
+  .cheat, .traps, .fig-grid { grid-template-columns: minmax(0, 1fr); }
   .bar { grid-template-columns: minmax(0, 1fr) 70px; }
   .bar-track { grid-column: 1 / -1; grid-row: 2; }
   .chapter { margin-top: 56px; }
@@ -773,9 +812,10 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
 /* ══════════ IMPRESSION ══════════ */
 @media print {
-  .menu-backdrop, .bg, .topbar, .toc, .search, .search-status, .master-btn, .hero-actions, .timer, .endcard .hero-actions { display: none !important; }
+  .menu-backdrop, .bg, .topbar, .toc, .search, .search-status, .master-btn, .hero-actions, .timer, .quiz-toggle-all, .endcard .hero-actions { display: none !important; }
   html, body { background: #fff; color: #111; }
   .layout { display: block; padding: 0; }
+  .chapter .notion { content-visibility: visible !important; }
   .notion, .callout, .table-wrap, .thm, .example { break-inside: avoid; box-shadow: none; }
   html.js-anim .notion:not(.is-visible) { opacity: 1; transform: none; }
   .quiz details { display: block; }
@@ -799,7 +839,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
   </a>
   <div class="topbar-title">
     <span class="logo" aria-hidden="true">Σ</span>
-    <span>Séries<span class="t-long"> · CC2 · A2</span></span>
+    <span>Séries<span class="t-long"> · Partiel · A2</span></span>
   </div>
   <div class="topbar-right">
     <button type="button" class="theme-btn" id="themeBtn" aria-label="Passer au thème clair" title="Thème clair / sombre">
@@ -828,13 +868,19 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
       <li><a href="#ch1"><span class="toc-num">01</span>Récap des outils<span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
       <li><a class="sub" href="#p1a">A · Séries numériques</a></li>
       <li><a class="sub" href="#p1b">B · Suites vs séries de fonctions</a></li>
+      <li><a class="sub" href="#p1c">C · Séries de Fourier ★</a></li>
       <li><a href="#ch2"><span class="toc-num">02</span>Méthodo par situation<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
       <li><a class="sub" href="#p2a">A · Séries numériques</a></li>
       <li><a class="sub" href="#p2b">B · Suites de fonctions</a></li>
       <li><a class="sub" href="#p2c">C · Séries de fonctions</a></li>
-      <li><a href="#ch3"><span class="toc-num">03</span>Sujet blanc CC2<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a class="sub" href="#p2d">D · Séries de Fourier ★</a></li>
+      <li><a class="sub" href="#n2-P">Pièges d'examen</a></li>
+      <li><a href="#ch3"><span class="toc-num">03</span>Partiel &amp; sujet blanc<span class="toc-star" title="Priorité examen">★</span><span class="toc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></a></li>
+      <li><a class="sub" href="#p3a">Annales &amp; plan</a></li>
+      <li><a class="sub" href="#sujet-blanc">Sujet blanc 1h30</a></li>
+      <li><a class="sub" href="#entrainement">Entraînement ciblé</a></li>
     </ol>
-    <p class="toc-foot"><b>★</b> = chapitre prioritaire pour le CC2.<br>Raccourci : <code>/</code> pour chercher.</p>
+    <p class="toc-foot"><b>★</b> = chapitre prioritaire pour le partiel.<br>Raccourci : <code>/</code> pour chercher.</p>
   </nav>
 
   <main id="contenu">
@@ -843,37 +889,41 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     <section class="hero" aria-labelledby="titre-cours">
       <div class="hero-chips">
         <span class="chip"><i></i>A2 · 2026-2027</span>
-        <span class="chip orange"><i></i>CC2 · suites &amp; séries de fonctions</span>
+        <span class="chip orange"><i></i>Partiel S1 · 1h30 · Ch. 1 à 4 (Fourier inclus)</span>
       </div>
       <h1 id="titre-cours">Séries</h1>
-      <p class="hero-lead">Module de révision pour le <strong>CC n°2 de Séries</strong> : les théorèmes à connaître, <strong>quoi faire dans chaque situation d'examen</strong>, puis un <strong>sujet blanc corrigé</strong> construit à partir des annales de CC2.</p>
+      <p class="hero-lead">Module de révision complet pour le <strong>partiel final de Séries (1h30)</strong> : tous les théorèmes du poly (dont les <strong>séries de Fourier</strong>), <strong>quoi faire dans chaque situation d'examen</strong>, l'analyse des annales jusqu'en <strong>2026</strong>, puis un <strong>sujet blanc 1h30 corrigé</strong>.</p>
 
       <div class="hero-actions">
         <a class="btn btn-primary" href="#ch1">
           Commencer la lecture
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
         </a>
-        <a class="btn btn-ghost" href="#ch3">
+        <a class="btn btn-ghost" href="#p1c">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2-6 6-6 8 0s6 6 8 0c1-3 2-4 4-4"/></svg>
+          Cap sur Fourier
+        </a>
+        <a class="btn btn-ghost" href="#sujet-blanc">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
-          Aller au sujet blanc
+          Sujet blanc 1h30
         </a>
       </div>
 
-      <div class="search" role="search">
+      <search class="search">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="search" type="search" placeholder="Chercher une notion : Alembert, uniforme, normale, intégrale…" autocomplete="off" aria-label="Chercher une notion dans le cours" />
+        <input id="search" type="search" placeholder="Chercher une notion : Fourier, Dirichlet, Parseval, Alembert, uniforme, normale, intégrale…" autocomplete="off" aria-label="Chercher une notion dans le cours" />
         <kbd aria-hidden="true">/</kbd>
-      </div>
+      </search>
       <p class="search-status" id="searchStatus" aria-live="polite"></p>
     </section>
 
-    <div class="no-result" id="noResult">Aucune notion ne correspond à ta recherche. Essaie un autre mot-clé (ex. <code>Cauchy</code>, <code>sup</code>, <code>continuité</code>).</div>
+    <div class="no-result" id="noResult">Aucune notion ne correspond à ta recherche. Essaie un autre mot-clé (ex. <code>Fourier</code>, <code>Dirichlet</code>, <code>Parseval</code>, <code>Cauchy</code>, <code>sup</code>, <code>continuité</code>).</div>
 
     <!-- ══════════════════════ CHAPITRE 1 ══════════════════════ -->
     <section class="chapter" id="ch1" data-num="1" aria-labelledby="ch1-t">
       <header class="chapter-head">
         <span class="chapter-num" aria-hidden="true">01</span>
-        <p class="chapter-kicker">Poly ch. 1 à 3 · la boîte à outils</p>
+        <p class="chapter-kicker">Poly ch. 1 à 4 · la boîte à outils</p>
         <h2 id="ch1-t">Récap des théorèmes &amp; outils</h2>
         <p class="chapter-lead">Uniquement ce que tu vas citer en examen. Les numéros (Thm 1.12, Thm 2.4…) sont ceux du poly : cite le <strong>nom</strong> du critère et vérifie ses <strong>hypothèses</strong>, c'est noté.</p>
       </header>
@@ -957,13 +1007,13 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
       </article>
 
       <article class="notion">
-        <h3>Équivalents, DL &amp; croissances comparées</h3>
+        <h3>Équivalents, DL, inégalités &amp; croissances comparées</h3>
         <p>En $0$ (Annexe B du poly) — on les applique avec $u=\frac1n$, $\frac1{\sqrt n}$, $\frac{(-1)^n}{n^\alpha}$, $x$ fixé…</p>
         <div class="cheat">
-          <div><b>Équivalents ($u\to0$)</b>$\sin u\sim u$ · $\tan u\sim u$ · $\ln(1+u)\sim u$ · $e^u-1\sim u$ · $1-\cos u\sim\frac{u^2}{2}$ · $(1+u)^\alpha-1\sim\alpha u$</div>
-          <div><b>DL à l'ordre 2–3</b>$\ln(1+u)=u-\frac{u^2}{2}+\frac{u^3}{3}+o(u^3)$<br>$e^u=1+u+\frac{u^2}{2}+o(u^2)$ · $\cos u=1-\frac{u^2}{2}+o(u^3)$<br>$\sin u=u-\frac{u^3}{6}+o(u^4)$</div>
+          <div><b>Équivalents ($u\to0$)</b>$\sin u\sim u$&ensp;;&ensp;$\tan u\sim u$&ensp;;&ensp;$\ln(1+u)\sim u$&ensp;;&ensp;$e^u-1\sim u$&ensp;;&ensp;$1-\cos u\sim\frac{u^2}{2}$&ensp;;&ensp;$(1+u)^\alpha-1\sim\alpha u$</div>
+          <div><b>DL à l'ordre 2–3</b>$\ln(1+u)=u-\frac{u^2}{2}+\frac{u^3}{3}+o(u^3)$<br>$e^u=1+u+\frac{u^2}{2}+o(u^2)$&ensp;;&ensp;$\cos u=1-\frac{u^2}{2}+o(u^3)$<br>$\sin u=u-\frac{u^3}{6}+o(u^4)$</div>
           <div><b>Croissances comparées</b>$(\ln n)^a \ll n^b \ll q^n\ (q&gt;1) \ll n! \ll n^n$, et $x^ae^{-nx}\to0$ pour $x&gt;0$ fixé.</div>
-          <div><b>Limites utiles</b>$\left(1+\frac an\right)^n\to e^a$ · $n\ln\!\left(1+\frac1n\right)\to1$ · $\sqrt[n]{n}\to1$ · $a_n^{b_n}=e^{b_n\ln a_n}$</div>
+          <div><b>Limites &amp; inégalités 2026</b>$\left(1+\frac an\right)^n\to e^a$&ensp;;&ensp;$n\ln\!\left(1+\frac1n\right)\to1$&ensp;;&ensp;$\sqrt[n]{n}\to1$&ensp;;&ensp;$a_n^{b_n}=e^{b_n\ln a_n}$<br><b>Inégalités clés</b> : $\ln(1+u)\le u$ ($u&gt;-1$)&ensp;;&ensp;$0\le\sin u\le u$ ($u\ge0$).</div>
         </div>
       </article>
 
@@ -1033,14 +1083,173 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
       <article class="notion">
         <h3>Comment calculer ou encadrer un $\sup$</h3>
-        <p>Toute la convergence uniforme repose sur un $\sup$. Quatre outils, à choisir dans cet ordre :</p>
+        <p>Toute la convergence uniforme repose sur un $\sup$. Cinq outils, à choisir dans cet ordre :</p>
         <div class="cheat">
           <div><b>1 · Majoration indépendante de $x$</b>$|f_n(x)-f(x)|\le\alpha_n$ pour tout $x$, avec $\alpha_n\to0$ $\Rightarrow$ CVU.</div>
           <div><b>2 · Étude de variations</b>On dérive $g_n=|f_n-f|$ (ou $|f_n|$) en $x$ : le $\sup$ est atteint au point critique $x_n$ ou au bord.</div>
           <div><b>3 · Suite de points $x_n$</b>$\sup\ge|f_n(x_n)-f(x_n)|$. Si ce minorant ne tend pas vers $0$ : <b>pas de CVU</b>.</div>
           <div><b>4 · Contraposées des théorèmes</b>Limite discontinue, ou $\lim\int f_n\ne\int f$ $\Rightarrow$ <b>pas de CVU</b>.</div>
+          <div class="span-2"><b>5 · Limite à un bord ouvert <span class="tag-mini">tombé 4× en 2025–2026</span></b>Sur $]a;b]$, $[0;e[$ ou $]0;+\infty[$, $\sup_I |g_n|\ge\lim_{x\to a^+}|g_n(x)|$ (ou en $b^-$, $+\infty$). Si cette limite vaut $+\infty$ ou $\ell\ne0$ (indépendant de $n$ ou ne tendant pas vers $0$), alors $\|g_n\|_\infty\not\to0$ : <b>pas de CVU</b> / <b>pas de CVN</b>.</div>
         </div>
         <p>Pour une série, une condition nécessaire à retenir : si $\sum f_n$ CVU, alors $\|f_n\|_\infty\to0$, car $f_n=R_{n-1}-R_n$ donc $\|f_n\|_\infty\le\|R_{n-1}\|_\infty+\|R_n\|_\infty$.</p>
+      </article>
+
+      <!-- ─────────── Section C ─────────── -->
+      <div class="part-head" id="p1c">
+        <span class="part-letter" aria-hidden="true">C</span>
+        <div>
+          <p class="part-kicker">Section C · ★ incontournable au partiel</p>
+          <h3 class="part-title">Séries de Fourier</h3>
+          <p class="part-sub">6 à 7 points garantis au partiel final (100 % des annales) : coefficients, théorèmes de Dirichlet et égalité de Bessel-Parseval.</p>
+        </div>
+      </div>
+
+      <article class="notion">
+        <h3>Régularité par morceaux &amp; périodicité</h3>
+        <div class="thm def"><span class="thm-name">Déf 4.1 &amp; 4.2 · Continue / $C^1$ par morceaux sur $[a;b]$</span>
+          <p>Il existe une subdivision finie $a=x_0&lt;x_1&lt;\cdots&lt;x_n=b$ telle que sur chaque ouvert $]x_i;x_{i+1}[$, $f$ soit continue (resp. de classe $C^1$) et admette des <b>limites finies</b> à droite en $x_i$ et à gauche en $x_{i+1}$ (pour $f$, et également pour $f'$ dans le cas $C^1$).</p>
+        </div>
+        <div class="thm def"><span class="thm-name">Déf 4.3 &amp; 4.4 · Espaces $\mathcal{CM}_L$ et $\mathcal{C}^1\mathcal{M}_L$</span>
+          <p>Soit $L&gt;0$. Une fonction $f:\mathbb R\to\mathbb R$ est dite <b>$L$-périodique continue par morceaux</b> ($f\in\mathcal{CM}_L$), resp. <b>de classe $C^1$ par morceaux</b> ($f\in\mathcal{C}^1\mathcal{M}_L$), si :</p>
+          <ul>
+            <li>$\forall x\in\mathbb R,\ f(x+L)=f(x)$ ($L$-périodicité),</li>
+            <li>il existe $a\in\mathbb R$ tel que $f$ soit continue (resp. $C^1$) par morceaux sur $[a;a+L]$.</li>
+          </ul>
+        </div>
+        <div class="callout exam"><div><span class="callout-title">Ce qu'on attend au partiel</span>L'énoncé précise souvent que l'on peut admettre la régularité $C^1$ par morceaux sans la démontrer, mais <b>tu dois citer explicitement les hypothèses</b> avant d'appliquer Dirichlet ou Bessel-Parseval — et parfois démontrer la <b>périodicité</b> et la <b>parité</b> (ex. partiel janv. 2026 ex. 3.1).</div></div>
+      </article>
+
+      <article class="notion">
+        <h3>Coefficients &amp; série de Fourier <span class="tag-mini">par cœur</span></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Quantité</th><th>Cas général (période $L&gt;0$)</th><th>Cas $L=2\pi$ (le plus courant)</th></tr></thead>
+            <tbody>
+              <tr><td class="rowh">$a_0$ (Déf 4.5)</td><td>$\displaystyle\frac1L\int_0^L f(x)\,dx$</td><td>$\displaystyle\frac{1}{2\pi}\int_0^{2\pi}f(x)\,dx = \frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)\,dx$</td></tr>
+              <tr><td class="rowh">$a_k$ ($k\ge1$)</td><td>$\displaystyle\frac2L\int_0^L f(x)\cos\!\left(\frac{2\pi}{L}kx\right)dx$</td><td>$\displaystyle\frac1\pi\int_0^{2\pi}f(x)\cos(kx)\,dx = \frac1\pi\int_{-\pi}^{\pi}f(x)\cos(kx)\,dx$</td></tr>
+              <tr><td class="rowh">$b_k$ ($k\ge1$)</td><td>$\displaystyle\frac2L\int_0^L f(x)\sin\!\left(\frac{2\pi}{L}kx\right)dx$</td><td>$\displaystyle\frac1\pi\int_0^{2\pi}f(x)\sin(kx)\,dx = \frac1\pi\int_{-\pi}^{\pi}f(x)\sin(kx)\,dx$</td></tr>
+              <tr><td class="rowh">Série $S_f(x)$ (Déf 4.6)</td><td>$\displaystyle a_0+\sum_{k=1}^{+\infty}\!\left(a_k\cos\!\left(\frac{2\pi}{L}kx\right)+b_k\sin\!\left(\frac{2\pi}{L}kx\right)\right)$</td><td>$\displaystyle a_0+\sum_{k=1}^{+\infty}\big(a_k\cos(kx)+b_k\sin(kx)\big)$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><b>Invariance par translation</b> : $f$ étant $L$-périodique, on peut intégrer sur <b>n'importe quel intervalle $[c;c+L]$</b> de longueur $L$ ($[0;2\pi]$, $[-\pi;\pi]$, etc.) selon la définition de $f$.</p>
+        <div class="cheat">
+          <div><b>$f$ paire ($f(-x)=f(x)$) · gain ×2</b>$\forall k\ge1,\ b_k=0$<span style="display:block;margin-top:6px">$a_0=\dfrac2L\int_0^{L/2}f(x)\,dx$ &nbsp;($\frac1\pi\int_0^\pi$ si $L=2\pi$)</span><span style="display:block;margin-top:6px">$a_k=\dfrac4L\int_0^{L/2}f(x)\cos\!\big(\frac{2\pi}{L}kx\big)dx$ &nbsp;($\frac2\pi\int_0^\pi$ si $L=2\pi$)</span></div>
+          <div><b>$f$ impaire ($f(-x)=-f(x)$) · gain ×2</b>$\forall k\ge0,\ a_k=0$ &nbsp;(donc <b>$a_0=0$</b> !)<span style="display:block;margin-top:6px">$b_k=\dfrac4L\int_0^{L/2}f(x)\sin\!\big(\frac{2\pi}{L}kx\big)dx$ &nbsp;($\frac2\pi\int_0^\pi$ si $L=2\pi$)</span></div>
+        </div>
+        <div class="callout trap"><div><span class="callout-title">Les 2 erreurs de facteur classiques</span>$a_0$ porte le facteur <b>$\frac1L$</b> (et non $\frac2L$). Et quand on réduit $[-\pi;\pi]$ à $[0;\pi]$ par parité, on multiplie l'intégrale par <b>$2$</b> ($\frac{1}{2\pi}\to\frac1\pi$ pour $a_0$, et $\frac1\pi\to\frac2\pi$ pour $a_k$ ou $b_k$).</div></div>
+      </article>
+
+      <article class="notion">
+        <h3>Théorèmes de Dirichlet (version faible &amp; forte) <span class="tag-mini">tombe toujours</span></h3>
+        <div class="thm"><span class="thm-name">Thm 4.1 · Dirichlet (version faible)</span>
+          <p>Si $f$ est <b>$L$-périodique, de classe $C^1$ par morceaux</b> et <b>continue</b> sur $\mathbb R$, alors la série de Fourier associée à $f$ converge simplement sur $\mathbb R$ vers $f$ :</p>
+          $$\forall x\in\mathbb R,\quad f(x)=a_0+\sum_{k=1}^{+\infty}\!\left(a_k\cos\!\left(\frac{2\pi}{L}kx\right)+b_k\sin\!\left(\frac{2\pi}{L}kx\right)\right).$$
+        </div>
+        <div class="thm"><span class="thm-name">Thm 4.2 · Dirichlet (version forte)</span>
+          <p>Si $f$ est <b>$L$-périodique, de classe $C^1$ par morceaux</b> (même discontinue), alors la série de Fourier converge simplement sur $\mathbb R$ et, pour tout $x\in\mathbb R$ :</p>
+          <ul>
+            <li>si $f$ est <b>continue</b> en $x$ : $\ S_f(x)=f(x)$ ;</li>
+            <li>si $f$ est <b>discontinue</b> en $x$ : $\ S_f(x)=\dfrac{f(x^-)+f(x^+)}{2}$, où $f(x^-)=\lim_{u\to x^-}f(u)$ et $f(x^+)=\lim_{u\to x^+}f(u)$.</li>
+          </ul>
+        </div>
+        <div class="fig-grid">
+          <figure class="fig-card">
+            <svg viewBox="0 0 380 172" role="img" aria-label="Fonction 2pi-périodique continue pi moins valeur absolue de x : la série de Fourier converge vers f(x) partout">
+              <defs>
+                <marker id="ms01-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 Z" fill="var(--muted)" />
+                </marker>
+              </defs>
+              <line x1="16" y1="130" x2="363" y2="130" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#ms01-axis)" />
+              <line x1="188" y1="140" x2="188" y2="15" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#ms01-axis)" />
+              <text x="369" y="133.5" font-size="10.5" font-style="italic" fill="var(--muted)">x</text>
+              <text x="176" y="19" font-size="10.5" font-style="italic" fill="var(--muted)" text-anchor="end">y</text>
+              <g stroke="var(--muted)" stroke-width="1">
+                <line x1="28" y1="127" x2="28" y2="133" />
+                <line x1="108" y1="127" x2="108" y2="133" />
+                <line x1="188" y1="127" x2="188" y2="133" />
+                <line x1="268" y1="127" x2="268" y2="133" />
+                <line x1="348" y1="127" x2="348" y2="133" />
+                <line x1="185" y1="34" x2="191" y2="34" />
+              </g>
+              <polyline points="28,34 108,130 188,34 268,130 348,34" fill="none" stroke="rgb(var(--accent))" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+              <circle cx="188" cy="34" r="4.8" fill="rgb(var(--green))" stroke="var(--paper-bg)" stroke-width="1.8" />
+              <g font-size="10" fill="var(--muted)" text-anchor="middle">
+                <text x="28" y="150">−2π</text>
+                <text x="108" y="150">−π</text>
+                <text x="188" y="150">0</text>
+                <text x="268" y="150">π</text>
+                <text x="348" y="150">2π</text>
+              </g>
+              <text x="176" y="38" font-size="10" fill="var(--muted)" text-anchor="end">π</text>
+              <text x="199" y="29" font-size="10.5" font-weight="700" fill="rgb(var(--green))">S<tspan dy="3" font-size="76%">f</tspan><tspan dy="-3">&#x200b;</tspan>(0) = f(0) = π</text>
+            </svg>
+            <figcaption class="fig-cap"><strong>Dirichlet faible</strong> ($f(x)=\pi-|x|$ sur $[-\pi;\pi]$, $2\pi$-périodique) : pas de saut, donc $S_f(x)=f(x)$ en tout point.</figcaption>
+          </figure>
+          <figure class="fig-card">
+            <svg viewBox="0 0 380 172" role="img" aria-label="Fonction 2pi-périodique discontinue x carré sur 0 à 2pi : au saut en 0, la série de Fourier converge vers la demi-somme 2pi carré">
+              <defs>
+                <marker id="ms02-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 Z" fill="var(--muted)" />
+                </marker>
+              </defs>
+              <line x1="16" y1="132" x2="363" y2="132" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#ms02-axis)" />
+              <line x1="188" y1="142" x2="188" y2="15" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#ms02-axis)" />
+              <text x="369" y="135.5" font-size="10.5" font-style="italic" fill="var(--muted)">x</text>
+              <text x="197" y="19" font-size="10.5" font-style="italic" fill="var(--muted)" text-anchor="start">y</text>
+              <g stroke="var(--muted)" stroke-width="1">
+                <line x1="28" y1="129" x2="28" y2="135" />
+                <line x1="108" y1="129" x2="108" y2="135" />
+                <line x1="188" y1="129" x2="188" y2="135" />
+                <line x1="268" y1="129" x2="268" y2="135" />
+                <line x1="348" y1="129" x2="348" y2="135" />
+              </g>
+              <line x1="188" y1="28" x2="188" y2="132" stroke="rgb(var(--red))" stroke-width="1.5" stroke-dasharray="4 3" />
+              <path d="M 28 132 Q 108 132 188 28" fill="none" stroke="rgb(var(--accent))" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M 188 132 Q 268 132 348 28" fill="none" stroke="rgb(var(--accent))" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="188" cy="28" r="4.2" fill="var(--paper-bg)" stroke="rgb(var(--accent))" stroke-width="2" />
+              <circle cx="348" cy="28" r="4.2" fill="var(--paper-bg)" stroke="rgb(var(--accent))" stroke-width="2" />
+              <circle cx="28" cy="132" r="3.8" fill="rgb(var(--accent))" />
+              <circle cx="188" cy="132" r="3.8" fill="rgb(var(--accent))" />
+              <circle cx="188" cy="80" r="5" fill="rgb(var(--green))" stroke="var(--paper-bg)" stroke-width="1.8" />
+              <text x="176" y="32" font-size="9.8" fill="var(--muted)" text-anchor="end">f(0<tspan dy="-3.5" font-size="74%">−</tspan><tspan dy="3.5">&#x200b;</tspan>) = 4π²</text>
+              <text x="199" y="84" font-size="10.5" font-weight="700" fill="rgb(var(--green))">S<tspan dy="3" font-size="76%">f</tspan><tspan dy="-3">&#x200b;</tspan>(0) = 2π²</text>
+              <g font-size="10" fill="var(--muted)" text-anchor="middle">
+                <text x="28" y="152">−2π</text>
+                <text x="108" y="152">−π</text>
+                <text x="188" y="152">0</text>
+                <text x="268" y="152">π</text>
+                <text x="348" y="152">2π</text>
+              </g>
+            </svg>
+            <figcaption class="fig-cap"><strong>Dirichlet fort</strong> ($f(x)=x^2$ sur $[0;2\pi[$, $2\pi$-périodique) : au saut en $0$, $S_f(0)=\frac{4\pi^2+0}{2}=2\pi^2$.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="notion">
+        <h3>Convergence $L^2$ &amp; égalité de Bessel-Parseval <span class="tag-mini">par cœur</span></h3>
+        <div class="thm"><span class="thm-name">Thm 4.3 · Convergence $L^2$</span>
+          <p>Si $f\in\mathcal{CM}_L$ (continue par morceaux suffit), alors $\|S_n(f)-f\|_2\xrightarrow[n\to+\infty]{}0$, où</p>
+          $$\|g\|_2=\sqrt{\frac1L\int_0^L g^2(x)\,dx}.$$
+        </div>
+        <div class="thm"><span class="thm-name">Cor 4.1 · Égalité de Bessel-Parseval</span>
+          <p>Si $f\in\mathcal{CM}_L$, alors</p>
+          $$\frac1L\int_0^L f^2(x)\,dx = a_0^2 + \frac12\sum_{k=1}^{+\infty}\big(a_k^2+b_k^2\big).$$
+        </div>
+        <p><b>Cas $L=2\pi$</b> : $\frac{1}{2\pi}\int_0^{2\pi}f^2=\frac{1}{2\pi}\int_{-\pi}^{\pi}f^2$. Si $f$ est <b>paire ou impaire</b>, $f^2$ est toujours paire, donc ce membre gauche vaut $\frac1\pi\int_0^\pi f^2(x)\,dx$.</p>
+        <div class="callout tip"><div><span class="callout-title">Moyen mnémotechnique pour le $\frac12$</span>La valeur moyenne sur une période de $1^2$ vaut <b>$1$</b> (d'où $1\cdot a_0^2$), tandis que celle de $\cos^2(kx)$ et $\sin^2(kx)$ vaut <b>$\frac12$</b> (d'où $\frac12(a_k^2+b_k^2)$).</div></div>
+      </article>
+
+      <article class="notion">
+        <h3>Formulaire trigonométrique &amp; sommes repères</h3>
+        <div class="cheat">
+          <div><b>Valeurs clés ($k\in\mathbb N^*$)</b>$\sin(k\pi)=0$&ensp;;&ensp;$\cos(k\pi)=(-1)^k$&ensp;;&ensp;$\cos(2k\pi)=1$<span style="display:block;margin-top:6px">$\cos\!\big(\frac{k\pi}{2}\big)=\begin{cases}(-1)^p &amp; k=2p\\0 &amp; k\text{ impair}\end{cases}$</span><span style="display:block;margin-top:6px">$\sin\!\big(\frac{k\pi}{2}\big)=\begin{cases}0 &amp; k\text{ pair}\\(-1)^p &amp; k=2p+1\end{cases}$</span></div>
+          <div><b>Parité de $(-1)^k$ &amp; bornes</b>$1-(-1)^k=0$ ($k$ pair) ou $2$ ($k$ impair).<br>$1+(-1)^k=2$ ($k$ pair) ou $0$ ($k$ impair).<br><b>Bornes</b> : $k=2p\Rightarrow p\ge1$ ; $k=2p+1\Rightarrow p\ge0$.</div>
+          <div><b>Linéarisation (produit → somme)</b>$\sin u\cos v=\frac{\sin(u+v)+\sin(u-v)}{2}$<br>$\cos u\cos v=\frac{\cos(u+v)+\cos(u-v)}{2}$<br>$\sin u\sin v=\frac{\cos(u-v)-\cos(u+v)}{2}$</div>
+          <div><b>Sommes repères (pour te vérifier !)</b>$\sum_{n\ge1}\frac1{n^2}=\frac{\pi^2}{6}$&ensp;;&ensp;$\sum_{n\ge0}\frac1{(2n+1)^2}=\frac{\pi^2}{8}$&ensp;;&ensp;$\sum_{n\ge1}\frac{(-1)^{n-1}}{n^2}=\frac{\pi^2}{12}$<span style="display:block;margin-top:6px">$\sum_{n\ge1}\frac1{n^4}=\frac{\pi^4}{90}$&ensp;;&ensp;$\sum_{n\ge0}\frac1{(2n+1)^4}=\frac{\pi^4}{96}$</span><span style="display:block;margin-top:6px">$\sum_{n\ge0}\frac{(-1)^n}{2n+1}=\frac\pi4$&ensp;;&ensp;$\sum_{n\ge1}\frac1{4n^2-1}=\frac12$</span></div>
+        </div>
       </article>
     </section>
 
@@ -1048,7 +1257,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     <section class="chapter" id="ch2" data-num="2" aria-labelledby="ch2-t">
       <header class="chapter-head">
         <span class="chapter-num" aria-hidden="true">02</span>
-        <p class="chapter-kicker">TD1 à TD10 · annales <span class="prio">★ Priorité examen</span></p>
+        <p class="chapter-kicker">TD1 à TD18 · CMO1 à CMO6 · annales <span class="prio">★ Priorité examen</span></p>
         <h2 id="ch2-t">Méthodo : quoi faire dans chaque situation</h2>
         <p class="chapter-lead">Pour chaque cas que tu peux croiser en examen : comment le <strong>reconnaître</strong>, quels <strong>outils</strong> sortir, la <strong>démarche</strong> pas à pas, et un <strong>exemple</strong> corrigé (souvent tiré des TD ou des annales).</p>
       </header>
@@ -1059,7 +1268,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         <div>
           <p class="part-kicker">Section A</p>
           <h3 class="part-title">Séries numériques : « Étudier la nature de $\sum u_n$ »</h3>
-          <p class="part-sub">Au CC2, c'est soit un petit exercice (≈ 3 pts), soit l'outil caché dans la CVS / CVN d'une série de fonctions.</p>
+          <p class="part-sub">Au partiel final, c'est toujours 1 exercice court (2 à 4 pts) ET l'outil caché dans la CVS / CVN des séries de fonctions.</p>
         </div>
       </div>
 
@@ -1127,6 +1336,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         <div class="example"><span class="ex-label">Exemple · TD3 ex. 4.3</span>
           <p>$u_n=\frac1{\sqrt n}\ln\!\left(1+\frac1{\sqrt n}\right)\ge0$. Comme $\frac1{\sqrt n}\to0$, $\ln(1+\frac1{\sqrt n})\sim\frac1{\sqrt n}$, donc $u_n\sim\frac1n$.</p>
           <p>Par le critère d'équivalence, $\sum u_n$ a la nature de la série harmonique : elle <b>diverge</b>.</p>
+          <p class="src">Partiel janv. 2026 ex. 2 : $\frac{\cos(1/n)}{\sqrt n}\sim\frac{1}{\sqrt n}$ (DV, Riemann $\frac12\le1$). CC1 oct. 2026 ex. 1–2 : $\frac{\cos(1/(n+1))}{n+2}\sim\frac1n$ (DV) et DL de $e^{1/(n\sqrt n)}$ + petit $o$ ($\frac1{n\sqrt n}$, CV).</p>
         </div>
       </article>
 
@@ -1246,7 +1456,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         <div>
           <p class="part-kicker">Section B</p>
           <h3 class="part-title">Suites de fonctions $(f_n)$</h3>
-          <p class="part-sub">Présentes dans <b>tous</b> les CC2 depuis 2021 : CVS, CVU (ou non), puis interversion limite / intégrale.</p>
+          <p class="part-sub">Présentes dans 100 % des partiels (4 à 6 pts) : étude CVS / CVU (bord ouvert ou variations) ou limite d'intégrale.</p>
         </div>
       </div>
 
@@ -1329,13 +1539,12 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
       </article>
 
       <article class="notion" data-code="B5">
-        <h3>Réfuter la CVU : exhiber une suite $x_n$ <span class="tag-mini">tombe souvent</span></h3>
-        <p class="when"><b>Tu reconnais :</b> une expression en $nx$, $n x^2$, $\frac{x}{2^n}$ : poser $x_n$ qui rend cette quantité constante.</p>
-        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$\sup\ge$ valeur en un point</span></div>
+        <h3>Réfuter la CVU : suite $x_n$ ou limite au bord ouvert <span class="tag-mini">tombe souvent</span></h3>
+        <p class="when"><b>Tu reconnais :</b> une expression en $nx$, $nx^2$, $\frac{x}{2^n}$ (exhiber $x_n$), <b>ou</b> un intervalle ouvert $]0;1]$, $[0;e[$, $]0;+\infty[$ où $|f_n(x)-f(x)|$ explose ou ne s'annule pas au bord.</p>
+        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$\sup\ge$ valeur en $x_n$</span><span class="tool">$\sup\ge\lim_{x\to\text{bord}}|f_n(x)-f(x)|$</span></div>
         <ol class="steps">
-          <li>Choisis $x_n\in I$ qui « fige » l'argument : $nx_n=1$, $nx_n^2=1$, $\frac{x_n}{2^n}=1$… (vérifie bien $x_n\in I$).</li>
-          <li>Écris $\|f_n-f\|_\infty\ge|f_n(x_n)-f(x_n)|$.</li>
-          <li>Montre que ce minorant tend vers $c\ne0$ : donc $\|f_n-f\|_\infty\not\to0$, pas de CVU.</li>
+          <li><b>Méthode 1 ($x_n$)</b> : choisis $x_n\in I$ qui « fige » l'argument ($nx_n=1$, $nx_n^2=1$, $\frac{x_n}{2^n}=1$…) et vérifie $\|f_n-f\|_\infty\ge|f_n(x_n)-f(x_n)|\not\to0$.</li>
+          <li><b>Méthode 2 (bord ouvert)</b> : à $n$ fixé, calcule $\lim_{x\to a^+}|f_n(x)-f(x)|$ (ou en $b^-$). Si elle vaut $+\infty$ ou $\ell\ne0$ qui ne tend pas vers $0$ : <b>pas de CVU</b> sur $I$.</li>
         </ol>
         <div class="table-wrap">
           <table>
@@ -1347,10 +1556,15 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
             </tbody>
           </table>
         </div>
-        <div class="example"><span class="ex-label">Exemple · CC2 2023 ex. 1</span>
+        <div class="example"><span class="ex-label">Exemple 1 · CC2 2023 ex. 1 (suite $x_n$)</span>
           <p>$f_n(x)=\sin\big(\frac{x}{2^n}\big)$ sur $\mathbb R$ : à $x$ fixé, $\frac{x}{2^n}\to0$ donc $f_n(x)\to0=f(x)$.</p>
           <p>Avec $x_n=2^n\in\mathbb R$ : $\sup_{x\in\mathbb R}|f_n(x)-f(x)|\ge|f_n(x_n)|=\sin 1\ne0$. Le sup ne tend pas vers 0 : <b>pas de CVU</b> sur $\mathbb R$.</p>
           <p class="src">Barème 2023 : CVS 2 pts, choix de $x_n$ 1 pt, minoration 2 pts, conclusion 1 pt.</p>
+        </div>
+        <div class="example"><span class="ex-label">Exemple 2 · Partiel janv. 2026 ex. 4 (bord ouvert)</span>
+          <p>$f_n(x)=\ln\!\big(\frac{xn^2+1}{x^2n^2}\big)$ sur $]0;1]$ : à $x$ fixé, $f_n(x)\to\ln(\frac1x)=-\ln x=f(x)$.</p>
+          <p>$g_n(x)=|f_n(x)-f(x)|=\ln\!\big(1+\frac{1}{xn^2}\big)\xrightarrow[x\to0^+]{}+\infty$, donc $\sup_{]0;1]}g_n=+\infty$ : <b>pas de CVU sur $]0;1]$</b>. En revanche, pour $a\in]0;1[$, $\sup_{[a;1]}g_n=\ln\!\big(1+\frac{1}{an^2}\big)\to0$ : <b>CVU sur $[a;1]$</b>.</p>
+          <p class="src">Même réflexe au CC2 nov. 2025 ex. 1 ($\lim_{x\to0^+}=1$) et au CC2 nov. 2026 ex. 1 ($\lim_{x\to e^-}=\ln 2$).</p>
         </div>
       </article>
 
@@ -1382,7 +1596,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         <div class="example"><span class="ex-label">Exemple · TD7 ex. 16.1</span>
           <p>$f_n(x)=\frac{ne^x}{n+x}$ sur $[0;1]$ : $f_n(x)\to e^x=f(x)$, et $|f_n(x)-e^x|=\frac{xe^x}{n+x}\le\frac{e}{n}\to0$ : CVU.</p>
           <p>Les $f_n$ sont continues sur $[0;1]$, donc par le théorème d'intégration : $\lim\int_0^1\frac{ne^x}{n+x}dx=\int_0^1e^xdx=e-1$.</p>
-          <p class="src">Partiel 2025 ex. 2 : même schéma avec $f_n(x)=\ln(e^{n+x}+1)-n$ sur $[1;2]$, sup obtenu par variations, résultat $\frac32$.</p>
+          <p class="src">Partiel 2025 ex. 2 : $f_n(x)=\ln(e^{n+x}+1)-n$ sur $[1;2]$, sup par variations, résultat $\frac32$. Rattrapage fév. 2026 ex. 2 : $\int_0^2\frac{dx}{1+\sin(x/n)}\to2$ (via $0\le\sin(\frac xn)\le\frac2n$). CC2 nov. 2026 ex. 2 : $\int_{-2}^2 e^{-t^2/n^2}dt\to4$.</p>
         </div>
       </article>
 
@@ -1422,7 +1636,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         <div>
           <p class="part-kicker">Section C</p>
           <h3 class="part-title">Séries de fonctions $\sum f_n$</h3>
-          <p class="part-sub">Le plus gros exercice des derniers sujets (7 à 9 pts) : CVS → CVA → CVN → CVU → régularité de la somme.</p>
+          <p class="part-sub">Un des deux gros exercices du partiel final (6 à 7 pts) : CVS → non-CVN / non-CVU → CVN sur sous-intervalle → continuité.</p>
         </div>
       </div>
 
@@ -1435,14 +1649,14 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <li><b>CVU</b> : si CVN, c'est gagné. Sinon : non-CVU (C6) ou CVU par le reste (C7).</li>
           <li><b>Régularité</b> : continuité / $C^1$ / intégration de la somme $S$, souvent sur des sous-intervalles (C8, C9, C10).</li>
         </ol>
-        <div class="callout exam"><div><span class="callout-title">Le format 2025 (partiel &amp; rattrapage)</span>
+        <div class="callout exam"><div><span class="callout-title">Le format 2025–2026 (partiels &amp; rattrapages)</span>
           <ol style="margin:4px 0">
             <li>CVS sur $I$ (on note $f$ la somme) ;</li>
-            <li>montrer qu'il n'y a <b>pas</b> CVU sur $I$ ;</li>
-            <li>soit $a$… étudier la CVU sur $[-a;a]$ ou $[1;a]$ (→ par CVN) ;</li>
-            <li>justifier que $f$ est continue sur $I$.</li>
+            <li>montrer qu'il n'y a <b>pas CVN</b> (partiel 2026 : $\lim_{t\to0^+}|f_n(t)|=+\infty$) ou <b>pas CVU</b> (partiel 2025, rattrapage 2025) sur $I$ ;</li>
+            <li>soit $a$… étudier la CVU sur $[-a;a]$, $[1;a]$ ou $[a;+\infty[$ (→ par CVN) ;</li>
+            <li>justifier que $f$ est continue sur $I$ ou sur le sous-intervalle.</li>
           </ol>
-          Si ce format revient, chaque question correspond à une méthode ci-dessous : C1, C6, C3/C4, C8.</div></div>
+          Chaque question correspond à une méthode ci-dessous : C1, C5/C6, C3/C4, C8.</div></div>
       </article>
 
       <article class="notion" data-code="C1">
@@ -1492,6 +1706,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>$f_n(x)=\frac1{n^2(x^2+1)}$ sur $\mathbb R_+^*$ : $0\le f_n(x)\le\frac1{n^2}$ donc $\|f_n\|_\infty\le\frac1{n^2}$, terme d'une série de Riemann convergente : CVN sur $\mathbb R_+^*$.</p>
           <p>$f_n(x)=x^{2n}$ sur $[0;a]$, $0&lt;a&lt;1$ : $\sup_{[0;a]}x^{2n}=a^{2n}$ et $\sum a^{2n}$ est géométrique de raison $a^2&lt;1$ : CVN sur $[0;a]$.</p>
         </div>
+        <div class="callout tip"><div><span class="callout-title">Raccourci des corrigés 2025–2026</span>Quand $|f_n(x)|\le f_n(a)$ sur $[a;+\infty[$ (ou $[-a;a]$, $[1;a]$), inutile de refaire une équivalence : cite la <b>CVS déjà démontrée en Q1</b> pour affirmer que la série numérique $\sum f_n(a)$ converge, donc <b>CVN immédiate</b> (ex. partiel 2025 ex. 3.3, rattrapages 2025 et 2026).</div></div>
       </article>
 
       <article class="notion" data-code="C4">
@@ -1526,6 +1741,9 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <p>et $\sum\frac{1}{2(2n+1)}$ diverge ($\sim\frac1{4n}$). Par comparaison, $\sum\|u_n\|_\infty$ diverge : <b>pas de CVN sur $\mathbb R_+$</b>.</p>
           <p class="src">Le corrigé officiel passe par l'étude de variations : $\|u_n\|_\infty=u_n\big(\frac{1}{\sqrt{n(n+1)}}\big)\sim\frac1{4n}$. Même conclusion.</p>
         </div>
+        <div class="example"><span class="ex-label">Exemple · Partiel janv. 2026 ex. 1.2 (bord ouvert)</span>
+          <p>$f_n(t)=\frac{t+1/n}{t(n^3+t)}$ sur $]0;+\infty[$ : à $n$ fixé, $\lim_{t\to0^+}|f_n(t)|=+\infty$, donc $\|f_n\|_\infty=+\infty$ : <b>pas de CVN</b> sur $]0;+\infty[$ (ni de CVU car $f_k&gt;0\Rightarrow\|R_n\|_\infty\ge\|f_{n+1}\|_\infty=+\infty$). Sur $[1;+\infty[$ : $|f_n(t)|\le\frac{t+1}{tn^3}\le\frac{2}{n^3}$, <b>CVN donc CVU</b>.</p>
+        </div>
         <div class="callout trap"><div><span class="callout-title">Erreur de logique fréquente</span>« $\|u_n\|_\infty\le\frac1n$ et $\sum\frac1n$ diverge, donc pas de CVN » est <b>faux</b> : majorer par une série divergente ne prouve rien. Pour une divergence, il faut une <b>minoration</b>.</div></div>
       </article>
 
@@ -1539,8 +1757,8 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
           <li><b>Somme discontinue</b> : $f_n$ continues et $S$ discontinue ⇒ pas de CVU (Thm 3.3).</li>
           <li><b>Minorer le reste</b> : si $f_k\ge0$, $R_n(x)\ge f_{n+1}(x)$, donc $\|R_n\|_\infty\ge\|f_{n+1}\|_\infty$.</li>
         </ol>
-        <div class="example"><span class="ex-label">Exemple · rattrapage 2025 ex. 1.2</span>
-          <p>$f_n(x)=\frac{\ln(nx)}{n^2}$ sur $[1;+\infty[$ : à $n$ fixé, $f_n(x)\to+\infty$ quand $x\to+\infty$, donc $\|f_n\|_\infty=+\infty$. Le terme général ne converge pas uniformément vers 0 : <b>pas de CVU</b> sur $[1;+\infty[$.</p>
+        <div class="example"><span class="ex-label">Exemple · rattrapage 2025 ex. 1.2 &amp; partiel 2026 ex. 1.2</span>
+          <p>$f_n(x)=\frac{\ln(nx)}{n^2}$ sur $[1;+\infty[$ : à $n$ fixé, $f_n(x)\to+\infty$ quand $x\to+\infty$, donc $\|f_n\|_\infty=+\infty$. Le terme général ne converge pas uniformément vers 0 : <b>pas de CVU</b> sur $[1;+\infty[$. Même argument en $t\to0^+$ pour $f_n(t)=\frac{t+1/n}{t(n^3+t)}$ sur $]0;+\infty[$ (partiel janv. 2026 ex. 1.2).</p>
         </div>
         <div class="example"><span class="ex-label">Exemple · partiel 2025 ex. 3.2</span>
           <p>$f_n(x)=e^{n^2(x^2-1)}&gt;0$ sur $]-1;1[$ : $R_n(x)\ge f_{n+1}(x)$ et $\sup_{]-1;1[}f_{n+1}=1$ (limite en $x\to1$). Donc $\|R_n\|_\infty\ge1\not\to0$ : pas de CVU (Thm 3.1).</p>
@@ -1624,9 +1842,154 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
         </div>
       </article>
 
-      <article class="notion" data-code="P">
+      <!-- ─────────── Section D ─────────── -->
+      <div class="part-head" id="p2d">
+        <span class="part-letter" aria-hidden="true">D</span>
+        <div>
+          <p class="part-kicker">Section D · ★ 6 à 7 pts garantis au partiel</p>
+          <h3 class="part-title">Séries de Fourier</h3>
+          <p class="part-sub">Le cœur du partiel final : du calcul des coefficients (IPP ou linéarisation) jusqu'aux sommes par Dirichlet et Bessel-Parseval.</p>
+        </div>
+      </div>
+
+      <article class="notion" data-code="D0">
+        <h3>Le plan type d'un exercice de Fourier <span class="tag-mini cool">à lire en premier</span></h3>
+        <ol class="steps">
+          <li><b>Identifier $L$, parité et continuité</b> : repère la période $L$ (souvent $2\pi$), teste la parité ($f$ paire ou impaire) et fais un petit croquis pour repérer les éventuels sauts.</li>
+          <li><b>Choisir l'intervalle d'intégration</b> : $[0;L]$ ou $[-L/2;L/2]$, puis réduis à $[0;L/2]$ en multipliant par $2$ si $f$ est paire ($b_k=0$) ou impaire ($a_0=a_k=0$).</li>
+          <li><b>Calculer $a_0$, puis $a_k$ et/ou $b_k$</b> : IPP pour les polynômes (D2), linéarisation pour $|\sin|$, $|\cos|$ (D3), double IPP qui boucle pour $e^x$ (D4). <b>Vérifie si un dénominateur peut s'annuler</b> ($k=1$…).</li>
+          <li><b>Écrire $S_f(x)$ proprement</b> : avec le bon indice de départ ($k=1$, ou $p=0$ si $k=2p+1$, ou $p=1$ si $k=2p$).</li>
+          <li><b>Déduire les sommes demandées</b> : même puissance au dénominateur $\Rightarrow$ <b>Dirichlet</b> (D5) ; puissance doublée $\Rightarrow$ <b>Bessel-Parseval</b> (D6).</li>
+        </ol>
+        <div class="callout exam"><div><span class="callout-title">Format exact des partiels 2025 &amp; 2026</span>
+          Q1 : périodicité/parité (ou calcul direct de $S_f$) · Q2 : calcul de 1 à 3 sommes par Dirichlet et/ou Parseval. Compare toujours ton résultat final avec les <b>sommes repères (1.15)</b> pour repérer instantanément une erreur de signe ou de facteur $2$ !</div></div>
+      </article>
+
+      <article class="notion" data-code="D1">
+        <h3>Périodicité, parité, continuité et sauts</h3>
+        <p class="when"><b>Tu reconnais :</b> « Justifier que $f$ est $2\pi$-périodique et paire » ou un tracé de graphe avant le calcul de $S_f$.</p>
+        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">$f(x+L)=f(x)$</span><span class="tool">$f(-x)=\pm f(x)$</span><span class="tool">limites aux raccords</span></div>
+        <ol class="steps">
+          <li><b>Périodicité</b> (si $f$ est donnée sur $\mathbb R$) : calcule $f(x+L)$ et montre qu'il vaut $f(x)$ pour tout $x\in\mathbb R$.</li>
+          <li><b>Parité</b> : si $f$ est définie sur $[-\pi;\pi]$, vérifie $f(-x)=\pm f(x)$ ; si elle est définie sur $[0;2\pi[$, vérifie $f(2\pi-x)=\pm f(x)$ pour $x\in]0;2\pi[$ (puisque $f(-x)=f(2\pi-x)$ par $2\pi$-périodicité).</li>
+          <li><b>Continuité aux raccords</b> : compare $f(0^+)$ avec $f(L^-)$ (ou $f(-\pi^+)$ avec $f(\pi^-)$). S'ils diffèrent, il y a un <b>saut</b> $\Rightarrow$ Dirichlet <b>fort</b> obligatoire en ce point.</li>
+        </ol>
+        <div class="example"><span class="ex-label">Exemple · Partiel janv. 2026 ex. 3.1 vs rattrapage fév. 2026 ex. 3</span>
+          <p>$f(x)=|\sin(\frac x2)|$ : $f(x+2\pi)=|\sin(\frac x2+\pi)|=|-\sin(\frac x2)|=f(x)$ ($2\pi$-périodique), $f(-x)=|\sin(-\frac x2)|=f(x)$ (paire), et continue sur $\mathbb R$.</p>
+          <p>$g(x)=x^2$ sur $[0;2\pi[$ ($2\pi$-périodique) : $g(0^+)=0\ne 4\pi^2=g(2\pi^-)=g(0^-)$ $\Rightarrow$ <b>discontinue en $0$</b>, ni paire ni impaire.</p>
+        </div>
+      </article>
+
+      <article class="notion" data-code="D2">
+        <h3>Calculer $a_k, b_k$ par IPP (polynômes $x$, $x^2$, $x^3$) <span class="tag-mini">tombe très souvent</span></h3>
+        <p class="when"><b>Tu reconnais :</b> $f(x)$ est un polynôme sur $[0;\pi]$ ou $[0;2\pi[$ ($x$, $|x|$, $\pi-|x|$, $x^2-1$, $x^2$, $x(\pi-x)$, $x(\pi^2-x^2)$…).</p>
+        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">IPP : dériver le polynôme</span><span class="tool">$\int\cos(kx)=\frac{\sin(kx)}{k}$</span><span class="tool">$\int\sin(kx)=-\frac{\cos(kx)}{k}$</span></div>
+        <ol class="steps">
+          <li>Intègre toujours $\cos(kx)$ ou $\sin(kx)$ et <b>dérive le polynôme</b> (jamais l'inverse) : 1 IPP pour degré 1, 2 IPP pour degré 2.</li>
+          <li>Évalue et simplifie chaque crochet dès qu'il sort : $\sin(k\pi)=\sin(2k\pi)=0$, $\cos(k\pi)=(-1)^k$, $\cos(2k\pi)=1$.</li>
+          <li>Vérifie la cohérence du signe pour $k=1$ si tu as un doute.</li>
+        </ol>
+        <div class="example"><span class="ex-label">Exemple · Partiel 9 janv. 2025 ex. 1.1</span>
+          <p>$f$ est $2\pi$-périodique, paire, avec $f(x)=x^2-1$ sur $[0;\pi]$. Donc $b_k=0$, $a_0=\frac1\pi\int_0^\pi(x^2-1)\,dx=\frac{\pi^2}{3}-1$, et pour $k\ge1$ :</p>
+          $$\begin{gathered}a_k=\frac2\pi\int_0^\pi(x^2-1)\cos(kx)\,dx\\ \overset{\text{IPP}}{=}\frac2\pi\!\left(\Big[(x^2-1)\frac{\sin(kx)}{k}\Big]_0^\pi-\int_0^\pi 2x\frac{\sin(kx)}{k}\,dx\right)\\ \overset{\text{IPP}}{=}\frac2\pi\!\left(\Big[\frac{2x\cos(kx)}{k^2}\Big]_0^\pi-2\int_0^\pi\frac{\cos(kx)}{k^2}\,dx\right)\\ =\frac2\pi\!\left(\frac{2\pi(-1)^k}{k^2}-0\right)=\frac{4(-1)^k}{k^2}.\end{gathered}$$
+          <p>D'où $S_f(x)=\dfrac{\pi^2}{3}-1+\displaystyle\sum_{k=1}^{+\infty}\frac{4(-1)^k}{k^2}\cos(kx)$.</p>
+        </div>
+      </article>
+
+      <article class="notion" data-code="D3">
+        <h3>Calculer $a_k, b_k$ par linéarisation trigonométrique <span class="tag-mini">Exam 2026</span></h3>
+        <p class="when"><b>Tu reconnais :</b> $f(x)=|\sin(\frac x2)|$, $|\sin x|$, $|\cos x|$…</p>
+        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">signe constant pour enlever $|\cdot|$</span><span class="tool">formules produit → somme</span><span class="tool">cas particulier si dénominateur $=0$</span></div>
+        <ol class="steps">
+          <li>Choisis l'intervalle où l'argument de $|\cdot|$ garde un signe fixe (ex. $\sin(\frac x2)\ge0$ sur $[0;2\pi]$, $\sin x\ge0$ sur $[0;\pi]$).</li>
+          <li>Linéarise le produit trigo ($\sin u\cos v$, $\cos u\cos v$ ou $\sin u\sin v$).</li>
+          <li><b>Vérifie si un dénominateur peut s'annuler</b> : pour $|\sin x|$, $1-k$ s'annule en $k=1$ $\Rightarrow$ calcule $a_1$ séparément !</li>
+          <li>Intègre, simplifie avec $(-1)^k$ et sépare pairs/impairs si un facteur $1\pm(-1)^k$ apparaît.</li>
+        </ol>
+        <div class="example"><span class="ex-label">Exemple · Partiel 5 janv. 2026 ex. 3.3</span>
+          <p>$f(x)=|\sin(\frac x2)|$ ($2\pi$-périodique, paire). Sur $[0;2\pi]$, $\frac x2\in[0;\pi]$ donc $f(x)=\sin(\frac x2)$. Ainsi $b_k=0$, $a_0=\frac{1}{2\pi}\int_0^{2\pi}\sin(\frac x2)\,dx=\frac1\pi\big[-\cos(\frac x2)\big]_0^{2\pi}=\frac2\pi$, et (en utilisant $\sin u\cos v=\frac{\sin(u+v)+\sin(u-v)}{2}$) :</p>
+          $$\begin{gathered}a_k=\frac1\pi\int_0^{2\pi}\sin\!\Big(\frac x2\Big)\cos(kx)\,dx\\ =\frac{1}{2\pi}\left[\frac{-\cos\big((\frac12+k)x\big)}{\frac12+k}-\frac{\cos\big((\frac12-k)x\big)}{\frac12-k}\right]_0^{2\pi}\\ =\frac{1}{2\pi}\!\left(\frac{2}{\frac12+k}+\frac{2}{\frac12-k}\right)=\frac{4}{\pi(1-4k^2)}\end{gathered}$$
+          <p>car $\cos(\pi\pm2k\pi)=-1$ et $\frac12\pm k\ne0$ pour tout $k\ge1$ (aucun cas particulier).</p>
+        </div>
+      </article>
+
+      <article class="notion" data-code="D4">
+        <h3>Exponentielle (double IPP qui boucle), créneau &amp; période $L\ne2\pi$</h3>
+        <p class="when"><b>Tu reconnais :</b> $f(x)=e^x$ ou $e^{xy}$ (CMO 5 ex. 33, TD18 ex. 39), créneau constant par morceaux (ex. 29, 40), ou période $L=\pi$, $L=2$ (ex. 32).</p>
+        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">équation en $a_k$</span><span class="tool">découpage par morceaux</span><span class="tool">$\omega=\frac{2\pi}{L}$</span></div>
+        <ol class="steps">
+          <li><b>Double IPP qui boucle ($e^x$)</b> : fais 2 IPP sur $a_k$ en dérivant toujours $e^x$ et en intégrant la fonction trigo. Tu retrouves $a_k$ dans le membre droit : résous l'équation $a_k=C-\frac{a_k}{k^2}$. La 1<sup>re</sup> IPP donne gratuitement <b>$b_k=-ka_k$</b>.</li>
+          <li><b>Créneau</b> : découpe l'intégrale sur chaque sous-intervalle constant, puis sépare $k=2p$ ($p\ge1$) et $k=2p+1$ ($p\ge0$).</li>
+          <li><b>Période $L\ne2\pi$</b> : pose $\omega=\frac{2\pi}{L}$ dès la 1<sup>re</sup> ligne et applique Déf 4.5 ($\frac1L$, $\frac2L$, $\cos(\omega kx)$, $\sin(\omega kx)$).</li>
+        </ol>
+        <div class="example"><span class="ex-label">Exemple · CMO 5 ex. 33.1 ($f(x)=e^x$ sur $[0;2\pi[$)</span>
+          <p>$a_0=\frac{1}{2\pi}\int_0^{2\pi}e^x\,dx=\frac{e^{2\pi}-1}{2\pi}$. Deux IPP sur $a_k$ donnent :</p>
+          $$\begin{gathered}a_k=\frac1\pi\!\left(\Big[e^x\frac{\sin(kx)}{k}\Big]_0^{2\pi}-\int_0^{2\pi}e^x\frac{\sin(kx)}{k}\,dx\right)=-\frac{b_k}{k}\\ =\frac1\pi\!\left(\Big[e^x\frac{\cos(kx)}{k^2}\Big]_0^{2\pi}-\int_0^{2\pi}e^x\frac{\cos(kx)}{k^2}\,dx\right)=\frac{e^{2\pi}-1}{\pi k^2}-\frac{a_k}{k^2}.\end{gathered}$$
+          <p>On isole : $a_k\big(1+\frac{1}{k^2}\big)=\frac{e^{2\pi}-1}{\pi k^2}\Rightarrow a_k=\dfrac{e^{2\pi}-1}{\pi(k^2+1)}$ et $b_k=-ka_k=\dfrac{-k(e^{2\pi}-1)}{\pi(k^2+1)}$.</p>
+        </div>
+      </article>
+
+      <article class="notion" data-code="D5">
+        <h3>Déduire une somme par le théorème de Dirichlet <span class="tag-mini">tombe toujours</span></h3>
+        <p class="when"><b>Tu reconnais :</b> « En déduire la valeur de $\sum\dots$ » où l'exposant au dénominateur est <b>le même</b> que dans $a_k$ ou $b_k$.</p>
+        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">Thm 4.1 Dirichlet faible</span><span class="tool">Thm 4.2 Dirichlet fort</span><span class="tool">choix du bon $x$</span></div>
+        <ol class="steps">
+          <li>Choisis $x$ qui donne les bons signes devant $a_k$ ou $b_k$ :
+            <ul>
+              <li>$x=0$ : $\cos(0)=1$, $\sin(0)=0$ (somme sans signe alterné devant $a_k$) ;</li>
+              <li>$x=\pi$ : $\cos(k\pi)=(-1)^k$, $\sin(k\pi)=0$ (somme alternée devant $a_k$) ;</li>
+              <li>$x=\frac\pi2$ : $\cos(k\frac\pi2)=0$ pour $k$ impair, $\sin((2p+1)\frac\pi2)=(-1)^p$ (somme alternée sur $b_{2p+1}$).</li>
+            </ul>
+          </li>
+          <li>Vérifie si $f$ est <b>continue en $x$</b> (Dirichlet faible : $f(x)$) ou <b>discontinue en $x$</b> (Dirichlet fort : $\frac{f(x^-)+f(x^+)}{2}$).</li>
+          <li>Isole la somme en surveillant l'<b>indice de départ</b> ($k=0$ vs $k=1$) et les signes ($1-4k^2=-(4k^2-1)$).</li>
+        </ol>
+        <div class="example"><span class="ex-label">Exemple 1 · Dirichlet faible (Partiel janv. 2026 ex. 3.4)</span>
+          <p>$f(x)=|\sin(\frac x2)|$ est continue, $2\pi$-périodique, $C^1$ par morceaux. En $x=\pi$ ($f(\pi)=1$) :</p>
+          $$1=\frac2\pi+\sum_{k=1}^{+\infty}\frac{4(-1)^k}{\pi(1-4k^2)}\ \Longrightarrow\ \sum_{k=1}^{+\infty}\frac{(-1)^k}{4k^2-1}=\frac12-\frac\pi4.$$
+        </div>
+        <div class="example"><span class="ex-label">Exemple 2 · Dirichlet fort (Rattrapage fév. 2026 ex. 3.2 = Poly ex. 28)</span>
+          <p>$f(x)=x^2$ sur $[0;2\pi[$, $S_f(x)=\frac{4\pi^2}{3}+\sum_{k=1}^{+\infty}\big(\frac{4}{k^2}\cos(kx)-\frac{4\pi}{k}\sin(kx)\big)$. Discontinue en $0$ :</p>
+          $$\frac{f(0^-)+f(0^+)}{2}=\frac{4\pi^2+0}{2}=2\pi^2=\frac{4\pi^2}{3}+\sum_{k=1}^{+\infty}\frac{4}{k^2}\ \Longrightarrow\ \sum_{k=1}^{+\infty}\frac{1}{k^2}=\frac{\pi^2}{6}.$$
+        </div>
+      </article>
+
+      <article class="notion" data-code="D6">
+        <h3>Déduire une somme par Bessel-Parseval (+ astuce pairs/impairs) <span class="tag-mini">tombe très souvent</span></h3>
+        <p class="when"><b>Tu reconnais :</b> l'exposant au dénominateur <b>double</b> par rapport à $a_k, b_k$ ($k^2\to k^4$, $k\to k^2$, $(4k^2-1)\to(4k^2-1)^2$, $k^3\to k^6$).</p>
+        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">Cor 4.1 Bessel-Parseval</span><span class="tool">$f^2$ paire si $f$ paire ou impaire</span><span class="tool">pairs + impairs</span></div>
+        <ol class="steps">
+          <li>Cite $f\in\mathcal{CM}_L$ et écris $\dfrac1L\int_0^L f^2(x)\,dx=a_0^2+\dfrac12\displaystyle\sum_{k=1}^{+\infty}(a_k^2+b_k^2)$.</li>
+          <li>Calcule l'intégrale de $f^2$ (en réduisant à $\frac1\pi\int_0^\pi f^2$ si $f$ est paire ou impaire).</li>
+          <li>Remplace $a_0, a_k, b_k$ et isole la somme. Si $a_k^2+b_k^2$ mélange deux puissances (ex. rattrapage 2026), injecte la somme déjà trouvée par Dirichlet !</li>
+          <li>Pour passer des entiers impairs à tous les entiers (ou inversement) :
+            $$\sum_{k=1}^{+\infty}\frac{1}{k^s}=\frac{1}{2^s}\sum_{p=1}^{+\infty}\frac{1}{p^s}+\sum_{p=0}^{+\infty}\frac{1}{(2p+1)^s}\ \Longrightarrow\ \sum_{p=0}^{+\infty}\frac{1}{(2p+1)^s}=\left(1-\frac{1}{2^s}\right)\sum_{k=1}^{+\infty}\frac{1}{k^s}.$$
+          </li>
+        </ol>
+        <div class="example"><span class="ex-label">Exemple · Rattrapage fév. 2025 ex. 3.2</span>
+          <p>$f(x)=|x|$ paire sur $[-\pi;\pi]$ : $a_0=\frac\pi2$, $a_{2p}=0$, $a_{2p+1}=\frac{-4}{\pi(2p+1)^2}$, $b_k=0$. Parseval :</p>
+          $$\frac1\pi\int_0^\pi x^2\,dx=\frac{\pi^2}{3}=\frac{\pi^2}{4}+\frac12\sum_{p=0}^{+\infty}\frac{16}{\pi^2(2p+1)^4}\ \Longrightarrow\ \sum_{p=0}^{+\infty}\frac{1}{(2p+1)^4}=\frac{\pi^4}{96}.$$
+          <p>Puis avec $s=4$ ($1-\frac1{16}=\frac{15}{16}$) : $\displaystyle\sum_{k=1}^{+\infty}\frac{1}{k^4}=\frac{16}{15}\cdot\frac{\pi^4}{96}=\frac{\pi^4}{90}$.</p>
+        </div>
+      </article>
+
+      <article class="notion" data-code="D7">
+        <h3>Applications du poly : EDO périodiques &amp; CVN de Fourier <span class="tag-mini cool">TD15 · CMO6</span></h3>
+        <p class="when"><b>Tu reconnais :</b> rare au partiel récent, mais présent dans le poly (ex. 34, 35, 36). À connaître pour ne pas être surpris.</p>
+        <div class="tools"><span class="tools-lbl">Outils</span><span class="tool">identification terme à terme</span><span class="tool">équation caractéristique</span><span class="tool">$|uv|\le\frac{u^2+v^2}{2}$</span></div>
+        <ul>
+          <li><b>Solution particulière périodique d'une EDO</b> (ex. $y'+\alpha y=f$ ou $y^{(4)}-5y''+4y=|\sin(2t)|$) : développe $f$ en série de Fourier ; cherche $y(t)=A_0+\sum_{k\ge1}(A_k\cos(kt)+B_k\sin(kt))$ ; dérive terme à terme (admis par l'énoncé) ; identifie les coefficients devant $1$, $\cos(kt)$, $\sin(kt)$ ; ajoute la solution homogène (Annexe B du poly).</li>
+          <li><b>CVN d'une série de Fourier si $f\in C^1$ et $2\pi$-périodique</b> (CMO 6 ex. 34) : par IPP, $a_k(f)=-\frac{b_k(f')}{k}$ et $b_k(f)=\frac{a_k(f')}{k}$ ; puis $|a_k\cos(kx)+b_k\sin(kx)|\le|a_k|+|b_k|\le\frac{1}{k^2}+\frac12\big(a_k(f')^2+b_k(f')^2\big)$ (via $|uv|\le\frac{u^2+v^2}{2}$), terme général convergent par Riemann + Bessel-Parseval sur $f'$.</li>
+        </ul>
+      </article>
+
+      <article class="notion" id="n2-P" data-code="P" data-toc-sub>
         <h3>Les pièges de rédaction qui coûtent des points</h3>
         <div class="traps">
+          <div class="trap-card"><span class="t">En-tête incomplet (−1 pt !)</span><div class="line"><span class="ko">✘</span><span>Oublier son groupe de TD sur la copie</span></div><div class="line"><span class="ok">✔</span><span>Nom, prénom et groupe de TD (A, B, C…) sur la copie <b>et</b> chaque intercalaire</span></div></div>
+          <div class="trap-card"><span class="t">Facteurs de Fourier &amp; Parseval</span><div class="line"><span class="ko">✘</span><span>$a_0=\frac2L\int_0^L f$ ou oublier le $\frac12$ dans Parseval</span></div><div class="line"><span class="ok">✔</span><span>$a_0=\frac1L\int_0^L f$ et $\frac1L\int_0^L f^2=a_0^2+\frac12\sum(a_k^2+b_k^2)$</span></div></div>
+          <div class="trap-card"><span class="t">Dirichlet sur un saut</span><div class="line"><span class="ko">✘</span><span>Écrire $S_f(0)=f(0)$ si $f$ saute en $0$</span></div><div class="line"><span class="ok">✔</span><span>Dirichlet fort (Thm 4.2) : $S_f(0)=\frac{f(0^-)+f(0^+)}{2}$</span></div></div>
+          <div class="trap-card"><span class="t">Indices pairs/impairs &amp; cas $k=1$</span><div class="line"><span class="ko">✘</span><span>Faire partir $k=2p+1$ à $p=1$, ou diviser par $1-k^2$ en $k=1$</span></div><div class="line"><span class="ok">✔</span><span>$k=2p\Rightarrow p\ge1$, $k=2p+1\Rightarrow p\ge0$ ; calculer $a_1, b_1$ à part si besoin</span></div></div>
           <div class="trap-card"><span class="t">CVS sans $x$ fixé</span><div class="line"><span class="ko">✘</span><span>« $f_n\to0$ »</span></div><div class="line"><span class="ok">✔</span><span>« Soit $x\in I$ fixé. $\lim_n f_n(x)=0$. »</span></div></div>
           <div class="trap-card"><span class="t">Majorant qui dépend de $x$</span><div class="line"><span class="ko">✘</span><span>$|f_n(x)|\le\frac1{nx}$ donc CVU sur $\mathbb R_+^*$</span></div><div class="line"><span class="ok">✔</span><span>un $\alpha_n$ <b>sans $x$</b> (OK sur $[a;+\infty[$ : $\frac1{na}$)</span></div></div>
           <div class="trap-card"><span class="t">Divergence par majoration</span><div class="line"><span class="ko">✘</span><span>$\|f_n\|\le\frac1n$, $\sum\frac1n$ DV ⇒ pas CVN</span></div><div class="line"><span class="ok">✔</span><span>minorer : $\|f_n\|\ge\frac{c}{n}$</span></div></div>
@@ -1646,201 +2009,226 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     <section class="chapter" id="ch3" data-num="3" aria-labelledby="ch3-t">
       <header class="chapter-head">
         <span class="chapter-num" aria-hidden="true">03</span>
-        <p class="chapter-kicker">Annales 2021 → 2025 <span class="prio">★ Priorité examen</span></p>
-        <h2 id="ch3-t">Prédiction &amp; sujet blanc du CC2</h2>
-        <p class="chapter-lead">Ce que les annales disent du CC2, la répartition des points probable, quoi réviser en priorité, puis un sujet blanc de 45 min avec barème et corrigé détaillé.</p>
+        <p class="chapter-kicker">Annales 2020 → 2026 · 1h30 <span class="prio">★ Priorité examen</span></p>
+        <h2 id="ch3-t">Prédiction &amp; sujet blanc du partiel</h2>
+        <p class="chapter-lead">Ce que les annales disent du partiel final (1h30), la répartition des points, le plan de révision prioritaire, puis un sujet blanc 1h30 calibré sur 2025–2026 avec barème et corrigé détaillé.</p>
       </header>
 
-      <article class="notion">
-        <h3>Ce que disent les annales</h3>
+      <article class="notion" id="p3a" data-toc-sub>
+        <h3>Ce que disent les annales (2020 → 2026)</h3>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Épreuve</th><th>Contenu</th><th>Points</th></tr></thead>
             <tbody>
-              <tr><td class="rowh">CC2 2021<br><small>45 min</small></td><td>Ex. 1 : suite $\frac{n+2}{n+1}e^{-nx^2}\cos(\sqrt n x)$, CVS puis CVU sur 3 intervalles (discontinuité, $[a;+\infty[$, $x_n=\frac1{\sqrt n}$).<br>Ex. 2 : suite $\frac{x^3}{(1+x^2)^n}$, CVU par variations + $\lim\int_0^a$.</td><td>—</td></tr>
-              <tr><td class="rowh">CC2 2022<br><small>45 min</small></td><td>Ex. 1 : définitions CVU et CVN + application $\sum x^{2n}$.<br>Ex. 2 : suite, CVU sur $[0;1]$ par majoration + $\lim\int_0^1$ (≈ poly ex. 16).<br>Ex. 3 : série alternée $\sum\frac{(-1)^ne^{-nx}}{n}$ : CVS, CVA, CVN, CVU de $(f_n)$.</td><td>—</td></tr>
-              <tr><td class="rowh">CC2 2023<br><small>45 min</small></td><td>Ex. 1 : $\sin(\frac{x}{2^n})$, CVS + non-CVU par $x_n=2^n$.<br>Ex. 2 : <b>poly ex. 15 recopié</b> : CVS, $I_n$, non-CVU par les intégrales.<br>Ex. 3 : <b>poly ex. 20</b> : CVS + CVN d'une série de fonctions.</td><td>6 + 9,5 + 7,5 (sur 23)</td></tr>
-              <tr><td class="rowh">CC 2024<br><small>1 h 30</small></td><td>Natures de 4 séries numériques ; question théorique sur $\sum u_n^\alpha$ ; suite $x^2e^{-nx}$ (CVS, CVU par variations).</td><td>11 + 4 + 5</td></tr>
-              <tr><td class="rowh">Partiel 2025</td><td>Fourier ; $\lim\int_1^2$ par CVU ; série $\sum e^{n^2(x^2-1)}$ (CVS, non-CVU, CVN sur $[-a;a]$, continuité) ; série numérique à paramètre.</td><td>6 + 4 + 7 + 3</td></tr>
-              <tr><td class="rowh">Rattrapage 2025</td><td>Série $\sum\frac{\ln(nx)}{n^2}$ (même plan en 4 questions) ; série numérique ; Fourier.</td><td>9 + 4 + 7</td></tr>
+              <tr><td class="rowh">CC1 oct. 2026<br><small>45 min</small></td><td>4 séries numériques : équivalent $\frac{\cos(1/(n+1))}{n+2}$, DL + petit $o$ avec $e^{1/(n\sqrt n)}$, CVA $\frac{\sin(n^3+1)}{n^3+1}$, Cauchy $\frac{\ln n}{2^{n+1}}$.</td><td>4 × 5</td></tr>
+              <tr><td class="rowh">CC2 nov. 2026<br><small>1 h</small></td><td>Ex. 1 : $\ln\big(1+(\frac xe)^n\big)$ (CVS, non-CVU bord ouvert $e^-$, CVN série sur $[0;1]$).<br>Ex. 2 : $\lim\int_{-2}^2 e^{-t^2/n^2}dt$.<br>Ex. 3 : continuité de $\sum\frac{1}{1+n^2x^2}$ sur $[1;+\infty[$.</td><td>10 + 5 + 5</td></tr>
+              <tr><td class="rowh">Partiel janv. 2026<br><small>1h30</small></td><td>Ex. 1 : série $\sum\frac{t+1/n}{t(n^3+t)}$ (CVS, non-CVN bord $0^+$, CVU $[1;+\infty[$, continuité).<br>Ex. 2 : série num $\frac{\cos(1/n)}{\sqrt n}$.<br>Ex. 3 : Fourier $|\sin(\frac x2)|$ (périodicité/parité, linéarisation, Dirichlet faible).<br>Ex. 4 : suite $\ln\frac{xn^2+1}{x^2n^2}$ (CVS, non-CVU bord $0^+$, CVU $[a;1]$).</td><td>6 + 2 + 6 + 6</td></tr>
+              <tr><td class="rowh">Rattrapage fév. 2026<br><small>1 h</small></td><td>Ex. 1 : série $\sum\frac{n(x+1)}{(n+x)^3x}$ (CVS, continuité via CVN sur $[a;+\infty[$).<br>Ex. 2 : $\lim\int_0^2\frac{dx}{1+\sin(x/n)}$ ($0\le\sin u\le u$).<br>Ex. 3 : Fourier $x^2$ sur $[0;2\pi[$ (<b>Poly ex. 28</b>, Dirichlet fort + Parseval).</td><td>7 + 6 + 7</td></tr>
+              <tr><td class="rowh">Partiel janv. 2025<br><small>1h30</small></td><td>Ex. 1 : Fourier $x^2-1$ paire (Dirichlet + Parseval : $\sum\frac1{n^2}, \sum\frac{(-1)^n}{n^2}, \sum\frac1{n^4}$).<br>Ex. 2 : $\lim\int_1^2(\ln(e^{n+x}+1)-n)\,dx$.<br>Ex. 3 : série $\sum e^{n^2(x^2-1)}$ (CVS, non-CVU, CVN $[-a;a]$, continuité).<br>Ex. 4 : série numérique à paramètre $\beta$.</td><td>6 + 4 + 7 + 3</td></tr>
+              <tr><td class="rowh">Rattrapage fév. 2025<br><small>1 h</small></td><td>Ex. 1 : série $\sum\frac{\ln(nx)}{n^2}$ (CVS, non-CVU, CVU $[1;a]$, continuité).<br>Ex. 2 : série num $\frac{(n^2+1)\cos n}{(3n)!}$.<br>Ex. 3 : Fourier $|x|$ paire (Dirichlet + Parseval).</td><td>9 + 4 + 7</td></tr>
+              <tr><td class="rowh">Partiels 2020–2024<br><small>1h30</small></td><td>Même quatuor à chaque session : séries numériques (D'Alembert, DL, paramètre) + suite de fonctions + série de fonctions + Fourier ($x(\pi^2-x^2)$, $|\sin t|$, $x(\pi-x)$, $(x-\pi)^2$).</td><td>sur 20</td></tr>
             </tbody>
           </table>
         </div>
-        <h4>Les 4 constantes</h4>
+        <h4>Les 5 constantes du partiel final</h4>
         <ul>
-          <li><b>Le CC2 porte sur les chapitres 2 et 3 du poly</b> (suites et séries de fonctions). Les séries numériques y servent d'outil (CVS, CVN) et peuvent faire l'objet d'un petit exercice.</li>
-          <li><b>Les exercices du poly reviennent presque mot pour mot</b> : ex. 15 et ex. 20 en 2023, ex. 16 en 2022.</li>
-          <li><b>Un exercice « limite d'intégrale »</b> (avec CVU à justifier) tombe quasiment à chaque fois.</li>
-          <li><b>La série de fonctions suit un plan figé</b> depuis 2025 : CVS → pas de CVU sur $I$ → CVU (par CVN) sur un sous-intervalle → continuité de la somme.</li>
+          <li><b>Un quatuor immuable en 1h30</b> : les 4 exercices couvrent les 4 chapitres du poly (série numérique, suite de fonctions / intégrale, série de fonctions, série de Fourier).</li>
+          <li><b>Fourier vaut 6 à 7 pts à 100 % des partiels</b> : calcul des coefficients (IPP ou linéarisation), puis Dirichlet (faible ou fort) et/ou Bessel-Parseval.</li>
+          <li><b>La série de fonctions suit un plan figé</b> : CVS $\to$ pas CVN/CVU sur $I$ (souvent via un bord ouvert !) $\to$ CVN donc CVU sur un sous-intervalle $\to$ continuité de la somme.</li>
+          <li><b>Les exercices du poly sont recyclés</b> : ex. 28 au rattrapage 2026, ex. 15 et 20 en 2023, ex. 16 en 2022, $|\sin t|$ en 2020 et 2021.</li>
+          <li><b>La rédaction et la forme sont sanctionnées</b> : tout résultat non justifié vaut 0, et l'oubli du groupe de TD coûte 1 point.</li>
         </ul>
-        <div class="callout"><div><span class="callout-title">Hypothèse de travail</span>Les sujets 2024–2025 viennent de l'équipe actuelle (même mise en page, points indiqués « [~ n points] »). La prédiction ci-dessous suppose que le CC2 2026 couvre les ch. 2–3 (TD5 à TD10), comme les CC2 précédents. Fourier (ch. 4) n'a jamais été au programme d'un CC2 : vérifie le périmètre annoncé par ton enseignant.</div></div>
+        <div class="callout exam"><div><span class="callout-title">Consigne d'examen ESILV</span>Écris lisiblement tes <b>nom, prénom et groupe de TD</b> (A, B, C…) dans l'en-tête <b>et</b> sur chaque intercalaire : <b>−1 point automatique</b> en cas d'oubli. Documents et calculatrices interdits. Cite toujours le nom du théorème et vérifie ses hypothèses.</div></div>
       </article>
 
       <article class="notion">
-        <h3>La répartition des points probable</h3>
-        <p>Pour un CC de 45 min à 1 h noté sur 20 :</p>
+        <h3>La répartition des points probable (Partiel 1h30, /20)</h3>
+        <p>Sur la base des partiels 2025 et 2026 (même équipe pédagogique, barèmes indiqués « [~ n points] ») :</p>
         <div class="bars">
-          <div class="bar" style="--p:40"><span class="bar-lbl">Série de fonctions<small>CVS, non-CVU, CVN sur sous-intervalle, continuité</small></span><span class="bar-track"><i></i></span><span class="bar-val">≈ 8 pts</span></div>
-          <div class="bar" style="--p:25"><span class="bar-lbl">Suite de fonctions<small>CVS, CVU ou non (sup, $x_n$)</small></span><span class="bar-track"><i></i></span><span class="bar-val">≈ 5 pts</span></div>
-          <div class="bar" style="--p:20"><span class="bar-lbl">Limite d'intégrale<small>CVU sur $[a;b]$ + Thm 2.4</small></span><span class="bar-track"><i></i></span><span class="bar-val">≈ 4 pts</span></div>
-          <div class="bar" style="--p:15"><span class="bar-lbl">Série numérique / cours<small>nature d'1–2 séries ou définitions</small></span><span class="bar-track"><i></i></span><span class="bar-val">≈ 3 pts</span></div>
+          <div class="bar" style="--p:33"><span class="bar-lbl">Série de Fourier<small>calcul $a_0, a_k, b_k$ + Dirichlet + Parseval</small></span><span class="bar-track"><i></i></span><span class="bar-val">6–7 pts</span></div>
+          <div class="bar" style="--p:32"><span class="bar-lbl">Série de fonctions<small>CVS, non-CVN/CVU, CVN sous-intervalle, continuité</small></span><span class="bar-track"><i></i></span><span class="bar-val">6–7 pts</span></div>
+          <div class="bar" style="--p:23"><span class="bar-lbl">Suite de fonctions / Intégrale<small>CVS, CVU (bord ouvert ou sup) ou $\lim\int f_n$</small></span><span class="bar-track"><i></i></span><span class="bar-val">4–6 pts</span></div>
+          <div class="bar" style="--p:12"><span class="bar-lbl">Série numérique<small>nature d'1 série (équivalent, CVA, DL, paramètre)</small></span><span class="bar-track"><i></i></span><span class="bar-val">2–3 pts</span></div>
         </div>
         <div class="cheat">
-          <div><b>Presque sûr</b>Une CVS + une étude de CVU avec un $\sup$ (variations ou $x_n$). Une CVN avec une série numérique à conclure.</div>
-          <div><b>Très probable</b>« Calculer $\lim\int_a^bf_n$ ». « Justifier que la somme est continue sur $I$ » (argument « pour tout $a$ »).</div>
-          <div><b>Possible</b>Une définition à recopier, une série alternée de fonctions, une question de classe $C^1$.</div>
-          <div><b>Peu probable au CC2</b>Fourier, séries numériques « pures » sur plus de 4 points.</div>
+          <div><b>Quasi garanti (100 %)</b>Une série de Fourier complète (parité/périodicité, coefficients, Dirichlet et/ou Parseval) + une série de fonctions en 4 questions.</div>
+          <div><b>Très probable</b>Une limite au bord ouvert ($0^+$, $e^-$…) pour réfuter CVN/CVU, et l'argument « pour tout $a$ » pour la continuité de la somme.</div>
+          <div><b>Classique</b>Une limite d'intégrale $\lim\int_a^b f_n$ (CVU sur le segment + Thm 2.4) et une série numérique courte (équivalent, CVA ou paramètre).</div>
+          <div><b>Moins probable mais au poly</b>Classe $C^1$ d'une série (Thm 3.4), EDO résolue par série de Fourier (TD15), CVN de Fourier si $f\in C^1$ (CMO 6).</div>
         </div>
       </article>
 
       <article class="notion">
-        <h3>Ton plan de révision <span class="tag-mini">à cocher</span></h3>
-        <p>La liste est dans l'<b>ordre où travailler</b> : d'abord ce qui a le plus de chances de tomber, puis le reste. Le sujet blanc est à la fin parce qu'il sert de <b>répétition générale</b> une fois tout révisé, pas parce qu'il est moins utile. Coche au fur et à mesure (sauvegardé sur cet appareil) — <span class="todo-progress" id="todoCount"></span></p>
+        <h3>Ton plan de révision du partiel <span class="tag-mini">à cocher</span></h3>
+        <p>Liste ordonnée par <b>rentabilité examen</b> : commence par les annales 2025–2026 et Fourier, termine par le sujet blanc 1h30 en répétition générale. Progression sauvegardée localement — <span class="todo-progress" id="todoCount"></span></p>
         <div class="legend">
-          <span><span class="badge p1">Indispensable</span> déjà tombé ou format de l'équipe actuelle</span>
-          <span><span class="badge p2">Important</span> même méthode, souvent demandée</span>
-          <span><span class="badge p3">Si tu as le temps</span> utile mais moins probable</span>
+          <span><span class="badge p1">Indispensable</span> format exact de l'équipe actuelle</span>
+          <span><span class="badge p2">Important</span> consolide toutes les méthodes</span>
+          <span><span class="badge p3">Bonus / poly</span> utile pour viser 18–20</span>
         </div>
         <ul class="todo">
-          <li><label><input type="checkbox" data-todo="ex15"><span><b>Poly ex. 15</b> (TD7) — suite $\frac{2^nx}{1+2^nnx^2}$, intégrales, non-CVU<small>Tombé tel quel au CC2 2023. Méthode B8.</small></span><span class="badge p1">Indispensable</span></label></li>
-          <li><label><input type="checkbox" data-todo="ex20"><span><b>Poly ex. 20</b> — série télescopique de fonctions<small>Tombé au CC2 2023. Méthodes C1, C5, C7.</small></span><span class="badge p1">Indispensable</span></label></li>
-          <li><label><input type="checkbox" data-todo="ex22"><span><b>Poly ex. 22</b> (TD8-9) — $nx^2e^{-x\sqrt n}$, CVN sur $[a;+\infty[$<small>Exactement le plan des sujets 2025. Méthode C4.</small></span><span class="badge p1">Indispensable</span></label></li>
-          <li><label><input type="checkbox" data-todo="annales25"><span><b>Partiel 2025 ex. 2–3 &amp; rattrapage 2025 ex. 1</b><small>Le style de l'équipe actuelle. Méthodes B7, C6, C8.</small></span><span class="badge p1">Indispensable</span></label></li>
-          <li><label><input type="checkbox" data-todo="ex16"><span><b>Poly ex. 16</b> (TD7) — limites d'intégrales<small>Quasi tombé au CC2 2022. Méthode B7.</small></span><span class="badge p2">Important</span></label></li>
-          <li><label><input type="checkbox" data-todo="ex12"><span><b>Poly ex. 12</b> (TD5) — les 7 suites de fonctions<small>Tous les cas de CVS / CVU. Méthodes B1 à B6.</small></span><span class="badge p2">Important</span></label></li>
-          <li><label><input type="checkbox" data-todo="ex13-14"><span><b>Poly ex. 13–14</b> (TD6) — $e^{-nx}\sin(nx)$, $e^{-nx^2}\sin(nx^2)$<small>Suite $x_n$ et CVU sur $[a;\dots]$. Méthodes B5, B6.</small></span><span class="badge p2">Important</span></label></li>
-          <li><label><input type="checkbox" data-todo="ex21"><span><b>Poly ex. 21</b> (TD8) — CVS / CVA / CVU / CVN de 4 séries<small>Méthodes C1 à C3.</small></span><span class="badge p2">Important</span></label></li>
-          <li><label><input type="checkbox" data-todo="ex24"><span><b>Poly ex. 24</b> (TD10) — continuité et $C^1$ de $\sum\frac1{1+x^n}$<small>Méthodes C8, C9.</small></span><span class="badge p2">Important</span></label></li>
-          <li><label><input type="checkbox" data-todo="cc2-22"><span><b>CC2 2022 en entier</b> (45 min chrono)<small>Définitions + série alternée.</small></span><span class="badge p2">Important</span></label></li>
-          <li><label><input type="checkbox" data-todo="num"><span><b>Séries numériques</b> : poly ex. 2 et 4, CC 2024 ex. 1<small>Réflexes D'Alembert, Cauchy, équivalents, DL.</small></span><span class="badge p3">Si tu as le temps</span></label></li>
-          <li><label><input type="checkbox" data-todo="blanc"><span><b>Le sujet blanc ci-dessous</b>, en 45 min, puis le corrigé<small>En conditions réelles, sans regarder la méthodo. À ne pas sauter.</small></span><span class="badge final">Répétition finale</span></label></li>
+          <li><label><input type="checkbox" data-todo="partiel26"><span><b>Partiel janv. 2026 en entier</b> (1h30 chrono)<small>$|\sin(x/2)|$, $\sum\frac{t+1/n}{t(n^3+t)}$, $\ln\frac{xn^2+1}{x^2n^2}$, $\frac{\cos(1/n)}{\sqrt n}$. Méthodes B5, C5, D3, D5.</small></span><span class="badge p1">Indispensable</span></label></li>
+          <li><label><input type="checkbox" data-todo="partiel25"><span><b>Partiel janv. 2025 en entier</b> (1h30 chrono)<small>$x^2-1$ paire, $\lim\int_1^2$, $\sum e^{n^2(x^2-1)}$, série à paramètre $\beta$. Méthodes A9, B7, C6, D2, D6.</small></span><span class="badge p1">Indispensable</span></label></li>
+          <li><label><input type="checkbox" data-todo="rattr2526"><span><b>Rattrapages fév. 2026 &amp; fév. 2025</b><small>Fourier discontinu $x^2$ et $|x|$, limite d'intégrale, séries de fonctions. Méthodes B7, C8, D5, D6.</small></span><span class="badge p1">Indispensable</span></label></li>
+          <li><label><input type="checkbox" data-todo="fourier-ipp"><span><b>Poly ex. 27, 28, 30</b> (TD11–13 · Fourier par IPP)<small>$\pi-|x|$, $x^2$ sur $[0;2\pi[$, $x^2-2\pi x$. Continuité vs discontinuité. Méthodes D2, D5.</small></span><span class="badge p1">Indispensable</span></label></li>
+          <li><label><input type="checkbox" data-todo="fourier-trigo"><span><b>Poly ex. 32</b> (TD14 · $|\cos t|$, période $\pi$)<small>Linéarisation trigonométrique, période $L=\pi$, cas $k=1$. Méthodes D3, D4, D6.</small></span><span class="badge p1">Indispensable</span></label></li>
+          <li><label><input type="checkbox" data-todo="fourier-creneau"><span><b>Poly ex. 29 &amp; 31</b> (TD12–13 · créneau &amp; triangle impair)<small>Séparation des indices pairs/impairs, bornes $p\ge0$ vs $p\ge1$. Méthodes D4, D6.</small></span><span class="badge p2">Important</span></label></li>
+          <li><label><input type="checkbox" data-todo="cc26"><span><b>CC1 oct. 2026 &amp; CC2 nov. 2026</b><small>Les 2 devoirs de ce semestre : bords ouverts, $\ln(1+u)\le u$, DL + petit $o$. Méthodes A3, B5, B7.</small></span><span class="badge p2">Important</span></label></li>
+          <li><label><input type="checkbox" data-todo="fonctions-poly"><span><b>Poly ex. 15, 16, 22, 24</b> (TD7–10)<small>Limites d'intégrales, CVN sur $[a;+\infty[$, classe $C^1$ (Thm 3.4). Méthodes B7, B8, C4, C9.</small></span><span class="badge p2">Important</span></label></li>
+          <li><label><input type="checkbox" data-todo="cmo5"><span><b>Poly ex. 33</b> (CMO 5 · $e^x$ et $\frac{\pi-x}{2}$)<small>Double IPP qui boucle, Dirichlet fort &amp; Parseval. Méthodes D4, D5, D6.</small></span><span class="badge p2">Important</span></label></li>
+          <li><label><input type="checkbox" data-todo="partiel24"><span><b>Partiel janv. 2024 ex. 3</b> ($x(\pi^2-x^2)$ impaire)<small>Triple IPP, calcul de $\sum\frac{(-1)^n}{(2n+1)^3}$ et $\sum\frac{1}{n^6}$. Méthodes D2, D6.</small></span><span class="badge p3">Bonus / poly</span></label></li>
+          <li><label><input type="checkbox" data-todo="edo-cmo6"><span><b>Poly ex. 34 &amp; 35</b> (CMO 6 · TD15)<small>CVN d'une série de Fourier si $f\in C^1$ et EDO périodique. Méthode D7.</small></span><span class="badge p3">Bonus / poly</span></label></li>
+          <li><label><input type="checkbox" data-todo="blanc-partiel"><span><b>Le sujet blanc 1h30 ci-dessous</b> (chrono 90 min)<small>En conditions réelles sans docs ni calculatrice, puis corrigé barème en main.</small></span><span class="badge final">Répétition finale</span></label></li>
         </ul>
       </article>
 
-      <article class="notion" id="sujet-blanc">
-        <h3>Sujet blanc · CC2 de Séries <span class="tag-mini">45 min</span></h3>
-        <p>Conditions réelles : sans documents ni calculatrice, rédaction complète. Lance le chrono, compose sur papier, puis passe au corrigé.</p>
+      <article class="notion" id="sujet-blanc" data-toc-sub>
+        <h3>Sujet blanc · Partiel final de Séries <span class="tag-mini">1h30</span></h3>
+        <p>Conditions réelles : groupe de TD en tête de copie, sans documents ni calculatrice, rédaction complète. Lance le chrono de 90 min, compose sur papier, puis passe au corrigé.</p>
         <div class="timer">
-          <span class="timer-val" id="timerVal" aria-live="off">45:00</span>
+          <span class="timer-val" id="timerVal" aria-live="off">90:00</span>
           <button type="button" class="btn btn-primary" id="timerBtn">Démarrer</button>
           <button type="button" class="btn btn-ghost" id="timerReset">Réinitialiser</button>
         </div>
         <div class="paper">
-          <div class="paper-head"><b>Contrôle continu 2 — Séries</b><span>Sujet blanc · Durée : 45 min · Documents et calculatrices non autorisés</span></div>
+          <div class="paper-head"><b>Examen final — Séries</b><span>Sujet blanc · Durée : 1h30 · Groupe de TD en tête de copie (−1 pt sinon) · Documents et calculatrices non autorisés</span></div>
 
-          <div class="ex-head">Exercice 1 <span class="pts">~ 5 points</span></div>
-          <p>Pour tout $n\in\mathbb N^*$ et tout $x\in\mathbb R_+$, on pose $f_n(x)=nx\,e^{-nx}$.</p>
+          <div class="ex-head">Exercice 1 <span class="pts">~ 7 points</span></div>
+          <p>Soit $f:\mathbb R\to\mathbb R$ la fonction $2\pi$-périodique définie sur $[0;2\pi[$ par :</p>
+          $$f(x)=\begin{cases}x &amp; \text{si } x\in[0;\pi[,\\ 0 &amp; \text{si } x\in[\pi;2\pi[.\end{cases}$$
+          <p>On admettra sans le démontrer que $f\in\mathcal{C}^1\mathcal{M}_{2\pi}$.</p>
           <ol>
-            <li>Étudier la convergence simple de la suite de fonctions $(f_n)$ sur $\mathbb R_+$.</li>
-            <li>La suite $(f_n)$ converge-t-elle uniformément sur $\mathbb R_+$ ?</li>
-            <li>Soit $a&gt;0$. Étudier la convergence uniforme de $(f_n)$ sur $[a;+\infty[$.</li>
-            <li>Les $f_n$ et leur limite sont continues sur $\mathbb R_+$. La question 2 contredit-elle le théorème de continuité ?</li>
+            <li>Représenter brièvement $f$ sur $[-2\pi;2\pi]$. La fonction $f$ est-elle paire ? impaire ? continue en $0$ ? continue en $\pi$ ?</li>
+            <li>Calculer les coefficients de Fourier de $f$ et donner sa série de Fourier $S_f$.</li>
+            <li>En appliquant le théorème de Dirichlet en $x=\pi$ puis en $x=\frac\pi2$, en déduire les sommes $\displaystyle\sum_{p=0}^{+\infty}\frac{1}{(2p+1)^2}$ et $\displaystyle\sum_{p=0}^{+\infty}\frac{(-1)^p}{2p+1}$.</li>
+            <li>En déduire $\displaystyle\sum_{k=1}^{+\infty}\frac{1}{k^2}$, puis à l'aide de l'égalité de Bessel-Parseval, la valeur de $\displaystyle\sum_{p=0}^{+\infty}\frac{1}{(2p+1)^4}$.</li>
           </ol>
 
-          <div class="ex-head">Exercice 2 <span class="pts">~ 4 points</span></div>
-          <p>Calculer, en apportant les justifications nécessaires, $\displaystyle\lim_{n\to+\infty}\int_0^1 n\ln\!\Big(1+\frac{x}{n}\Big)\,dx.$</p>
-
-          <div class="ex-head">Exercice 3 <span class="pts">~ 8 points</span></div>
-          <p>Pour tout $n\in\mathbb N^*$ et tout $x\in\mathbb R_+$, on pose $f_n(x)=x\,e^{-nx}$.</p>
+          <div class="ex-head">Exercice 2 <span class="pts">~ 6 points</span></div>
+          <p>Soit, pour tout $x\in\,]0;+\infty[$ et tout $n\in\mathbb N^*$, $\displaystyle f_n(x)=\frac{x+2}{x(n^2x+1)}$.</p>
           <ol>
-            <li>Montrer que la série de fonctions $\sum_{n\ge1}f_n$ converge simplement sur $\mathbb R_+$ et calculer sa somme $S(x)$.</li>
-            <li>La fonction $S$ est-elle continue en $0$ ? En déduire que la série ne converge pas uniformément sur $\mathbb R_+$.</li>
-            <li>Calculer $\|f_n\|_\infty=\sup_{x\in\mathbb R_+}|f_n(x)|$. La série converge-t-elle normalement sur $\mathbb R_+$ ?</li>
-            <li>Soit $a&gt;0$. Montrer que la série converge normalement sur $[a;+\infty[$.</li>
-            <li>En déduire, <b>sans utiliser</b> l'expression de $S$, que $S$ est continue sur $]0;+\infty[$.</li>
+            <li>Étudier la convergence simple de la série de fonctions $\sum_{n\ge1}f_n$ sur $]0;+\infty[$. Dans la suite, on note $S$ sa somme.</li>
+            <li>La série $\sum f_n$ converge-t-elle normalement sur $]0;+\infty[$ ? Converge-t-elle uniformément sur $]0;+\infty[$ ?</li>
+            <li>Soit $a&gt;0$. Étudier la convergence uniforme de la série $\sum f_n$ sur $[a;+\infty[$.</li>
+            <li>Justifier que $S$ est continue sur $]0;+\infty[$.</li>
           </ol>
+
+          <div class="ex-head">Exercice 3 <span class="pts">~ 4 points</span></div>
+          <p>Calculer, en apportant les justifications nécessaires,</p>
+          $$\lim_{n\to+\infty}\int_0^2\frac{x}{1+\ln\!\big(1+\frac xn\big)}\,dx.$$
 
           <div class="ex-head">Exercice 4 <span class="pts">~ 3 points</span></div>
-          <p>Déterminer la nature des séries de terme général :</p>
-          <p>(a) $\displaystyle u_n=\frac{(2n)!}{(n!)^2\,5^n}$ &nbsp;&nbsp;&nbsp; (b) $\displaystyle v_n=\sqrt n\left(1-\cos\frac1n\right)$, $n\ge1$.</p>
+          <p>Déterminer la nature (convergente ou divergente) des séries de terme général ($n\ge1$) :</p>
+          <p>(a) $\displaystyle u_n=\frac{\sin(n^2+1)}{n\sqrt n+1}$ &nbsp;&nbsp;&nbsp; (b) $\displaystyle v_n=\frac{n^\alpha+e^{-n}}{n^{2\alpha}+1}$, en fonction du paramètre $\alpha\in\mathbb R$.</p>
         </div>
       </article>
 
       <article class="notion">
         <h3>Corrigé détaillé &amp; barème du sujet blanc</h3>
-        <p>Les points en vert indiquent ce qu'un correcteur attend à chaque étape (barème indicatif, calqué sur celui du CC2 2023).</p>
-        <div class="quiz">
+        <div class="quiz-bar">
+          <p>Points verts = attendus du correcteur (total : 7 + 6 + 4 + 3 = <b>20 pts</b>).</p>
+          <button type="button" class="quiz-toggle-all" data-target="quiz-blanc" aria-expanded="false">Tout déplier</button>
+        </div>
+        <div class="quiz" id="quiz-blanc">
           <details>
-            <summary><span class="qn">EX 1</span>Suite $nxe^{-nx}$ · 5 pts<span class="chev" aria-hidden="true">›</span></summary>
+            <summary><span class="qn">EX 1</span>Série de Fourier · 7 pts<span class="chev" aria-hidden="true">›</span></summary>
             <div class="answer">
-              <h5>1. Convergence simple</h5>
-              <p>Soit $x\in\mathbb R_+$ fixé. Si $x=0$ : $f_n(0)=0\to0$. <span class="pt">0,5</span></p>
-              <p>Si $x&gt;0$ : $f_n(x)=nx\,e^{-nx}\to0$ par croissances comparées ($ne^{-nx}\to0$ car $x&gt;0$). <span class="pt">0,5</span></p>
-              <p>Donc $(f_n)$ converge simplement sur $\mathbb R_+$ vers la fonction nulle $f=0$. <span class="pt">0,5</span></p>
-              <h5>2. CVU sur $\mathbb R_+$ ?</h5>
-              <p>$g_n=|f_n-f|=f_n\ge0$ est dérivable et $f_n'(x)=ne^{-nx}-n^2xe^{-nx}=n\,e^{-nx}(1-nx)$. <span class="pt">0,5</span></p>
-              <p>$f_n$ croît sur $[0;\frac1n]$ et décroît sur $[\frac1n;+\infty[$, donc $\sup_{\mathbb R_+}|f_n-f|=f_n(\frac1n)=e^{-1}$. <span class="pt">1</span></p>
-              <p>$e^{-1}\not\to0$ : <b>pas de convergence uniforme</b> sur $\mathbb R_+$. <span class="pt">0,5</span></p>
-              <p class="src">(Variante acceptée : $x_n=\frac1n$ donne directement $\sup\ge f_n(\frac1n)=e^{-1}$.)</p>
-              <h5>3. CVU sur $[a;+\infty[$</h5>
-              <p>Pour $n\ge\frac1a$, on a $\frac1n\le a$, donc $f_n$ est décroissante sur $[a;+\infty[$ et $\sup_{x\ge a}|f_n(x)|=f_n(a)=na\,e^{-na}\xrightarrow[n\to+\infty]{}0$. <span class="pt">0,5</span></p>
-              <p>Donc $(f_n)$ converge uniformément vers $0$ sur $[a;+\infty[$. <span class="pt">0,5</span></p>
-              <h5>4. Contradiction ?</h5>
-              <p>Non : le théorème dit « $f_n$ continues + CVU ⇒ $f$ continue ». La réciproque est fausse : une limite continue n'implique pas la CVU. <span class="pt">0,5</span></p>
+              <h4>1. Parité et continuité (1 pt)</h4>
+              <p>Sur $[-2\pi;2\pi]$, $f$ vaut $x+2\pi$ sur $[-2\pi;-\pi[$, $0$ sur $[-\pi;0[$, $x$ sur $[0;\pi[$ et $0$ sur $[\pi;2\pi[$. $f$ n'est <b>ni paire ni impaire</b> (par ex. $f(\frac\pi2)=\frac\pi2$ et $f(-\frac\pi2)=0$). <span class="pt">0,5</span></p>
+              <p><b>En $0$</b> : $f(0^-)=0=f(0^+)=f(0)$, donc $f$ est <b>continue en $0$</b>. <b>En $\pi$</b> : $f(\pi^-)=\pi\ne0=f(\pi^+)$, donc $f$ est <b>discontinue en $\pi$</b>. <span class="pt">0,5</span></p>
+
+              <h4>2. Coefficients et série de Fourier (2,5 pts)</h4>
+              <p>Période $L=2\pi$ : $\displaystyle a_0=\frac{1}{2\pi}\int_0^{2\pi}f(x)\,dx=\frac{1}{2\pi}\int_0^\pi x\,dx=\frac{1}{2\pi}\Big[\frac{x^2}{2}\Big]_0^\pi=\frac\pi4.$ <span class="pt">0,5</span></p>
+              <p>Pour tout $k\in\mathbb N^*$, par IPP :</p>
+              $$\begin{gathered}a_k=\frac1\pi\int_0^\pi x\cos(kx)\,dx=\frac1\pi\!\left(\Big[x\frac{\sin(kx)}{k}\Big]_0^\pi-\int_0^\pi\frac{\sin(kx)}{k}\,dx\right)\\ =\frac1\pi\Big[\frac{\cos(kx)}{k^2}\Big]_0^\pi=\frac{(-1)^k-1}{\pi k^2}\end{gathered}$$
+              <p>Soit $a_{2p}=0$ ($p\ge1$) et $a_{2p+1}=\dfrac{-2}{\pi(2p+1)^2}$ ($p\ge0$). <span class="pt">1</span></p>
+              <p>De même, pour tout $k\in\mathbb N^*$, par IPP :</p>
+              $$\begin{gathered}b_k=\frac1\pi\int_0^\pi x\sin(kx)\,dx=\frac1\pi\!\left(\Big[-x\frac{\cos(kx)}{k}\Big]_0^\pi+\int_0^\pi\frac{\cos(kx)}{k}\,dx\right)\\ =\frac1\pi\!\left(-\frac{\pi(-1)^k}{k}+0\right)=\frac{(-1)^{k+1}}{k}.\end{gathered}$$
+              <p>Série de Fourier : <span class="pt">1</span></p>
+              $$S_f(x)=\frac\pi4-\frac2\pi\sum_{p=0}^{+\infty}\frac{\cos\big((2p+1)x\big)}{(2p+1)^2}+\sum_{k=1}^{+\infty}\frac{(-1)^{k+1}}{k}\sin(kx).$$
+
+              <h4>3. Théorème de Dirichlet (2 pts)</h4>
+              <p>Puisque $f\in\mathcal{C}^1\mathcal{M}_{2\pi}$, le théorème de Dirichlet (version forte, Thm 4.2) s'applique sur $\mathbb R$.</p>
+              <p><b>En $x=\pi$</b> ($f$ discontinue en $\pi$) : $\dfrac{f(\pi^-)+f(\pi^+)}{2}=\dfrac\pi2$. Or $\cos((2p+1)\pi)=-1$ et $\sin(k\pi)=0$, donc</p>
+              $$\frac\pi2=\frac\pi4+\frac2\pi\sum_{p=0}^{+\infty}\frac{1}{(2p+1)^2}\ \Longrightarrow\ \sum_{p=0}^{+\infty}\frac{1}{(2p+1)^2}=\frac{\pi^2}{8}.$$
+              <p>Application exacte de Dirichlet fort. <span class="pt">1</span></p>
+              <p><b>En $x=\frac\pi2$</b> ($f$ continue en $\frac\pi2$, $f(\frac\pi2)=\frac\pi2$) : $\cos((2p+1)\frac\pi2)=0$, $\sin(2p\frac\pi2)=0$ et pour $k=2p+1$, $(-1)^{k+1}=1$ et $\sin((2p+1)\frac\pi2)=(-1)^p$ :</p>
+              $$\frac\pi2=\frac\pi4+\sum_{p=0}^{+\infty}\frac{(-1)^p}{2p+1}\ \Longrightarrow\ \sum_{p=0}^{+\infty}\frac{(-1)^p}{2p+1}=\frac\pi4.$$
+              <p>Application exacte et résultat. <span class="pt">1</span></p>
+
+              <h4>4. Somme des $1/k^2$ &amp; Bessel-Parseval (1,5 pt)</h4>
+              <p>En séparant termes pairs et impairs : $\displaystyle\sum_{k=1}^{+\infty}\frac{1}{k^2}=\frac14\sum_{p=1}^{+\infty}\frac{1}{p^2}+\sum_{p=0}^{+\infty}\frac{1}{(2p+1)^2}$, donc $\displaystyle\frac34\sum_{k=1}^{+\infty}\frac{1}{k^2}=\frac{\pi^2}{8}\Longrightarrow\sum_{k=1}^{+\infty}\frac{1}{k^2}=\frac{\pi^2}{6}$. <span class="pt">0,5</span></p>
+              <p>Puisque $f\in\mathcal{CM}_{2\pi}$, l'égalité de Bessel-Parseval (Cor 4.1) donne :</p>
+              $$\frac{1}{2\pi}\int_0^\pi x^2\,dx=a_0^2+\frac12\sum_{k=1}^{+\infty}(a_k^2+b_k^2)$$
+              $$\frac{\pi^2}{6}=\frac{\pi^2}{16}+\frac12\sum_{p=0}^{+\infty}\frac{4}{\pi^2(2p+1)^4}+\frac12\sum_{k=1}^{+\infty}\frac{1}{k^2}=\frac{\pi^2}{16}+\frac2{\pi^2}\sum_{p=0}^{+\infty}\frac{1}{(2p+1)^4}+\frac{\pi^2}{12}.$$
+              <p>Or $\frac16-\frac1{16}-\frac1{12}=\frac{8-3-4}{48}=\frac1{48}$, donc $\dfrac2{\pi^2}\displaystyle\sum_{p=0}^{+\infty}\frac{1}{(2p+1)^4}=\frac{\pi^2}{48}\Longrightarrow\sum_{p=0}^{+\infty}\frac{1}{(2p+1)^4}=\frac{\pi^4}{96}$. <span class="pt">1</span></p>
             </div>
           </details>
 
           <details>
-            <summary><span class="qn">EX 2</span>Limite d'intégrale · 4 pts<span class="chev" aria-hidden="true">›</span></summary>
+            <summary><span class="qn">EX 2</span>Série de fonctions · 6 pts<span class="chev" aria-hidden="true">›</span></summary>
             <div class="answer">
-              <p>On pose, pour $x\in[0;1]$, $f_n(x)=n\ln(1+\frac xn)$ ; les $f_n$ sont continues sur le segment $[0;1]$. <span class="pt">0,5</span></p>
-              <h5>Convergence simple</h5>
-              <p>Soit $x\in[0;1]$ fixé. Si $x=0$, $f_n(0)=0$. Si $x&gt;0$, $\frac xn\to0$ donc $\ln(1+\frac xn)\sim\frac xn$ et $f_n(x)\to x$. Limite simple : $f(x)=x$. <span class="pt">1</span></p>
-              <h5>Convergence uniforme</h5>
-              <p>Comme $\ln(1+u)\le u$, on a $g_n(x)=|f_n(x)-f(x)|=x-n\ln(1+\frac xn)$. Elle est dérivable et</p>
-              $$g_n'(x)=1-\frac{n\cdot\frac1n}{1+\frac xn}=\frac{x/n}{1+x/n}\ge0,$$
-              <p>donc $g_n$ est croissante sur $[0;1]$ et $\sup_{[0;1]}g_n=g_n(1)=1-n\ln\!\big(1+\frac1n\big)$. <span class="pt">1</span></p>
-              <p>Or $n\ln(1+\frac1n)\to1$, donc $\sup g_n\to0$ : CVU sur $[0;1]$. <span class="pt">0,5</span></p>
-              <h5>Conclusion</h5>
-              <p>Les $f_n$ sont continues sur $[0;1]$ et CVU vers $f$, donc d'après le théorème d'intégration (Thm 2.4) :</p>
-              $$\lim_{n\to+\infty}\int_0^1n\ln\!\Big(1+\frac xn\Big)dx=\int_0^1x\,dx=\frac12.$$
-              <p>Conclusion avec le nom du théorème et la valeur. <span class="pt">1</span></p>
+              <h4>1. Convergence simple (1,5 pt)</h4>
+              <p>Soit $x\in\,]0;+\infty[$ fixé. Pour tout $n\in\mathbb N^*$, $f_n(x)&gt;0$ et</p>
+              $$f_n(x)=\frac{x+2}{x(n^2x+1)}\underset{n\to+\infty}{\sim}\frac{x+2}{x^2}\cdot\frac{1}{n^2}\ge0.$$
+              <p>Or la série de Riemann $\sum\frac{1}{n^2}$ ($\alpha=2&gt;1$) converge. Par le critère d'équivalence, $\sum f_n(x)$ converge. Donc $\sum f_n$ converge simplement sur $]0;+\infty[$ vers sa somme $S$. <span class="pt">1,5</span></p>
+
+              <h4>2. Non-CVN et non-CVU sur $]0;+\infty[$ (1,5 pt)</h4>
+              <p>À $n\in\mathbb N^*$ fixé, $\lim_{x\to0^+}|f_n(x)|=\lim_{x\to0^+}\frac{x+2}{x(n^2x+1)}=+\infty$, donc $\|f_n\|_\infty=+\infty$ : $\sum f_n$ ne converge <b>pas normalement</b> sur $]0;+\infty[$. <span class="pt">0,75</span></p>
+              <p>De plus, les $f_k$ étant strictement positifs, $|R_n(x)|=\sum_{k=n+1}^{+\infty}f_k(x)\ge f_{n+1}(x)$, d'où $\|R_n\|_\infty\ge\|f_{n+1}\|_\infty=+\infty\not\to0$ : $\sum f_n$ ne converge <b>pas uniformément</b> sur $]0;+\infty[$ (Thm 3.1). <span class="pt">0,75</span></p>
+
+              <h4>3. CVU sur $[a;+\infty[$ (2 pts)</h4>
+              <p>Soit $a&gt;0$. Pour tout $n\in\mathbb N^*$ et tout $x\ge a$ :</p>
+              $$0\le|f_n(x)|=\frac{1+\frac2x}{n^2x+1}\le\frac{1+\frac2a}{n^2a+1}=f_n(a),$$
+              <p>donc $0\le\|f_n\|_{\infty,[a;+\infty[}\le f_n(a)$. D'après la question 1, la série numérique $\sum f_n(a)$ converge : par comparaison, $\sum\|f_n\|_{\infty,[a;+\infty[}$ converge. Ainsi $\sum f_n$ converge <b>normalement</b>, donc <b>uniformément</b>, sur $[a;+\infty[$. <span class="pt">2</span></p>
+
+              <h4>4. Continuité sur $]0;+\infty[$ (1 pt)</h4>
+              <p>Pour tout $a&gt;0$, les $f_n$ sont continues sur $[a;+\infty[$ et $\sum f_n$ converge uniformément sur $[a;+\infty[$ : d'après le théorème de continuité (Thm 3.3), $S$ est continue sur $[a;+\infty[$. Ceci étant vrai pour tout $a&gt;0$ (tout $x_0&gt;0$ appartient à $[\frac{x_0}{2};+\infty[$), $S$ est continue sur $]0;+\infty[$. <span class="pt">1</span></p>
             </div>
           </details>
 
           <details>
-            <summary><span class="qn">EX 3</span>Série $\sum xe^{-nx}$ · 8 pts<span class="chev" aria-hidden="true">›</span></summary>
+            <summary><span class="qn">EX 3</span>Limite d'intégrale · 4 pts<span class="chev" aria-hidden="true">›</span></summary>
             <div class="answer">
-              <h5>1. CVS et somme (2 pts)</h5>
-              <p>Soit $x\in\mathbb R_+$. Si $x=0$ : $f_n(0)=0$, la série converge et $S(0)=0$. <span class="pt">0,5</span></p>
-              <p>Si $x&gt;0$ : $f_n(x)=x\,(e^{-x})^n$, série géométrique de raison $e^{-x}\in\,]0;1[$, donc convergente. <span class="pt">0,5</span></p>
-              $$S(x)=\sum_{n=1}^{+\infty}x\,(e^{-x})^n=x\cdot\frac{e^{-x}}{1-e^{-x}}=\frac{x}{e^x-1}.$$
-              <p>Calcul de la somme. <span class="pt">1</span></p>
-              <h5>2. Continuité en 0 et non-CVU (1,5 pt)</h5>
-              <p>$e^x-1\underset{x\to0}{\sim}x$, donc $\lim_{x\to0^+}S(x)=1\ne0=S(0)$ : $S$ n'est pas continue en $0$. <span class="pt">0,5</span></p>
-              <p>Les $f_n$ sont continues sur $\mathbb R_+$. Si la série convergeait uniformément sur $\mathbb R_+$, $S$ serait continue (Thm 3.3) : contradiction. <b>Pas de CVU sur $\mathbb R_+$</b>. <span class="pt">1</span></p>
-              <h5>3. Norme infinie et CVN (2 pts)</h5>
-              <p>$f_n\ge0$, $f_n'(x)=e^{-nx}(1-nx)$ : $f_n$ croît sur $[0;\frac1n]$ puis décroît. Donc $\|f_n\|_\infty=f_n(\frac1n)=\frac1{ne}$. <span class="pt">1</span></p>
-              <p>$\sum\frac1{ne}$ diverge (série harmonique) : <b>pas de CVN sur $\mathbb R_+$</b>. <span class="pt">1</span></p>
-              <p class="src">Raccourci accepté : CVN ⇒ CVU, ce qui contredirait la question 2.</p>
-              <h5>4. CVN sur $[a;+\infty[$ (1,5 pt)</h5>
-              <p>Pour $n\ge\frac1a$, $\frac1n\le a$ donc $f_n$ décroît sur $[a;+\infty[$ et $\sup_{x\ge a}|f_n(x)|=f_n(a)=a\,e^{-na}$. <span class="pt">0,5</span></p>
-              <p>$\sum a\,(e^{-a})^n$ est géométrique de raison $e^{-a}&lt;1$, donc converge (les premiers termes ne changent pas la nature). <b>CVN sur $[a;+\infty[$</b>. <span class="pt">1</span></p>
-              <h5>5. Continuité sur $]0;+\infty[$ (1 pt)</h5>
-              <p>CVN ⇒ CVU sur $[a;+\infty[$ ; les $f_n$ sont continues, donc $S$ est continue sur $[a;+\infty[$ (Thm 3.3). <span class="pt">0,5</span></p>
-              <p>Tout $x_0&gt;0$ appartient à $[\frac{x_0}{2};+\infty[$ : ceci étant vrai pour tout $a&gt;0$, $S$ est continue sur $]0;+\infty[$. <span class="pt">0,5</span></p>
+              <p>On pose, pour tout $n\in\mathbb N^*$ et tout $x\in[0;2]$, $f_n(x)=\dfrac{x}{1+\ln(1+x/n)}$. Comme $\frac xn\ge0$, $\ln(1+\frac xn)\ge0$, donc le dénominateur vaut au moins $1$ : les $f_n$ sont <b>continues sur le segment $[0;2]$</b>. <span class="pt">0,5</span></p>
+              <h4>Convergence simple</h4>
+              <p>Soit $x\in[0;2]$ fixé. $\lim_{n\to+\infty}\ln(1+\frac xn)=\ln 1=0$, donc $f_n(x)\to x=f(x)$. <span class="pt">1</span></p>
+              <h4>Convergence uniforme</h4>
+              <p>Pour tout $n\in\mathbb N^*$ et tout $x\in[0;2]$, en utilisant $0\le\ln(1+u)\le u$ pour $u\ge0$ :</p>
+              $$|f_n(x)-f(x)|=\left|\frac{x-x\big(1+\ln(1+\frac xn)\big)}{1+\ln(1+\frac xn)}\right|=\frac{x\ln(1+\frac xn)}{1+\ln(1+\frac xn)}\le x\ln\!\Big(1+\frac xn\Big)\le 2\ln\!\Big(1+\frac2n\Big)\le\frac4n.$$
+              <p>D'où $0\le\sup_{x\in[0;2]}|f_n(x)-f(x)|\le\frac4n\to0$ : par gendarmes, $(f_n)$ converge uniformément vers $f$ sur $[0;2]$. <span class="pt">1,5</span></p>
+              <h4>Conclusion</h4>
+              <p>Les $f_n$ étant continues sur $[0;2]$ et convergeant uniformément vers $f$, d'après le théorème d'intégration (Thm 2.4) :</p>
+              $$\lim_{n\to+\infty}\int_0^2\frac{x}{1+\ln(1+\frac xn)}\,dx=\int_0^2 x\,dx=\Big[\frac{x^2}{2}\Big]_0^2=2.$$
+              <p>Théorème cité et résultat exact. <span class="pt">1</span></p>
             </div>
           </details>
 
           <details>
             <summary><span class="qn">EX 4</span>Séries numériques · 3 pts<span class="chev" aria-hidden="true">›</span></summary>
             <div class="answer">
-              <h5>(a) D'Alembert (1,5 pt)</h5>
-              <p>$u_n&gt;0$ et</p>
-              $$\begin{gathered}\frac{u_{n+1}}{u_n}=\frac{(2n+2)!}{\big((n+1)!\big)^2\,5^{n+1}}\cdot\frac{(n!)^2\,5^n}{(2n)!}\\ =\frac{(2n+2)(2n+1)}{5(n+1)^2}=\frac{2(2n+1)}{5(n+1)}\xrightarrow[n\to+\infty]{}\frac45&lt;1.\end{gathered}$$
-              <p>Par le critère de D'Alembert, $\sum u_n$ <b>converge</b>. <span class="pt">1,5</span></p>
-              <h5>(b) Équivalent (1,5 pt)</h5>
-              <p>$v_n\ge0$ car $\cos\le1$. Comme $\frac1n\to0$, $1-\cos\frac1n\sim\frac{1}{2n^2}$, donc $v_n\sim\frac{\sqrt n}{2n^2}=\frac{1}{2n^{3/2}}$. <span class="pt">1</span></p>
-              <p>Par le critère d'équivalence et Riemann ($\frac32&gt;1$), $\sum v_n$ <b>converge</b>. <span class="pt">0,5</span></p>
+              <h4>(a) Convergence absolue (1,5 pt)</h4>
+              <p>Pour tout $n\in\mathbb N^*$, $0\le|u_n|=\dfrac{|\sin(n^2+1)|}{n\sqrt n+1}\le\dfrac{1}{n\sqrt n+1}\le\dfrac{1}{n^{3/2}}$. La série de Riemann $\sum\frac{1}{n^{3/2}}$ ($\frac32&gt;1$) converge. Par comparaison, $\sum|u_n|$ converge : $\sum u_n$ converge absolument donc <b>converge</b>. <span class="pt">1,5</span></p>
+              <h4>(b) Discussion selon $\alpha\in\mathbb R$ (1,5 pt)</h4>
+              <p>Pour tout $n\in\mathbb N^*$, $v_n&gt;0$.</p>
+              <ul>
+                <li>Si <b>$\alpha&gt;0$</b> : par croissances comparées $e^{-n}=o(n^\alpha)$, et $1=o(n^{2\alpha})$, donc $v_n\sim\frac{n^\alpha}{n^{2\alpha}}=\frac{1}{n^\alpha}$. Par équivalence et Riemann, $\sum v_n$ converge ssi <b>$\alpha&gt;1$</b>.</li>
+                <li>Si <b>$\alpha=0$</b> : $v_n=\frac{1+e^{-n}}{2}\to\frac12\ne0$, donc $\sum v_n$ <b>diverge grossièrement</b>.</li>
+                <li>Si <b>$\alpha&lt;0$</b> : par croissances comparées $n^{-\alpha}e^{-n}\to0$ donc $e^{-n}=o(n^\alpha)$, et $n^{2\alpha}\to0$, donc $v_n\sim\frac{n^\alpha}{1}=\frac{1}{n^{-\alpha}}$. Par équivalence et Riemann, $\sum v_n$ converge ssi $-\alpha&gt;1$, i.e. <b>$\alpha&lt;-1$</b>.</li>
+              </ul>
+              <p><b>Bilan</b> : $\sum v_n$ converge ssi $\alpha\in\,]-\infty;-1[\,\cup\,]1;+\infty[$. <span class="pt">1,5</span></p>
             </div>
           </details>
         </div>
       </article>
 
-      <article class="notion">
-        <h3>Exercices d'entraînement supplémentaires</h3>
-        <p>Courts, ciblés sur un réflexe chacun. Cherche 5 à 10 min avant d'ouvrir la correction.</p>
-        <div class="quiz">
+      <article class="notion" id="entrainement" data-toc-sub>
+        <h3>Exercices d'entraînement ciblés (E1 → E10)</h3>
+        <div class="quiz-bar">
+          <p>Courts, ciblés sur un réflexe précis chacun (suites, séries, bord ouvert et Fourier). Cherche 5 à 10 min avant d'ouvrir.</p>
+          <button type="button" class="quiz-toggle-all" data-target="quiz-drills" aria-expanded="false">Tout déplier</button>
+        </div>
+        <div class="quiz" id="quiz-drills">
           <details>
             <summary><span class="qn">E1</span>$f_n(x)=x^n(1-x)$ sur $[0;1]$ : la suite CVU, mais la série ?<span class="chev" aria-hidden="true">›</span></summary>
             <div class="answer">
@@ -1889,16 +2277,55 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
               <p><b>CVU sur $[a;+\infty[$</b> : $|f_n(x)|\le e^{-nx}\le e^{-na}\to0$.</p>
             </div>
           </details>
+          <details>
+            <summary><span class="qn">E7</span>Fourier · linéarisation &amp; cas $k=1$ : $f(t)=|\sin t|$<span class="chev" aria-hidden="true">›</span></summary>
+            <div class="answer">
+              <p>$f$ est $2\pi$-périodique, paire, continue ($C^1$ par morceaux) : $b_k=0$ et $a_0=\frac1\pi\int_0^\pi\sin t\,dt=\frac2\pi$.</p>
+              <p><b>Cas $k=1$ à part</b> : $a_1=\frac2\pi\int_0^\pi\sin t\cos t\,dt=\frac1\pi\int_0^\pi\sin(2t)\,dt=0$.</p>
+              <p><b>Pour $k\ge2$</b> : $\sin t\cos(kt)=\frac12\big[\sin((1+k)t)+\sin((1-k)t)\big]$, donc</p>
+              $$a_k=\frac1\pi\left[\frac{-\cos((1+k)t)}{1+k}-\frac{\cos((1-k)t)}{1-k}\right]_0^\pi=\frac{2(1+(-1)^k)}{\pi(1-k^2)}.$$
+              <p>D'où $a_{2p+1}=0$ ($p\ge0$) et $a_{2p}=\dfrac{4}{\pi(1-4p^2)}$ ($p\ge1$). Ainsi $S_f(t)=\dfrac2\pi+\displaystyle\sum_{p=1}^{+\infty}\frac{4}{\pi(1-4p^2)}\cos(2pt)$.</p>
+              <p>Dirichlet faible en $t=0$ ($f(0)=0$) : $0=\frac2\pi+\frac4\pi\sum_{p=1}^{+\infty}\frac{1}{1-4p^2}\Longrightarrow\displaystyle\sum_{p=1}^{+\infty}\frac{1}{4p^2-1}=\frac12$.</p>
+            </div>
+          </details>
+          <details>
+            <summary><span class="qn">E8</span>Fourier · double IPP qui boucle : $f(x)=e^x$ sur $[0;2\pi[$ (CMO 5 ex. 33)<span class="chev" aria-hidden="true">›</span></summary>
+            <div class="answer">
+              <p>$a_0=\frac{e^{2\pi}-1}{2\pi}$, et par double IPP (méthode D4) : $a_k=\dfrac{e^{2\pi}-1}{\pi(k^2+1)}$, $b_k=-ka_k=\dfrac{-k(e^{2\pi}-1)}{\pi(k^2+1)}$.</p>
+              <p>Discontinue en $0$ : $f(0^-)=e^{2\pi}$, $f(0^+)=1$. Dirichlet fort (Thm 4.2) en $x=0$ :</p>
+              $$\frac{e^{2\pi}+1}{2}=\frac{e^{2\pi}-1}{2\pi}+\sum_{k=1}^{+\infty}\frac{e^{2\pi}-1}{\pi(k^2+1)}\ \Longrightarrow\ \sum_{k=1}^{+\infty}\frac{1}{k^2+1}=\frac{\pi(e^{2\pi}+1)}{2(e^{2\pi}-1)}-\frac12.$$
+              <p>En ajoutant le terme $k=0$ (qui vaut $1$) : $\displaystyle\sum_{k=0}^{+\infty}\frac{1}{k^2+1}=\frac{(\pi+1)e^{2\pi}+\pi-1}{2(e^{2\pi}-1)}$.</p>
+            </div>
+          </details>
+          <details>
+            <summary><span class="qn">E9</span>Fourier · période $L=2$ &amp; créneau impair<span class="chev" aria-hidden="true">›</span></summary>
+            <div class="answer">
+              <p>Soit $f$ $2$-périodique impaire avec $f(x)=1$ sur $]0;1[$ et $f(0)=f(1)=0$. Ici $L=2$ donc $\omega=\frac{2\pi}{2}=\pi$, et $a_k=0$ pour tout $k\ge0$.</p>
+              <p>$b_k=\frac42\int_0^1\sin(k\pi x)\,dx=2\Big[-\frac{\cos(k\pi x)}{k\pi}\Big]_0^1=\frac{2(1-(-1)^k)}{k\pi}$. Donc $b_{2p}=0$ et $b_{2p+1}=\frac{4}{(2p+1)\pi}$ ($p\ge0$).</p>
+              <p>Dirichlet en $x=\frac12$ (continue, $f(\frac12)=1$) : $1=\frac4\pi\sum_{p=0}^{+\infty}\frac{(-1)^p}{2p+1}\Longrightarrow\sum_{p=0}^{+\infty}\frac{(-1)^p}{2p+1}=\frac\pi4$.</p>
+              <p>Parseval : $\frac12\int_{-1}^1 f^2=\int_0^1 1\,dx=1=\frac12\sum_{p=0}^{+\infty}\frac{16}{(2p+1)^2\pi^2}\Longrightarrow\sum_{p=0}^{+\infty}\frac{1}{(2p+1)^2}=\frac{\pi^2}{8}$.</p>
+            </div>
+          </details>
+          <details>
+            <summary><span class="qn">E10</span>Suite &amp; série · bord ouvert (CC2 nov. 2026 ex. 1)<span class="chev" aria-hidden="true">›</span></summary>
+            <div class="answer">
+              <p>$f_n(x)=\ln\!\big(1+(\frac xe)^n\big)$ sur $[0;e[$.</p>
+              <p><b>CVS</b> : pour tout $x\in[0;e[$, $0\le\frac xe&lt;1$ donc $(\frac xe)^n\to0$ et $f_n(x)\to0$.</p>
+              <p><b>Non-CVU sur $[0;e[$</b> : à $n$ fixé, $\lim_{x\to e^-}|f_n(x)|=\ln 2$, donc $\sup_{[0;e[}|f_n(x)|\ge\ln 2\not\to0$.</p>
+              <p><b>CVU de la série $\sum f_n$ sur $[0;1]$</b> : en utilisant $\ln(1+u)\le u$ ($u\ge0$), $0\le f_n(x)\le\ln\!\big(1+(\frac1e)^n\big)\le(\frac1e)^n$. Or $\sum(\frac1e)^n$ converge (géométrique, $\frac1e\in\,]-1;1[$) : <b>CVN donc CVU</b> sur $[0;1]$.</p>
+            </div>
+          </details>
         </div>
       </article>
     </section>
 
 
     <section class="endcard">
-      <h3>Tout est lu. Prêt pour le CC2 ?</h3>
-      <p>La veille : relis le tableau comparatif (1.7), les pièges de rédaction, et refais le sujet blanc en 45 min chrono.</p>
+      <h3>Tout est lu. Prêt pour le partiel ?</h3>
+      <p>La veille : relis la section Fourier (1.C), les 14 pièges de rédaction (2.P), et refais le sujet blanc en 1h30 chrono sans oublier ton groupe de TD en tête de copie.</p>
       <div class="hero-actions">
-        <a class="btn btn-ghost" href="#p1b">Revoir le comparatif</a>
+        <a class="btn btn-ghost" href="#p1c">Revoir Fourier</a>
+        <a class="btn btn-ghost" href="#sujet-blanc">Sujet blanc 1h30</a>
         <a class="btn btn-primary" href="../../../index.html">Retour aux cours</a>
       </div>
     </section>
@@ -1911,8 +2338,8 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <script>
 (() => {
-  const STORAGE_KEY = 'maths_series_progress_v1';
-  const TODO_KEY = 'maths_series_todo_v1';
+  const STORAGE_KEY = 'maths_series_progress_v2';
+  const TODO_KEY = 'maths_series_todo_v2';
   const THEME_KEY = 'maths_series_theme';
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1932,10 +2359,6 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
   applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
   themeBtn?.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    if (!prefersReduced) {
-      root.classList.add('theme-anim');
-      setTimeout(() => root.classList.remove('theme-anim'), 450);
-    }
     applyTheme(next);
     try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
   });
@@ -1981,15 +2404,21 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     });
   });
 
-  /* ── 3. Apparition au défilement ── */
+  /* ── 3. Apparition au défilement + pause shimmer hero hors écran ── */
   const notions = [...document.querySelectorAll('.notion')];
+  const heroEl = document.querySelector('.hero');
   if ('IntersectionObserver' in window && !prefersReduced) {
+    if (heroEl) {
+      new IntersectionObserver(entries => {
+        heroEl.classList.toggle('is-offscreen', !entries[0].isIntersecting);
+      }).observe(heroEl);
+    }
     document.documentElement.classList.add('js-anim');
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => {
         if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.02 });
+    }, { rootMargin: '80px 0px', threshold: 0 });
     notions.forEach(n => io.observe(n));
   } else {
     notions.forEach(n => n.classList.add('is-visible'));
@@ -1997,7 +2426,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
   /* ── 4. Sommaire actif + barre de lecture ── */
   const tocLinks = [...document.querySelectorAll('.toc a')];
-  const anchors = [...document.querySelectorAll('.chapter, .part-head')];
+  const anchors = [...document.querySelectorAll('.chapter, .part-head, [data-toc-sub]')];
   const readProgress = document.getElementById('readProgress');
   const toc = document.getElementById('toc');
   let ticking = false;
@@ -2005,38 +2434,52 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
 
   function onScroll() {
     ticking = false;
+    // Toutes les lectures DOM avant les écritures (évite les reflows forcés)
     const doc = document.documentElement;
-    const max = doc.scrollHeight - window.innerHeight;
+    const vh = window.innerHeight;
+    const max = doc.scrollHeight - vh;
     const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    if (readProgress) readProgress.style.transform = `scaleX(${ratio})`;
-
-    const probe = window.innerHeight * 0.3;
+    const probe = vh * 0.3;
     let chapter = null, part = null;
-    anchors.forEach(el => {
-      if (el.classList.contains('is-filtered-out')) return;
+    for (let i = 0; i < anchors.length; i++) {
+      const el = anchors[i];
+      if (el.classList.contains('is-filtered-out')) continue;
       if (el.getBoundingClientRect().top - probe <= 0) {
         if (el.classList.contains('chapter')) { chapter = el.id; part = null; }
         else part = el.id;
       }
-    });
+    }
     const key = chapter + '|' + part;
+    let scrollTarget = null;
+    if (key !== lastActive && toc && toc.scrollWidth > toc.clientWidth) {
+      for (let i = 0; i < tocLinks.length; i++) {
+        const a = tocLinks[i];
+        const href = a.getAttribute('href').slice(1);
+        if ((href === chapter || href === part) && (href === part || !part)) {
+          scrollTarget = a.offsetLeft - toc.clientWidth / 2 + a.offsetWidth / 2;
+          break;
+        }
+      }
+    }
+
+    // Écritures DOM groupées
+    if (readProgress) readProgress.style.transform = `scaleX(${ratio})`;
     if (key !== lastActive) {
       lastActive = key;
       tocLinks.forEach(a => {
         const href = a.getAttribute('href').slice(1);
-        const on = href === chapter || href === part;
-        a.classList.toggle('is-active', on);
-        if (on && toc && toc.scrollWidth > toc.clientWidth && (href === part || !part)) {
-          const left = a.offsetLeft - toc.clientWidth / 2 + a.offsetWidth / 2;
-          toc.scrollTo({ left, behavior: prefersReduced ? 'auto' : 'smooth' });
-        }
+        a.classList.toggle('is-active', href === chapter || href === part);
       });
+      if (scrollTarget !== null) toc.scrollTo({ left: scrollTarget, behavior: prefersReduced ? 'auto' : 'smooth' });
     }
   }
   window.addEventListener('scroll', () => {
     if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
   }, { passive: true });
-  window.addEventListener('resize', onScroll);
+  let scrollResizeRaf = 0;
+  window.addEventListener('resize', () => {
+    if (!scrollResizeRaf) scrollResizeRaf = requestAnimationFrame(() => { scrollResizeRaf = 0; onScroll(); });
+  });
 
   /* ── 5. Chapitres maîtrisés (LocalStorage, purgeable depuis le hub) ── */
   let mastered = new Set();
@@ -2101,13 +2544,13 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
   const timerVal = document.getElementById('timerVal');
   const timerBtn = document.getElementById('timerBtn');
   const timerReset = document.getElementById('timerReset');
-  const DURATION = 45 * 60;
+  const DURATION = 90 * 60;
   let remaining = DURATION, timerId = null;
   function renderTimer() {
     if (!timerVal) return;
     const m = Math.floor(remaining / 60), s = remaining % 60;
     timerVal.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    timerVal.classList.toggle('is-low', remaining <= 300);
+    timerVal.classList.toggle('is-low', remaining <= 600);
   }
   function stopTimer() { clearInterval(timerId); timerId = null; if (timerBtn) timerBtn.textContent = remaining > 0 ? 'Reprendre' : 'Terminé'; }
   timerBtn?.addEventListener('click', () => {
@@ -2126,6 +2569,31 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     if (timerBtn) timerBtn.textContent = 'Démarrer';
   });
   renderTimer();
+
+  /* ── 7b. Boutons Tout déplier / Tout replier (corrigés & drills) ── */
+  function syncToggleAll(quiz) {
+    if (!quiz || !quiz.id) return;
+    const btn = document.querySelector(`.quiz-toggle-all[data-target="${quiz.id}"]`);
+    if (!btn) return;
+    const items = [...quiz.querySelectorAll(':scope > details')];
+    const allOpen = items.length > 0 && items.every(d => d.open);
+    btn.setAttribute('aria-expanded', String(allOpen));
+    btn.textContent = allOpen ? 'Tout replier' : 'Tout déplier';
+  }
+  document.querySelectorAll('.quiz-toggle-all').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const quiz = document.getElementById(btn.dataset.target);
+      if (!quiz) return;
+      const expand = btn.getAttribute('aria-expanded') !== 'true';
+      quiz.querySelectorAll(':scope > details').forEach(d => { d.open = expand; });
+      syncToggleAll(quiz);
+      if (expand) requestAnimationFrame(() => fitScope(quiz));
+    });
+  });
+  document.addEventListener('toggle', e => {
+    const parent = e.target?.parentElement;
+    if (parent?.classList.contains('quiz')) syncToggleAll(parent);
+  }, { capture: true });
 
   /* ── 8. Recherche (insensible aux accents et à la casse) ── */
   const search = document.getElementById('search');
@@ -2149,6 +2617,7 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     partHeads.forEach(p => p.classList.toggle('is-filtered-out', !!words.length));
     if (status) status.textContent = words.length ? `${shown} notion${shown > 1 ? 's' : ''} trouvée${shown > 1 ? 's' : ''}` : '';
     if (noResult) noResult.classList.toggle('is-shown', !!words.length && shown === 0);
+    requestAnimationFrame(() => fitVisible(false));
     onScroll();
   }
   search?.addEventListener('input', runSearch);
@@ -2175,18 +2644,6 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
   }
   menuBtn?.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
   menuBackdrop?.addEventListener('click', () => setMenu(false));
-  document.getElementById('toc')?.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a || !root.classList.contains('menu-open')) return;
-    // Le défilement est bloqué tant que le menu est ouvert : on ferme d'abord, puis on va à l'ancre
-    e.preventDefault();
-    setMenu(false);
-    const target = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
-    requestAnimationFrame(() => {
-      if (target) target.scrollIntoView({ block: 'start', behavior: prefersReduced ? 'auto' : 'smooth' });
-      history.replaceState(null, '', a.getAttribute('href'));
-    });
-  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('menu-open')) setMenu(false); });
   window.matchMedia('(min-width: 1025px)').addEventListener?.('change', e => { if (e.matches) setMenu(false); });
 
@@ -2208,45 +2665,204 @@ html.menu-open .menu-btn { color: rgb(var(--hl)); border-color: rgba(var(--hl), 
     });
   });
 
-  /* ── Schémas : réduits à l'échelle au lieu de se réorganiser ── */
+  /* ── Schémas & formules : batching 3 passes + ajustement paresseux ── */
   const FIT = { '.impl': 0 };
-  const fitTargets = [];
-  Object.entries(FIT).forEach(([sel, w]) => document.querySelectorAll(sel).forEach(el => fitTargets.push([el, w])));
-  function fitDiagrams() {
-    fitTargets.forEach(([el, w]) => {
-      el.style.zoom = ''; el.style.width = '';
+  function fitDiagrams(scope = document) {
+    const items = [];
+    Object.entries(FIT).forEach(([sel, w]) => {
+      scope.querySelectorAll(sel).forEach(el => items.push([el, w]));
+    });
+    if (!items.length) return;
+    // Passe 1 : écritures (reset zoom + largeur naturelle)
+    items.forEach(([el, w]) => {
+      el.style.zoom = '';
+      el.style.width = w ? w + 'px' : 'max-content';
+    });
+    // Passe 2 : lectures
+    const measures = items.map(([el]) => {
       const parent = el.parentElement;
       const cs = getComputedStyle(parent);
       const avail = parent.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      el.style.width = w ? w + 'px' : 'max-content';
-      const need = el.offsetWidth;
+      return [el, avail, el.offsetWidth];
+    });
+    // Passe 3 : écritures
+    measures.forEach(([el, avail, need]) => {
       if (!avail || need <= avail) { el.style.width = ''; return; }
       el.style.zoom = String(Math.floor(avail / need * 1000) / 1000);
     });
   }
   /* Formules en bloc : réduites pour tenir dans la largeur (pas de défilement horizontal) */
-  function fitMath() {
-    document.querySelectorAll('.katex-display > .katex').forEach(k => {
-      k.style.zoom = '';
-      const avail = k.parentElement.clientWidth - 2;
-      const need = k.scrollWidth;
+  function fitMath(scope = document) {
+    const ks = [...scope.querySelectorAll('.katex-display > .katex')];
+    if (!ks.length) return;
+    // Passe 1 : écritures
+    ks.forEach(k => { k.style.zoom = ''; });
+    // Passe 2 : lectures
+    const measures = ks.map(k => [k, k.parentElement.clientWidth - 2, k.scrollWidth]);
+    // Passe 3 : écritures
+    measures.forEach(([k, avail, need]) => {
       if (need > avail && avail > 0) k.style.zoom = String(Math.floor(avail / need * 1000) / 1000);
     });
   }
-  function fitAll() { fitDiagrams(); fitMath(); }
-  let fitRaf = 0;
-  window.addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitAll); });
-  document.fonts?.ready?.then(fitAll);
-  document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { if (d.open) fitAll(); }));
-  fitAll();
+  function fitScope(scope) { fitDiagrams(scope); fitMath(scope); }
+  let layoutEpoch = 1;
+  function fitNotion(n) {
+    if (!n || n.classList.contains('is-filtered-out') || Number(n.dataset.fitEpoch) === layoutEpoch || n.clientWidth === 0) return;
+    n.dataset.fitEpoch = String(layoutEpoch);
+    fitScope(n);
+  }
+  function fitVisible(force = false) {
+    if (force) layoutEpoch++;
+    const vh = window.innerHeight;
+    const rects = notions.map(n => [n, n.classList.contains('is-filtered-out') ? null : n.getBoundingClientRect()]);
+    rects.forEach(([n, r]) => {
+      if (r && r.bottom >= -400 && r.top <= vh + 400) fitNotion(n);
+    });
+  }
+  notions.forEach(n => {
+    n.addEventListener('contentvisibilityautostatechange', e => {
+      if (!e.skipped) { fitNotion(n); notifyJumpLayout(); }
+    });
+  });
+  if ('IntersectionObserver' in window) {
+    const fitIo = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) fitNotion(en.target); });
+    }, { rootMargin: '400px 0px' });
+    notions.forEach(n => fitIo.observe(n));
+  }
+  // Ignore les resize purement verticaux sur mobile (barre d'adresse qui se masque au scroll)
+  let lastWidth = window.innerWidth, fitTimer = 0;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(() => fitVisible(true), 120);
+  });
+  document.fonts?.ready?.then(() => fitVisible(true));
+  document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { if (d.open) fitScope(d); }));
+  fitVisible(false);
 
-  /* ── 9. Ancre initiale (les id des notions sont créés par le script) ── */
-  if (location.hash) {
-    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (target) {
-      target.classList.add('is-visible');
-      setTimeout(() => target.scrollIntoView({ block: 'start' }), 60);
+  /* ── 9. Navigation interne fiable (saut instantané + stabilisation content-visibility) ── */
+  let jumpState = null;
+  function cancelJump() {
+    if (jumpState?.raf) cancelAnimationFrame(jumpState.raf);
+    jumpState = null;
+  }
+  function notifyJumpLayout() {
+    if (jumpState) jumpState.stable = 0;
+  }
+  ['wheel', 'touchstart', 'pointerdown'].forEach(ev => {
+    window.addEventListener(ev, cancelJump, { passive: true });
+  });
+  window.addEventListener('keydown', e => {
+    if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) cancelJump();
+  });
+
+  function scrollInstantTo(y) {
+    const prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, Math.max(0, y));
+    root.style.scrollBehavior = prev;
+  }
+
+  function jumpToTarget(target, pushHash) {
+    if (!target) return;
+    cancelJump();
+
+    // Si la recherche masque la cible, on l'efface d'abord
+    if (target.classList.contains('is-filtered-out') || target.closest('.is-filtered-out')) {
+      if (search && search.value) { search.value = ''; runSearch(); }
     }
+
+    // Ouvre les éventuels <details> ancêtres fermés
+    let anc = target.closest('details');
+    while (anc) {
+      anc.open = true;
+      anc = anc.parentElement?.closest('details') || null;
+    }
+
+    // Rend immédiatement visible la cible (et les premières cartes d'un chapitre)
+    if (target.classList.contains('notion')) target.classList.add('is-visible');
+    const ownNotion = target.closest('.notion');
+    if (ownNotion) ownNotion.classList.add('is-visible');
+    if (target.classList.contains('chapter')) {
+      target.querySelectorAll('.notion').forEach((n, i) => { if (i < 3) n.classList.add('is-visible'); });
+    }
+
+    if (pushHash && target.id) {
+      const hash = '#' + encodeURIComponent(target.id);
+      if (location.hash !== hash) history.pushState(null, '', hash);
+    }
+
+    const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 86;
+    const align = () => {
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const rectTop = target.getBoundingClientRect().top;
+      const desired = Math.min(maxY, Math.max(0, window.scrollY + rectTop - pad));
+      const atTop = window.scrollY <= 1 && desired <= 1;
+      const atBottom = window.scrollY >= maxY - 1 && desired >= maxY - 1;
+      if (!atTop && !atBottom && Math.abs(desired - window.scrollY) > 4) {
+        scrollInstantTo(desired);
+        return true;
+      }
+      return false;
+    };
+
+    // Saut instantané puis courte stabilisation (absorbe le dépliement de content-visibility)
+    scrollInstantTo(window.scrollY + target.getBoundingClientRect().top - pad);
+    fitVisible(false);
+    onScroll();
+
+    const state = { stable: 0, deadline: performance.now() + 700, raf: 0 };
+    jumpState = state;
+    function step() {
+      if (jumpState !== state) return;
+      fitVisible(false);
+      const moved = align();
+      onScroll();
+      state.stable = moved ? 0 : state.stable + 1;
+      if (state.stable >= 4 || performance.now() >= state.deadline) {
+        cancelJump();
+        return;
+      }
+      state.raf = requestAnimationFrame(step);
+    }
+    state.raf = requestAnimationFrame(step);
+  }
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const raw = a.getAttribute('href').slice(1);
+    if (!raw) return;
+    let id = raw;
+    try { id = decodeURIComponent(raw); } catch (err) {}
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    if (root.classList.contains('menu-open')) {
+      setMenu(false);
+      requestAnimationFrame(() => jumpToTarget(target, true));
+    } else {
+      jumpToTarget(target, true);
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    const raw = location.hash.slice(1);
+    if (!raw) return;
+    let id = raw;
+    try { id = decodeURIComponent(raw); } catch (err) {}
+    const target = document.getElementById(id);
+    if (target) jumpToTarget(target, false);
+  });
+
+  if (location.hash) {
+    const raw = location.hash.slice(1);
+    let id = raw;
+    try { id = decodeURIComponent(raw); } catch (err) {}
+    const target = document.getElementById(id);
+    if (target) requestAnimationFrame(() => jumpToTarget(target, false));
   }
   onScroll();
 })();

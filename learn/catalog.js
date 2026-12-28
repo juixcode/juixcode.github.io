@@ -35,15 +35,51 @@ window.LML_CATALOG = [
   },
   {
     year: 2026, level: 'A2',
-    title: 'Séries', subject: 'maths', type: 'cours', tag: 'S1 CC2',
+    title: 'Séries', subject: 'maths', type: 'cours', tags: ['S1 Partiel', 'CC2'],
     href: 'A2/2026/maths-series/index.html',
     storage: ['maths_series_']
   },
   {
     year: 2026, level: 'A2',
-    title: 'Algèbre linéaire', subject: 'maths', type: 'cours', tag: 'S1 CC2',
+    title: 'Algèbre linéaire', subject: 'maths', type: 'cours', tags: ['S1 Partiel', 'CC2'],
     href: 'A2/2026/maths-algebre-lineaire/index.html',
     storage: ['maths_algebre_']
+  },
+  {
+    year: 2026, level: 'A2',
+    title: 'Introduction aux statistiques', subject: 'maths', type: 'cours', tag: 'S1 Partiel',
+    href: 'A2/2026/maths-statistiques/index.html',
+    storage: ['maths_stats_']
+  },
+  {
+    year: 2026, level: 'A2',
+    title: 'Systèmes électroniques', subject: 'physique', type: 'cours', tag: 'S1 Partiel',
+    href: 'A2/2026/physique-systemes-electroniques/index.html',
+    storage: ['physique_elec_']
+  },
+  {
+    year: 2026, level: 'A2',
+    title: 'Mécanique des fluides', subject: 'physique', type: 'cours', tag: 'S1 Partiel',
+    href: 'A2/2026/physique-mecanique-fluides/index.html',
+    storage: ['physique_fluides_']
+  },
+  {
+    year: 2026, level: 'A2',
+    title: 'Résistance des matériaux', subject: 'physique', type: 'cours', tag: 'S1 Partiel',
+    href: 'A2/2026/physique-resistance-materiaux/index.html',
+    storage: ['physique_rdm_']
+  },
+  {
+    year: 2026, level: 'A2',
+    title: 'Conception de bases de données', subject: 'info', type: 'cours', tag: 'S1 Partiel',
+    href: 'A2/2026/info-bases-de-donnees/index.html',
+    storage: ['info_bdd_']
+  },
+  {
+    year: 2026, level: 'A2',
+    title: 'Structures de données', subject: 'info', type: 'cours', tag: 'S1 Partiel',
+    href: 'A2/2026/info-structures-de-donnees/index.html',
+    storage: ['info_sdd_']
   },
 
   /* ───────── 2025-2026 ───────── */
