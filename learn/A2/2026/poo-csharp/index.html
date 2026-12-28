@@ -703,12 +703,12 @@ td strong { color: var(--heading); }
 
 .tree { display: flex; flex-direction: column; align-items: center; margin: 18px 0 8px; }
 .tree .uml-class { min-width: 210px; }
-.tree-link { position: relative; width: 60%; max-width: 360px; height: 46px; }
+.tree-link { position: relative; width: 54%; max-width: 380px; height: 46px; }
 .tree-link svg.tri { position: absolute; top: 0; left: 50%; width: 18px; height: 14px; transform: translateX(-50%); color: rgba(var(--violet), .9); }
 .tree-link::before { content: ""; position: absolute; left: 50%; top: 14px; height: 16px; border-left: 1.5px solid rgba(var(--violet), .9); }
 .tree-link::after { content: ""; position: absolute; left: 0; right: 0; top: 30px; height: 16px; border: 1.5px solid rgba(var(--violet), .9); border-bottom: 0; border-radius: 6px 6px 0 0; }
 .tree-children { display: flex; gap: 18px; justify-content: center; flex-wrap: nowrap; width: 100%; }
-.tree-children .uml-class { flex: 1 1 210px; max-width: 290px; }
+.tree-children .uml-class { flex: 1 1 250px; max-width: 380px; min-width: 0; }
 
 /* ---- Pile d'appels ---- */
 .callstack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
@@ -931,6 +931,15 @@ td strong { color: var(--heading); }
   .bar { grid-template-columns: minmax(0, 1fr) 70px; }
   .bar-track { grid-column: 1 / -1; grid-row: 2; }
   .uml-wrap { grid-template-columns: minmax(0, 1fr); }
+  .uml-class { font-size: .7rem; }
+  .uml-class .row { white-space: normal; overflow-wrap: anywhere; }
+  .tree { align-items: stretch; padding-left: 0; }
+  .tree .uml-class { width: 100%; min-width: 0; }
+  .tree-link { width: 18px; height: 24px; margin-left: 14px; }
+  .tree-link::before { height: 10px; }
+  .tree-link::after { display: none; }
+  .tree-children { flex-direction: column; align-items: stretch; gap: 12px; margin-left: 22.5px; padding-left: 14px; border-left: 1.5px solid rgba(var(--violet), .85); width: auto; }
+  .tree-children .uml-class { flex: none; max-width: none; width: 100%; }
   .rel { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .chapter { margin-top: 56px; }
   /* Numéro de chapitre au-dessus du titre */
@@ -2346,7 +2355,7 @@ foreach (object o in liste)            // parcours d'une liste hétérogène
               <span class="ds-cell">Bob</span>
               <span class="ds-cell">Chloé</span>
             </div>
-            <div class="ds-ops">← <b>Dequeue</b>() sert la tête · <b>Enqueue</b>(x) arrive en fin →<br><b>Peek</b>() regarde la tête sans retirer</div>
+            <div class="ds-ops">← <b>Dequeue</b>() sert la tête · <b>Enqueue</b>(x) arrive en fin ←<br><b>Peek</b>() regarde la tête sans retirer</div>
           </div>
         </div>
         <script type="text/x-csharp" data-title="Stack<T> & Queue<T>">
@@ -4281,7 +4290,7 @@ static bool EstCcpValide(string ligne)
   });
 
   /* ── Schémas : batching 3 passes + ajustement paresseux ── */
-  const FIT = { '.tree': 540, '.mem': 520, '.ds-queue': 0 };
+  const FIT = { '.mem': 520, '.ds-queue': 0 };
   function fitDiagrams(scope = document) {
     const items = [];
     Object.entries(FIT).forEach(([sel, w]) => {
